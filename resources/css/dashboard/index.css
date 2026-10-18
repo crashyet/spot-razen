@@ -1,0 +1,134 @@
+/* Sidebar Desktop Collapse & Expand */
+@media (min-width: 1024px) {
+    #dashboard-sidebar {
+        transition: width 0.25s cubic-bezier(0.4, 0, 0.2, 1), min-width 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        will-change: width;
+        overflow-x: hidden !important;
+    }
+
+    /* Dimensi ketat mode collapsed tanpa memicu scroll horizontal */
+    #dashboard-sidebar.is-collapsed {
+        width: 5rem !important; /* 80px */
+        min-width: 5rem !important;
+        max-width: 5rem !important;
+        overflow-x: hidden !important;
+    }
+
+    /* Container gulir vertikal bebas dari horizontal overflow */
+    #dashboard-sidebar.is-collapsed .sidebar-scroll-container,
+    #dashboard-sidebar.is-collapsed > div.flex-1 {
+        overflow-x: hidden !important;
+        overflow-y: auto !important;
+        overscroll-behavior-x: none !important;
+        touch-action: pan-y !important;
+        padding-left: 0.5rem !important;
+        padding-right: 0.5rem !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+    }
+
+    /* Sembunyikan seluruh teks label dan badge saat sidebar dikecilkan */
+    #dashboard-sidebar.is-collapsed .sidebar-text,
+    #dashboard-sidebar.is-collapsed .sidebar-brand-text,
+    #dashboard-sidebar.is-collapsed .sidebar-section-title,
+    #dashboard-sidebar.is-collapsed .sidebar-badge {
+        display: none !important;
+    }
+
+    /* Pusatkan brand link dan nav item tepat di tengah */
+    #dashboard-sidebar.is-collapsed .sidebar-brand-link {
+        justify-content: center !important;
+        padding-left: 0 !important;
+        padding-right: 0 !important;
+        width: 100% !important;
+        min-width: 0 !important;
+    }
+
+    #dashboard-sidebar.is-collapsed .sidebar-nav-item {
+        justify-content: center !important;
+        padding-left: 0 !important;
+        padding-right: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        gap: 0 !important;
+        overflow: hidden !important;
+    }
+
+    /* Pastikan pembungkus ikon pada item agenda dinonaktifkan berada di tengah */
+    #dashboard-sidebar.is-collapsed .sidebar-nav-item > span:first-child {
+        justify-content: center !important;
+        gap: 0 !important;
+        width: 100% !important;
+        min-width: 0 !important;
+    }
+
+    #dashboard-sidebar.is-collapsed .sidebar-nav-item svg {
+        margin: 0 auto !important;
+        flex-shrink: 0 !important;
+    }
+
+    #dashboard-sidebar.is-collapsed .sidebar-section-divider {
+        display: block !important;
+        width: 100% !important;
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+    }
+
+    #dashboard-sidebar.is-collapsed .sidebar-header-expanded {
+        display: none !important;
+    }
+
+    #dashboard-sidebar.is-collapsed .sidebar-header-collapsed {
+        display: flex !important;
+        width: 100% !important;
+        justify-content: center !important;
+    }
+
+    #dashboard-sidebar.is-collapsed .sidebar-footer-expanded {
+        display: none !important;
+    }
+
+    #dashboard-sidebar.is-collapsed .sidebar-footer-collapsed {
+        display: flex !important;
+        width: 100% !important;
+        justify-content: center !important;
+        align-items: center !important;
+    }
+}
+
+/* Tooltip Mengambang Tingkat Dokumen Bebas dari Clipping & Horizontal Overflow */
+#smart-service-floating-tooltip {
+    position: fixed;
+    pointer-events: none;
+    z-index: 9999;
+    background-color: #0F172A;
+    color: #FFFFFF;
+    font-size: 0.75rem;
+    font-weight: 500;
+    line-height: 1.2;
+    white-space: nowrap;
+    padding: 0.4rem 0.65rem;
+    border-radius: 0.5rem;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.25);
+    transition: opacity 0.15s ease-out, transform 0.15s ease-out;
+    opacity: 0;
+    transform: translateY(-50%) scale(0.95);
+}
+
+#smart-service-floating-tooltip.is-visible {
+    opacity: 1;
+    transform: translateY(-50%) scale(1);
+}
+
+#smart-service-floating-tooltip::before {
+    content: '';
+    position: absolute;
+    right: 100%;
+    top: 50%;
+    transform: translateY(-50%);
+    border-width: 5px;
+    border-style: solid;
+    border-color: transparent #0F172A transparent transparent;
+}
