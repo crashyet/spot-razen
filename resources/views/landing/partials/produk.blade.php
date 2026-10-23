@@ -2,15 +2,15 @@
 <section id="produk" class="bg-white py-16 sm:py-20 lg:py-24 border-t border-slate-200 scroll-mt-24">
     <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         
-        {{-- Header Section --}}
+        {{-- Header Seksi Katalog Layanan --}}
         <div class="max-w-3xl">
-            <span class="inline-block text-xs font-bold uppercase tracking-widest text-[#1D2F8C]">
+            <span class="block text-xs font-semibold uppercase tracking-wider text-[#1D2F8C] mb-2">
                 Katalog Layanan
             </span>
-            <h2 class="mt-2 text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-[#07194F]">
+            <h2 class="text-3xl font-bold tracking-tight text-slate-900 mb-2">
                 Produk & Layanan yang Dipasarkan
             </h2>
-            <p class="mt-3 text-sm sm:text-base leading-relaxed text-slate-600">
+            <p class="text-base leading-relaxed text-slate-600">
                 Berbagai kategori produk dan layanan yang dapat dikelola serta dipasarkan melalui sistem Smart Service.
             </p>
         </div>
@@ -42,6 +42,30 @@
                     'harga_label' => 'Keterangan',
                     'harga' => 'Kontrak Operasional Mitra',
                 ],
+                [
+                    'slug' => 'manajemen-fasilitas-gedung',
+                    'kategori' => 'PEMELIHARAAN FASILITAS',
+                    'nama' => 'Manajemen Fasilitas & Gedung',
+                    'deskripsi' => 'Pengelolaan pemeliharaan menyeluruh untuk gedung kantor dan komersial, mencakup perawatan berkala, kelistrikan, hingga tata ruang operasional.',
+                    'harga_label' => 'Keterangan',
+                    'harga' => 'Kontrak Servis Berkala',
+                ],
+                [
+                    'slug' => 'layanan-kebersihan-komersial',
+                    'kategori' => 'KEBERSIHAN & SANITASI',
+                    'nama' => 'Layanan Kebersihan Komersial',
+                    'deskripsi' => 'Layanan sanitasi profesional untuk kantor, industri, dan ruang usaha dengan standar kebersihan tinggi serta penjadwalan tim yang fleksibel.',
+                    'harga_label' => 'Keterangan',
+                    'harga' => 'Jadwal Fleksibel',
+                ],
+                [
+                    'slug' => 'pengadaan-dukungan-perangkat-it',
+                    'kategori' => 'TEKNOLOGI & PERLENGKAPAN',
+                    'nama' => 'Pengadaan & Dukungan Perangkat IT',
+                    'deskripsi' => 'Penyediaan perlengkapan sistem informasi, perangkat jaringan kantor, serta pemeliharaan teknis perangkat keras untuk mendukung kelancaran usaha.',
+                    'harga_label' => 'Keterangan',
+                    'harga' => 'Garansi & Dukungan Teknis',
+                ],
             ];
 
             // Tautkan ke rute detail produk jika master produk tersedia di database
@@ -60,9 +84,9 @@
             });
         @endphp
 
-        {{-- Grid 3 Card Produk Seimbang 1 Baris pada Desktop --}}
+        {{-- Grid 6 Card Produk Responsif 3 Kolom pada Desktop --}}
         <div class="mt-10">
-            <div class="grid grid-cols-1 md:grid-cols-3 max-w-6xl mx-auto gap-6 lg:gap-8">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
                 @foreach ($cards as $card)
                     <div class="flex flex-col justify-between h-full rounded-2xl border border-slate-200/90 bg-white shadow-xs hover:border-[#1D2F8C]/40 transition-colors overflow-hidden">
                         <div>

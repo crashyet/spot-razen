@@ -10,25 +10,28 @@
         <a href="#produk" class="nav-link text-sm font-medium text-[#64748B] transition-colors duration-150 hover:text-[#1D2F8C] focus:outline-none">
             Produk
         </a>
+        <a href="#faq" class="nav-link text-sm font-medium text-[#64748B] transition-colors duration-150 hover:text-[#1D2F8C] focus:outline-none">
+            FAQ
+        </a>
         <a href="#kontak" class="nav-link text-sm font-medium text-[#64748B] transition-colors duration-150 hover:text-[#1D2F8C] focus:outline-none">
             Kontak
         </a>
     </nav>
 
-    {{-- Tombol Login Desktop (Ubah dari Masuk Sistem Menjadi Login) --}}
+    {{-- Tombol Login Desktop --}}
     <div class="hidden md:flex items-center">
         @if (Route::has('login'))
             @auth
-                <a href="{{ url('/dashboard') }}" class="inline-flex items-center justify-center rounded-full bg-[#07194F] px-5 py-2 text-sm font-semibold text-white transition-colors duration-150 hover:bg-[#1D2F8C] focus:outline-none focus:ring-2 focus:ring-[#07194F] focus:ring-offset-2 shadow-xs">
+                <a href="{{ url('/dashboard') }}" class="inline-flex items-center justify-center rounded-full bg-[#1D2F8C] px-5 py-2 text-sm font-medium text-white transition-colors duration-200 hover:bg-[#17266F] focus:outline-none focus:ring-2 focus:ring-[#1D2F8C] focus:ring-offset-2 shadow-xs">
                     Dashboard
                 </a>
             @else
-                <a href="{{ route('login') }}" class="inline-flex items-center justify-center rounded-full bg-[#07194F] px-5 py-2 text-sm font-semibold text-white transition-colors duration-150 hover:bg-[#1D2F8C] focus:outline-none focus:ring-2 focus:ring-[#07194F] focus:ring-offset-2 shadow-xs">
+                <a href="{{ route('login') }}" class="inline-flex items-center justify-center rounded-full bg-[#1D2F8C] px-5 py-2 text-sm font-medium text-white transition-colors duration-200 hover:bg-[#17266F] focus:outline-none focus:ring-2 focus:ring-[#1D2F8C] focus:ring-offset-2 shadow-xs">
                     Login
                 </a>
             @endauth
         @else
-            <a href="{{ url('/login') }}" class="inline-flex items-center justify-center rounded-full bg-[#07194F] px-5 py-2 text-sm font-semibold text-white transition-colors duration-150 hover:bg-[#1D2F8C] focus:outline-none focus:ring-2 focus:ring-[#07194F] focus:ring-offset-2 shadow-xs">
+            <a href="{{ url('/login') }}" class="inline-flex items-center justify-center rounded-full bg-[#1D2F8C] px-5 py-2 text-sm font-medium text-white transition-colors duration-200 hover:bg-[#17266F] focus:outline-none focus:ring-2 focus:ring-[#1D2F8C] focus:ring-offset-2 shadow-xs">
                 Login
             </a>
         @endif
@@ -60,6 +63,9 @@
         <a href="#produk" class="mobile-nav-link text-base font-semibold text-[#0F172A] transition hover:text-[#1D2F8C] py-1">
             Produk
         </a>
+        <a href="#faq" class="mobile-nav-link text-base font-semibold text-[#0F172A] transition hover:text-[#1D2F8C] py-1">
+            FAQ
+        </a>
         <a href="#kontak" class="mobile-nav-link text-base font-semibold text-[#0F172A] transition hover:text-[#1D2F8C] py-1">
             Kontak
         </a>
@@ -67,16 +73,16 @@
         <div class="pt-4 border-t border-[#E2E8F0]">
             @if (Route::has('login'))
                 @auth
-                    <a href="{{ url('/dashboard') }}" class="inline-flex w-full items-center justify-center rounded-xl bg-[#07194F] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#1D2F8C]">
+                    <a href="{{ url('/dashboard') }}" class="inline-flex w-full items-center justify-center rounded-xl bg-[#1D2F8C] px-5 py-3 text-sm font-medium text-white transition-colors duration-200 hover:bg-[#17266F]">
                         Dashboard
                     </a>
                 @else
-                    <a href="{{ route('login') }}" class="inline-flex w-full items-center justify-center rounded-xl bg-[#07194F] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#1D2F8C]">
+                    <a href="{{ route('login') }}" class="inline-flex w-full items-center justify-center rounded-xl bg-[#1D2F8C] px-5 py-3 text-sm font-medium text-white transition-colors duration-200 hover:bg-[#17266F]">
                         Login
                     </a>
                 @endauth
             @else
-                <a href="{{ url('/login') }}" class="inline-flex w-full items-center justify-center rounded-xl bg-[#07194F] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#1D2F8C]">
+                <a href="{{ url('/login') }}" class="inline-flex w-full items-center justify-center rounded-xl bg-[#1D2F8C] px-5 py-3 text-sm font-medium text-white transition-colors duration-200 hover:bg-[#17266F]">
                     Login
                 </a>
             @endif
