@@ -1,0 +1,14 @@
+import './landing/index.js';
+import './auth/login.js';
+import './dashboard/index.js';
+import './common/confirm.js';
+import './common/select.js';
+import './manajer_pemasaran/produk-form.js';
+import './manajer_pemasaran/kampanye-form.js';
+import './super_admin/tipe-produk-form.js';
+import './staf_cs_sales/proposal-form.js';
+import './staf_cs_sales/komunikasi.js';
+import './desainer_konten/aset-merek.js';
+import './desainer_konten/kepatuhan-konten.js';
+import './desainer_konten/template-pemasaran.js';
+import './tahapan-penjualan/papan.js';

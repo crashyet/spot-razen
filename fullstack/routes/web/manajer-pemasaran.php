@@ -1,0 +1,102 @@
+<?php
+
+use App\Http\Controllers\ManajerPemasaran\DashboardController as ManajerPemasaranDashboard;
+use App\Http\Controllers\ManajerPemasaran\Kampanye\KampanyeController;
+use App\Http\Controllers\ManajerPemasaran\Kampanye\StatusKampanyeController;
+use App\Http\Controllers\ManajerPemasaran\Produk\ProdukController;
+use App\Http\Controllers\ManajerPemasaran\Produk\StatusProdukController;
+use App\Http\Controllers\ManajerPemasaran\Produk\VarianProdukController;
+use App\Http\Controllers\ManajerPemasaran\Proposal\PeninjauanProposalController;
+use App\Http\Controllers\ManajerPemasaran\Riset\PeninjauanRisetController;
+use App\Http\Controllers\StafRisetData\Segmen\SegmenController;
+use Illuminate\Support\Facades\Route;
+
+// Dashboard Manajer Pemasaran (Ketat Khusus Role Manajer Pemasaran)
+Route::middleware('role:manajer_pemasaran')->group(function () {
+    Route::get('/dashboard', [ManajerPemasaranDashboard::class, 'index'])->name('dashboard');
+});
+
+// Master Produk & Kampanye Pemasaran (Dapat diakses oleh Manajer Pemasaran serta Super Admin)
+Route::middleware('role:manajer_pemasaran,super_admin')->group(function () {
+    // Peninjauan Riset Prospek (Tahap 7)
+    Route::prefix('peninjauan-riset')->name('peninjauan-riset.')->group(function () {
+        Route::get('/', [PeninjauanRisetController::class, 'index'])->name('index');
+        Route::get('/{riset}', [PeninjauanRisetController::class, 'show'])->name('show');
+        Route::post('/{riset}/review', [PeninjauanRisetController::class, 'review'])->name('review');
+    });
+
+    // Master Produk
+    Route::prefix('produk')->name('produk.')->group(function () {
+        Route::get('/', [ProdukController::class, 'index'])->name('index');
+        Route::get('/create', [ProdukController::class, 'create'])->name('create');
+        Route::post('/', [ProdukController::class, 'store'])->name('store');
+        Route::get('/{produk:slug}', [ProdukController::class, 'show'])->name('show');
+        Route::get('/{produk:slug}/edit', [ProdukController::class, 'edit'])->name('edit');
+        Route::put('/{produk:slug}', [ProdukController::class, 'update'])->name('update');
+        Route::patch('/{produk:slug}/toggle-status', [StatusProdukController::class, 'toggleStatus'])->name('toggle-status');
+
+        // Varian dan Paket Produk
+        Route::prefix('{product:slug}/varian')->name('varian.')->group(function () {
+            Route::get('/', [VarianProdukController::class, 'index'])->name('index');
+            Route::get('/create', [VarianProdukController::class, 'create'])->name('create');
+            Route::post('/', [VarianProdukController::class, 'store'])->name('store');
+            Route::get('/{variant}/edit', [VarianProdukController::class, 'edit'])->name('edit');
+            Route::put('/{variant}', [VarianProdukController::class, 'update'])->name('update');
+            Route::delete('/{variant}', [VarianProdukController::class, 'destroy'])->name('destroy');
+        });
+    });
+
+    // Manajemen Kampanye
+    Route::prefix('kampanye')->name('kampanye.')->group(function () {
+        Route::get('/', [KampanyeController::class, 'index'])->name('index');
+        Route::get('/create', [KampanyeController::class, 'create'])->name('create');
+        Route::post('/', [KampanyeController::class, 'store'])->name('store');
+        Route::get('/{kampanye:slug}', [KampanyeController::class, 'show'])->name('show');
+        Route::get('/{kampanye:slug}/edit', [KampanyeController::class, 'edit'])->name('edit');
+        Route::put('/{kampanye:slug}', [KampanyeController::class, 'update'])->name('update');
+        Route::patch('/{kampanye:slug}/toggle-status', [StatusKampanyeController::class, 'toggleStatus'])->name('toggle-status');
+    });
+
+    // Akses Segmentasi Prospek untuk Manajer Pemasaran (SG-04)
+    Route::prefix('segmen')->name('segmen.')->group(function () {
+        Route::get('/', [SegmenController::class, 'index'])->name('index');
+        Route::get('/create', [SegmenController::class, 'create'])->name('create');
+        Route::post('/', [SegmenController::class, 'store'])->name('store');
+        Route::get('/{segmen:slug}', [SegmenController::class, 'show'])->name('show');
+    });
+
+    // Peninjauan Proposal Solusi (Tahap 8)
+    Route::prefix('peninjauan-proposal')->name('peninjauan_proposal.')->group(function () {
+        Route::get('/', [PeninjauanProposalController::class, 'index'])->name('index');
+        Route::get('/{proposal}', [PeninjauanProposalController::class, 'show'])->name('show');
+        Route::post('/{proposal}/review', [PeninjauanProposalController::class, 'review'])->name('review');
+        Route::post('/{proposal}/assign-sales', [PeninjauanProposalController::class, 'assignSales'])->name('assign_sales');
+    });
+
+    // Tahapan Penjualan Prospek per Produk (CS-04)
+    Route::prefix('tahapan-penjualan')->name('tahapan_penjualan.')->group(function () {
+        Route::get('/', [\App\Http\Controllers\TahapanPenjualan\TahapanPenjualanController::class, 'index'])->name('index');
+        Route::post('/item/{item}/move', [\App\Http\Controllers\TahapanPenjualan\TahapanPenjualanController::class, 'moveStage'])->name('move');
+        Route::post('/produk/{product}/tahap', [\App\Http\Controllers\TahapanPenjualan\TahapanPenjualanController::class, 'storeStage'])->name('stage.store');
+        Route::put('/tahap/{stage}', [\App\Http\Controllers\TahapanPenjualan\TahapanPenjualanController::class, 'updateStage'])->name('stage.update');
+        Route::delete('/tahap/{stage}', [\App\Http\Controllers\TahapanPenjualan\TahapanPenjualanController::class, 'deleteStage'])->name('stage.destroy');
+        Route::post('/produk/{product}/tahap/reorder', [\App\Http\Controllers\TahapanPenjualan\TahapanPenjualanController::class, 'reorderStages'])->name('stage.reorder');
+    });
+
+    // Laporan Kinerja Operasional CS & Sales (DB-04)
+    Route::prefix('laporan')->name('laporan.')->group(function () {
+        Route::get('/kinerja-cs', [\App\Http\Controllers\ManajerPemasaran\Laporan\LaporanKinerjaCSController::class, 'index'])->name('kinerja_cs.index');
+        Route::get('/kinerja-cs/ekspor', [\App\Http\Controllers\ManajerPemasaran\Laporan\LaporanKinerjaCSController::class, 'export'])->name('kinerja_cs.export');
+    });
+
+    // Alias kompatibilitas rute lama pipeline
+    Route::prefix('pipeline')->name('pipeline.')->group(function () {
+        Route::get('/', [\App\Http\Controllers\TahapanPenjualan\TahapanPenjualanController::class, 'index'])->name('index');
+        Route::post('/item/{item}/move', [\App\Http\Controllers\TahapanPenjualan\TahapanPenjualanController::class, 'moveStage'])->name('move');
+        Route::post('/produk/{product}/tahap', [\App\Http\Controllers\TahapanPenjualan\TahapanPenjualanController::class, 'storeStage'])->name('stage.store');
+        Route::put('/tahap/{stage}', [\App\Http\Controllers\TahapanPenjualan\TahapanPenjualanController::class, 'updateStage'])->name('stage.update');
+        Route::delete('/tahap/{stage}', [\App\Http\Controllers\TahapanPenjualan\TahapanPenjualanController::class, 'deleteStage'])->name('stage.destroy');
+        Route::post('/produk/{product}/tahap/reorder', [\App\Http\Controllers\TahapanPenjualan\TahapanPenjualanController::class, 'reorderStages'])->name('stage.reorder');
+    });
+});
+

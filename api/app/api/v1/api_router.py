@@ -1,0 +1,23 @@
+from fastapi import APIRouter
+from app.api.v1.endpoints import (
+    health,
+    research,
+    knowledge,
+    chat,
+    proposal,
+    compliance,
+    analytics
+)
+
+api_router = APIRouter()
+
+# Healthcheck
+api_router.include_router(health.router, tags=["Health"])
+
+# Core AI Endpoints matching PRD 06
+api_router.include_router(research.router, prefix="/api/v1/ai/research", tags=["AI Lead Research"])
+api_router.include_router(knowledge.router, prefix="/api/v1/ai/knowledge", tags=["AI Knowledge Base"])
+api_router.include_router(chat.router, prefix="/api/v1/ai/chat", tags=["AI Conversational Chatbot"])
+api_router.include_router(proposal.router, prefix="/api/v1/ai/proposal", tags=["AI Proposal Synthesis"])
+api_router.include_router(compliance.router, prefix="/api/v1/ai/compliance", tags=["AI Compliance Audit"])
+api_router.include_router(analytics.router, prefix="/api/v1/ai/analytics", tags=["AI Quality Analytics"])
