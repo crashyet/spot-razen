@@ -1,4 +1,7 @@
 import './landing/index.js';
+import './landing/hero.js';
+import './landing/pratinjau-dashboard.js';
+import './landing/faq.js';
 import './auth/login.js';
 import './dashboard/index.js';
 import './common/confirm.js';
