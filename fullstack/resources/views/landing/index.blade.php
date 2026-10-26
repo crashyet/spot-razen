@@ -7,7 +7,6 @@
 <x-header />
 @include('landing.partials.hero')
 @include('landing.partials.tentang')
-@include('landing.partials.pratinjau_dashboard')
 @include('landing.partials.produk')
 @include('landing.partials.pertanyaan_umum')
 @include('landing.partials.kontak')
