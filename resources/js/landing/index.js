@@ -3,7 +3,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const siteHeader = document.getElementById('site-header');
     const updateHeaderOnScroll = () => {
         if (!siteHeader) return;
-        const scrollThreshold = 20;
+        const scrollThreshold = 60;
         if (window.scrollY > scrollThreshold) {
             siteHeader.classList.add('is-scrolled');
         } else {
@@ -54,7 +54,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // 3. Penanganan Gulir Halus Tautan Jangkar (Mencegah Konten Tertutup Floating Header)
+    // 3. Penanganan Gulir Halus Tautan Jangkar
     const internalAnchors = document.querySelectorAll('a[href^="#"]');
     internalAnchors.forEach((anchor) => {
         anchor.addEventListener('click', (event) => {
@@ -76,11 +76,32 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // 4. Mencegah Pengiriman Formulir Kontak UI Tanpa Backend
+    // 4. Mencegah Pengiriman Formulir Kontak & Buletin UI Tanpa Backend
     const contactForm = document.getElementById('landing-contact-form');
     if (contactForm) {
         contactForm.addEventListener('submit', (event) => {
             event.preventDefault();
+        });
+    }
+
+    const newsletterForm = document.getElementById('footer-newsletter-form');
+    if (newsletterForm) {
+        newsletterForm.addEventListener('submit', (event) => {
+            event.preventDefault();
+            const input = newsletterForm.querySelector('input[type="email"]');
+            if (input && input.value) {
+                input.value = '';
+                const btn = newsletterForm.querySelector('button');
+                if (btn) {
+                    const originalText = btn.textContent;
+                    btn.textContent = 'Terdaftar!';
+                    btn.classList.add('bg-emerald-600');
+                    setTimeout(() => {
+                        btn.textContent = originalText;
+                        btn.classList.remove('bg-emerald-600');
+                    }, 2500);
+                }
+            }
         });
     }
 });

@@ -41,11 +41,22 @@ class LandingTest extends TestCase
         $response = $this->get(route('landing'));
 
         $response->assertStatus(200);
-        $response->assertSee('KELOLA PEMASARAN.');
-        $response->assertSee('Produk & Layanan yang Dipasarkan');
+        $response->assertSee('Pemasaran Lebih Mudah,');
+        $response->assertSee('Razen Ecosystem');
+        $response->assertSee('Produk & Layanan yang Dipasarkan', false);
         $response->assertSee('Layanan Umroh & Haji');
         $response->assertSee('Sewa & Rental Alat Berat');
         $response->assertSee('Rental & Transportasi Kendaraan');
+        $response->assertSee('Manajemen Fasilitas & Gedung');
+        $response->assertSee('Layanan Kebersihan Komersial');
+        $response->assertSee('Pengadaan & Dukungan Perangkat IT');
+        $response->assertSee('Pertanyaan yang Sering Diajukan');
+        $response->assertSee('Apa itu Smart Service dan bagaimana cara kerjanya?');
+        $response->assertSee('Punya pertanyaan lain?');
+        $response->assertSee('Informasi Umum');
+        $response->assertSee('Komunikasi Lancar, Solusi Terintegrasi.');
+        $response->assertSee('Layanan Dukungan & Kemitraan', false);
+        $response->assertSee('Kantor Operasional');
         $response->assertSee(route('landing.produk.show', $product->slug));
     }
 

@@ -4,9 +4,11 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="@yield('meta_description', 'Sistem Pengenalan dan Operasional Terpadu Smart Service')">
-    <title>@yield('title', config('app.name', 'Smart Service') . ' - Sistem Layanan Terpadu')</title>
-    {{-- Favicon Resmi Smart Service (Ikon Globe SVG) --}}
-    <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
+    <title>@yield('title', 'RazenFlow - Solusi Pengelolaan Operasional Bisnis')</title>
+    {{-- Favicon resmi RazenFlow --}}
+    <link rel="icon" type="image/png" href="{{ asset('images/branding/razenflow_simbol_transparan.png') }}">
+    <link rel="shortcut icon" type="image/png" href="{{ asset('images/branding/razenflow_simbol_transparan.png') }}">
+    <link rel="apple-touch-icon" href="{{ asset('images/branding/razenflow_simbol_transparan.png') }}">
 
     @fonts
 
