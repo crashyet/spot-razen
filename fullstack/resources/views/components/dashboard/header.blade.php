@@ -2,7 +2,7 @@
 <header class="bg-white border-b border-[#E2E8F0] sticky top-0 z-20">
     <div class="h-14 sm:h-16 px-4 sm:px-6 flex items-center justify-between gap-4">
 
-        {{-- Sisi Kiri: Tombol Drawer Mobile & Tanggal Realtime Bahasa Indonesia (Asia/Jakarta) --}}
+        {{-- Sisi Kiri: Tombol Drawer Mobile, Logo RazenFlow (Mobile), & Tanggal Realtime --}}
         <div class="flex items-center gap-3 min-w-0">
             {{-- Tombol Buka Drawer Khusus Mobile (Tersembunyi di Desktop) --}}
             <button
@@ -20,10 +20,17 @@
                 </svg>
             </button>
 
+            {{-- Logo RazenFlow di Navbar Header Dashboard Mobile --}}
+            <a href="#" class="lg:hidden flex items-center shrink-0 focus:outline-none group" aria-label="RazenFlow Beranda">
+                <img src="{{ asset('images/branding/RazenFlow_logo_background_removed.png') }}"
+                     alt="RazenFlow"
+                     class="h-7 w-auto object-contain transition-transform group-hover:scale-102">
+            </a>
+
             {{-- Teks Hari & Tanggal Realtime (Tanpa Ikon Kalender) --}}
             <span
                 id="realtime-header-date"
-                class="text-xs sm:text-sm font-semibold text-[#0F172A] tracking-tight truncate"
+                class="hidden sm:inline-block text-xs sm:text-sm font-semibold text-[#0F172A] tracking-tight truncate"
             >
                 {{ \Carbon\Carbon::now('Asia/Jakarta')->locale('id')->translatedFormat('l, d F Y') }}
             </span>

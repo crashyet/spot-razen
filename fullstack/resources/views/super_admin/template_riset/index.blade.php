@@ -30,38 +30,50 @@
     @endif
 
     {{-- Filter --}}
-    <div class="bg-white border border-[#E2E8F0] rounded-2xl p-4 mb-6 shadow-xs">
-        <form method="GET" action="{{ route('super_admin.template-riset.index') }}" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div>
-                <input
-                    type="text"
-                    name="search"
-                    value="{{ request('search') }}"
-                    placeholder="Cari kode atau judul template..."
-                    class="w-full px-3 py-2 text-xs sm:text-sm bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl text-[#0F172A] focus:outline-hidden focus:border-[#1D2F8C] focus:bg-white transition-colors"
-                >
+    <div class="bg-white rounded-xl border border-[#E2E8F0] p-3.5 sm:p-4 mb-6 shadow-xs">
+        <form method="GET" action="{{ route('super_admin.template-riset.index') }}" class="flex flex-col sm:flex-row items-stretch sm:items-end gap-3">
+            <div class="flex-1 min-w-0">
+                <label for="filter-search" class="block text-xs font-semibold text-[#0F172A] mb-1.5">Pencarian Template</label>
+                <div class="relative">
+                    <input
+                        type="text"
+                        id="filter-search"
+                        name="search"
+                        value="{{ request('search') }}"
+                        placeholder="Cari kode atau judul template..."
+                        class="w-full h-10 pl-9 pr-3 text-xs sm:text-sm bg-white border border-[#E2E8F0] rounded-lg text-[#0F172A] placeholder:text-[#94A3B8] focus:outline-none focus:border-[#1D2F8C] focus:ring-1 focus:ring-[#1D2F8C] transition-colors"
+                    >
+                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[#94A3B8]">
+                        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                        </svg>
+                    </div>
+                </div>
             </div>
-            <div>
+            <div class="w-full sm:w-60 shrink-0">
+                <label for="filter-scope" class="block text-xs font-semibold text-[#0F172A] mb-1.5">Cakupan Template</label>
                 <select
+                    id="filter-scope"
                     name="scope_type"
-                    class="w-full px-3 py-2 text-xs sm:text-sm bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl text-[#0F172A] focus:outline-hidden focus:border-[#1D2F8C] focus:bg-white transition-colors"
+                    class="w-full h-10 px-3 text-xs sm:text-sm bg-white border border-[#E2E8F0] rounded-lg text-[#0F172A] focus:outline-none focus:border-[#1D2F8C] focus:ring-1 focus:ring-[#1D2F8C] transition-colors cursor-pointer"
                 >
                     <option value="">Semua Cakupan</option>
                     <option value="global" {{ request('scope_type') === 'global' ? 'selected' : '' }}>Global (Semua Brand)</option>
                     <option value="brand" {{ request('scope_type') === 'brand' ? 'selected' : '' }}>Khusus Brand Tertentu</option>
                 </select>
             </div>
-            <div class="flex items-center gap-2">
+            <div class="shrink-0 flex items-center gap-2">
                 <button
                     type="submit"
-                    class="px-4 py-2 bg-[#1D2F8C] hover:bg-[#17266F] text-white text-xs sm:text-sm font-semibold rounded-xl transition-colors shadow-xs"
+                    class="h-10 px-4 bg-[#1D2F8C] hover:bg-[#17266F] text-white text-xs sm:text-sm font-semibold rounded-lg transition-colors shadow-xs flex items-center justify-center cursor-pointer"
                 >
                     Terapkan
                 </button>
                 @if (request()->hasAny(['search', 'scope_type', 'brand_id']))
                     <a
                         href="{{ route('super_admin.template-riset.index') }}"
-                        class="px-3 py-2 bg-[#EAF0FF] hover:bg-[#D6E4FF] text-[#1D2F8C] text-xs sm:text-sm font-semibold rounded-xl transition-colors"
+                        class="h-10 px-3 bg-[#EAF0FF] hover:bg-[#D6E4FF] text-[#1D2F8C] text-xs sm:text-sm font-semibold rounded-lg transition-colors flex items-center justify-center cursor-pointer"
+                        title="Reset Filter"
                     >
                         Reset
                     </a>
