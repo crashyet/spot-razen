@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 90" width="200" height="90">
+  <!-- Outer Box -->
+  <rect x="2" y="2" width="196" height="86" rx="6" fill="#FFFFFF" stroke="#334155" stroke-width="2"/>
+  
+  <!-- Left Side: RIR Certification -->
+  <g transform="translate(10, 10)">
+    <!-- Red Bird Emblem in Circle -->
+    <circle cx="34" cy="24" r="16" fill="none" stroke="#C026D3" stroke-width="1.5"/>
+    <path d="M 24,28 Q 30,16 42,20 Q 36,24 38,30 Q 32,26 24,28 Z" fill="#DC2626"/>
+    <circle cx="27" cy="18" r="1.5" fill="#DC2626"/>
+    
+    <!-- RIR CERTIFICATION Text -->
+    <text x="34" y="52" font-family="'Arial Black', sans-serif" font-size="6.5" font-weight="900" fill="#1E293B" text-anchor="middle" letter-spacing="0.3">RIR CERTIFICATION</text>
+    <text x="34" y="60" font-family="'Brush Script MT', cursive, Georgia, serif" font-size="6.5" font-style="italic" fill="#DC2626" text-anchor="middle">Partners in Growth</text>
+  </g>
+
+  <!-- Divider -->
+  <line x1="88" y1="2" x2="88" y2="88" stroke="#334155" stroke-width="2"/>
+
+  <!-- Right Side: Purple/Magenta Box -->
+  <path d="M 88,2 L 192,2 A 6,6 0 0,1 198,8 L 198,82 A 6,6 0 0,1 192,88 L 88,88 Z" fill="#701A75"/>
+  
+  <!-- Right Side Text -->
+  <text x="143" y="32" font-family="'Arial Black', sans-serif" font-size="9" font-weight="900" fill="#FFFFFF" text-anchor="middle" letter-spacing="0.8">REGISTERED</text>
+  <line x1="102" y1="42" x2="184" y2="42" stroke="#FFFFFF" stroke-width="1" opacity="0.4"/>
+  <text x="143" y="64" font-family="'Arial Black', sans-serif" font-size="11" font-weight="900" fill="#FFFFFF" text-anchor="middle">ISO 27001:2013</text>
+</svg>

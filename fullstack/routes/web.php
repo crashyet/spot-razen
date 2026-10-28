@@ -9,8 +9,11 @@ use Illuminate\Support\Facades\Route;
 
 // Halaman Publik & Transaksi Produk (LP-04, OP-01)
 Route::get('/', [LandingController::class, 'index'])->name('landing');
+Route::get('/produk', [LandingController::class, 'allProducts'])->name('landing.produk.index');
 Route::get('/produk/{product:slug}', [LandingController::class, 'show'])->name('landing.produk.show');
 Route::post('/produk/{product:slug}/pesan', [CheckoutController::class, 'store'])->name('landing.produk.checkout');
+Route::get('/hubungi-kami', [LandingController::class, 'contact'])->name('landing.kontak');
+Route::post('/hubungi-kami', [LandingController::class, 'storeContact'])->name('landing.kontak.store');
 Route::get('/pesanan/{order:nomor_pesanan}/bayar', [CheckoutController::class, 'paymentPage'])->name('pesanan.bayar');
 Route::post('/pesanan/{order:nomor_pesanan}/simulasi-lunas', [CheckoutController::class, 'simulateSuccessPayment'])->name('pesanan.simulasi_lunas');
 Route::get('/pesanan/selesai', [CheckoutController::class, 'success'])->name('pesanan.selesai');

@@ -1,18 +1,16 @@
 document.addEventListener('DOMContentLoaded', () => {
-    // 1. Perilaku Scroll Header Bergaya iOS
+    // 1. Kontrol Transparansi Header Menyatu di Posisi Atas & Solid Saat Scroll
     const siteHeader = document.getElementById('site-header');
-    const updateHeaderOnScroll = () => {
+    const updateHeaderScroll = () => {
         if (!siteHeader) return;
-        const scrollThreshold = 60;
-        if (window.scrollY > scrollThreshold) {
+        if (window.scrollY > 20) {
             siteHeader.classList.add('is-scrolled');
         } else {
             siteHeader.classList.remove('is-scrolled');
         }
     };
-
-    window.addEventListener('scroll', updateHeaderOnScroll, { passive: true });
-    updateHeaderOnScroll();
+    window.addEventListener('scroll', updateHeaderScroll, { passive: true });
+    updateHeaderScroll();
 
     // 2. Navigasi Menu Mobile
     const mobileMenuButton = document.getElementById('mobile-menu-button');

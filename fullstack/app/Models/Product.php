@@ -51,6 +51,31 @@ class Product extends Model
     public function setCustomFieldValuesAttribute($value): void { $this->attributes['nilai_bidang_kustom'] = is_array($value) ? json_encode($value) : $value; }
     public function getCustomFieldValuesAttribute(): ?array { return $this->nilai_bidang_kustom; }
 
+    /** URL gambar produk resmi atau aset kategori lokal terverifikasi. */
+    public function getImageUrlAttribute(): ?string
+    {
+        if (!empty($this->jalur_media) && is_array($this->jalur_media)) {
+            $first = reset($this->jalur_media);
+            if (!empty($first)) {
+                return $first;
+            }
+        }
+        $candidate = 'images/landing/produk/' . $this->slug . '.jpg';
+        if (file_exists(public_path($candidate))) {
+            return $candidate;
+        }
+        return null;
+    }
+
+    /** Estimasi harga mulai dari varian produk aktif termurah. */
+    public function getBasePriceAttribute(): ?float
+    {
+        if ($this->relationLoaded('variants') && $this->variants->isNotEmpty()) {
+            return (float) $this->variants->min('harga');
+        }
+        return null;
+    }
+
     /** Relasi ke model Brand pemilik produk. */
     public function brand(): BelongsTo
     {

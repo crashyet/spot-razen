@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 60" width="200" height="60">
+  <g transform="translate(10, 10)">
+    <!-- Shield / Modern Polygon Logo Icon -->
+    <path d="M 5,20 L 20,5 L 35,20 L 20,35 Z" fill="#0284C7"/>
+    <path d="M 12,20 L 20,12 L 28,20 L 20,28 Z" fill="#FFFFFF"/>
+    <!-- Tampiar Brand Text -->
+    <text x="45" y="22" font-family="'Impact', 'Arial Black', sans-serif" font-size="20" font-weight="900" fill="#0F172A" letter-spacing="1.5">TAMPIAR</text>
+    <text x="46" y="34" font-family="Arial, sans-serif" font-size="6.5" font-weight="bold" fill="#64748B" letter-spacing="0.5">PT TAMPIAR KARYA NUSANTARA</text>
+  </g>
+</svg>

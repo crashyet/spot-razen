@@ -1,7 +1,7 @@
-{{-- Header Publik Smart Service dengan Perilaku Floating Navbar Gaya iOS --}}
-<header id="site-header" class="fixed top-0 inset-x-0 z-50 pointer-events-none py-3 sm:py-4 transition-all duration-300">
+{{-- Header Publik Resmi PT. Razen Smart Service: Menyatu di Posisi Atas, Full-Width Sticky Normal Saat Scroll --}}
+<header id="site-header" class="fixed top-0 inset-x-0 z-50 transition-colors duration-200 bg-transparent border-b border-transparent">
     <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div id="header-container" class="pointer-events-auto mx-auto w-full flex items-center justify-between px-4 sm:px-6 py-2.5 transition-all duration-400 border border-transparent bg-transparent">
+        <div id="header-container" class="mx-auto w-full flex items-center justify-between py-3.5 sm:py-4">
             {{-- Logo Resmi RazenFlow Horizontal --}}
             <a href="/" class="flex items-center shrink-0 focus:outline-none group" aria-label="RazenFlow Beranda">
                 <img src="{{ asset('images/branding/RazenFlow_logo_background_removed.png') }}"
