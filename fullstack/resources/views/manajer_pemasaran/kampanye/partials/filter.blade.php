@@ -78,13 +78,11 @@
                 Terapkan Filter
             </button>
             @if(request()->anyFilled(['search', 'brand_id', 'channel', 'status']))
-                <a
-                    href="{{ route('manajer_pemasaran.kampanye.index') }}"
-                    class="h-10 px-3 rounded-lg bg-[#EAF0FF] text-[#1D2F8C] hover:bg-[#d5e2ff] transition-colors flex items-center justify-center text-xs sm:text-sm font-semibold cursor-pointer"
+                <x-button-reset
+                    :href="route('manajer_pemasaran.kampanye.index')"
                     title="Reset Filter"
-                >
-                    Reset
-                </a>
+                    label="Reset filter kampanye"
+                />
             @endif
         </div>
     </form>

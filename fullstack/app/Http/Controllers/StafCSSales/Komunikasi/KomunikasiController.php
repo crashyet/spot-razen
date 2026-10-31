@@ -21,7 +21,7 @@ class KomunikasiController extends Controller
     {
         $user = $request->user();
         $query = ProspectInteraction::with(['lead.business', 'brand', 'user', 'proposal'])
-            ->latest('interaction_date');
+            ->latest('waktu_interaksi');
 
         if (!$user->isSuperAdmin()) {
             $brandIds = $user->accessibleBrands()->pluck('merek.id');
@@ -33,19 +33,19 @@ class KomunikasiController extends Controller
         }
 
         if ($request->filled('interaction_type')) {
-            $query->where('interaction_type', $request->interaction_type);
+            $query->where('tipe_interaksi', $request->interaction_type);
         }
 
         if ($request->filled('prospect_sentiment')) {
-            $query->where('prospect_sentiment', $request->prospect_sentiment);
+            $query->where('sentimen_prospek', $request->prospect_sentiment);
         }
 
         if ($request->filled('search')) {
             $search = $request->search;
             $query->where(function ($q) use ($search) {
-                $q->where('summary', 'like', "%{$search}%")
-                    ->orWhere('contact_person_name', 'like', "%{$search}%")
-                    ->orWhereHas('lead', fn ($lq) => $lq->where('name', 'like', "%{$search}%"));
+                $q->where('ringkasan', 'like', "%{$search}%")
+                    ->orWhere('nama_kontak', 'like', "%{$search}%")
+                    ->orWhereHas('lead', fn ($lq) => $lq->where('nama', 'like', "%{$search}%"));
             });
         }
 

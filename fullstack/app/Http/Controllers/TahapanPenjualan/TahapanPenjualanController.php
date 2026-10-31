@@ -127,6 +127,10 @@ class TahapanPenjualanController extends Controller
     {
         $this->authorize('manageStages', $stage->product);
 
+        $request->validate([
+            'fallback_stage_id' => ['nullable', 'integer', 'exists:tahapan_penjualan_produk,id'],
+        ]);
+
         $fallbackStage = $request->filled('fallback_stage_id')
             ? ProductPipelineStage::find($request->integer('fallback_stage_id'))
             : null;

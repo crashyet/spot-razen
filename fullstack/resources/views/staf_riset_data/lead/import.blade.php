@@ -46,7 +46,12 @@
         @include('staf_riset_data.lead.partials.import-mapping')
     @endif
 
-    {{-- Tahap 3: Hasil & Laporan Impor --}}
+    {{-- Tahap 3: Pelacakan Antrean & Status Impor (R11) --}}
+    @if ($step === 'status' && isset($batch))
+        @include('staf_riset_data.lead.partials.import-status')
+    @endif
+
+    {{-- Tahap 4: Hasil & Laporan Impor --}}
     @if ($step === 'result' && isset($result))
         @include('staf_riset_data.lead.partials.import-result')
     @endif

@@ -204,8 +204,11 @@ class OperasionalCSSalesTest extends TestCase
             'created_by' => $staff->id,
         ]);
 
-        // Berikan riset berstatus approved untuk lead1
-        ProspectResearch::create([
+        $productType = \App\Models\ProductType::create(['merek_id' => $brand->id, 'nama' => 'Layanan Solusi', 'slug' => 'layanan-solusi']);
+        $product = \App\Models\Product::create(['merek_id' => $brand->id, 'tipe_produk_id' => $productType->id, 'nama' => 'Paket Massal', 'slug' => 'paket-massal', 'status' => 'active', 'harga' => 1500000]);
+
+        // Berikan riset berstatus approved untuk lead1 beserta rekomendasi produk aktif
+        $riset = ProspectResearch::create([
             'merek_id' => $brand->id,
             'lead_id' => $lead1->id,
             'template_id' => $template->id,
@@ -214,6 +217,11 @@ class OperasionalCSSalesTest extends TestCase
             'title' => 'Riset Kebutuhan Lead 1',
             'research_date' => now()->toDateString(),
             'status' => 'approved',
+        ]);
+        $riset->productRecommendations()->create([
+            'merek_id' => $brand->id,
+            'product_id' => $product->id,
+            'match_reason' => 'Sesuai kebutuhan',
         ]);
 
         $service = app(ProposalMassalService::class);

@@ -18,6 +18,18 @@ class LandingController extends Controller
     /** Menampilkan halaman beranda publik sistem RazenFlow / Smart Service. */
     public function index(): View
     {
+        // Bersihkan sisa sesi pending 2FA jika pengunjung adalah guest
+        if (! \Illuminate\Support\Facades\Auth::check()) {
+            session()->forget([
+                'login.two_factor_user_id',
+                'login.two_factor_setup_user_id',
+                'login.two_factor_remember',
+                'two_factor_pending_secret',
+                'two_factor_setup_required',
+                'login.two_factor_challenged_at',
+            ]);
+        }
+
         $products = collect();
 
         if (Schema::hasTable('produk')) {
@@ -50,16 +62,22 @@ class LandingController extends Controller
                 'variants' => fn ($q) => $q->where('status', 'available')->orderBy('harga', 'asc'),
             ]);
 
-        // Filter berdasarkan kategori tipe produk yang dipilih
-        if ($request->filled('tipe')) {
-            $query->whereHas('productType', function ($q) use ($request) {
-                $q->where('slug', $request->query('tipe'));
+        // Filter berdasarkan kategori tipe produk yang dipilih (konsistensi parameter D01)
+        $tipeInput = $request->query('tipe', $request->query('type'));
+        if (!empty($tipeInput)) {
+            $query->where(function ($q) use ($tipeInput) {
+                if (is_numeric($tipeInput)) {
+                    $q->where('tipe_produk_id', (int) $tipeInput);
+                } else {
+                    $q->whereHas('productType', fn ($sub) => $sub->where('slug', $tipeInput));
+                }
             });
         }
 
-        // Pencarian nama atau deskripsi produk
-        if ($request->filled('cari')) {
-            $keyword = trim((string) $request->query('cari'));
+        // Pencarian nama atau deskripsi produk (konsistensi parameter D01)
+        $keywordInput = $request->query('cari', $request->query('q'));
+        if (!empty($keywordInput)) {
+            $keyword = trim((string) $keywordInput);
             $query->where(function ($q) use ($keyword) {
                 $q->where('nama', 'like', "%{$keyword}%")
                     ->orWhere('deskripsi', 'like', "%{$keyword}%");
@@ -128,30 +146,56 @@ class LandingController extends Controller
         ]);
 
         $normalizedPhone = ContactNormalizer::normalizePhone($validated['telepon']);
+        $normalizedEmail = ContactNormalizer::normalizeEmail($validated['email']);
         $brandId = Brand::where('apakah_aktif', true)->value('id') ?? 1;
 
-        // Catat sebagai prospek kontak masuk (inbound lead)
-        $lead = Lead::where('telepon_ternormalisasi', $normalizedPhone)->first();
         $notes = 'Pesan Formulir Kontak [' . ($validated['subjek'] ?? 'Umum') . ']: ' . $validated['pesan'];
 
+        // R04: Isolasi brand & cegah penimpaan profil existing berdasarkan input anonim
+        $lead = Lead::where('merek_id', $brandId)
+            ->where(function ($q) use ($normalizedPhone, $normalizedEmail) {
+                if ($normalizedPhone) {
+                    $q->where('telepon_ternormalisasi', $normalizedPhone);
+                }
+                if ($normalizedEmail) {
+                    $q->orWhere('email', $normalizedEmail);
+                }
+            })
+            ->first();
+
         if (! $lead) {
-            Lead::create([
+            $lead = Lead::create([
                 'merek_id' => $brandId,
                 'nama' => $validated['nama'],
-                'email' => $validated['email'],
+                'email' => $normalizedEmail,
                 'telepon' => $validated['telepon'],
                 'telepon_ternormalisasi' => $normalizedPhone,
                 'status' => 'new',
                 'catatan' => $notes,
+                'whatsapp_consent_status' => 'unverified',
+                'email_consent_status' => 'unverified',
             ]);
         } else {
-            $lead->update([
-                'nama' => $validated['nama'],
-                'email' => $validated['email'],
-                'catatan' => $lead->catatan ? ($lead->catatan . "\n---\n" . $notes) : $notes,
-            ]);
+            // Jangan menimpa identitas profil lama, cukup tambahkan riwayat pesan kontak
+            $lead->catatan = $lead->catatan ? ($lead->catatan . "\n---\n" . $notes) : $notes;
+            $lead->save();
         }
 
-        return back()->with('status_kontak', 'Terima kasih atas pesan Anda! Tim PT. Razen Smart Service telah menerima permintaan Anda dan akan segera menghubungi Anda melalui WhatsApp atau Email.');
+        // Catat asal data secara resmi (LeadSource)
+        \App\Models\LeadSource::create([
+            'merek_id' => $brandId,
+            'lead_id' => $lead->id,
+            'source_type' => 'contact_form',
+            'reference_name' => 'Formulir Kontak Publik',
+            'notes' => 'Pesan masuk: ' . ($validated['subjek'] ?? 'Konsultasi Layanan'),
+            'acquired_at' => now(),
+        ]);
+
+        $pesanSukses = 'Terima kasih atas pesan Anda! Tim operasional kami telah menerima permintaan Anda dan akan segera menghubungi Anda.';
+
+        // D02: Sediakan flash message dengan kunci 'success' dan 'status_kontak' untuk kompatibilitas tampilan
+        return back()
+            ->with('success', $pesanSukses)
+            ->with('status_kontak', $pesanSukses);
     }
 }

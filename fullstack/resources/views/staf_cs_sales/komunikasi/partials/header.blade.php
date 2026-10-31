@@ -1,8 +1,8 @@
 {{-- Header Halaman Riwayat Komunikasi Prospek --}}
 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
     <div>
-        <h1 class="text-xl sm:text-2xl font-bold text-[#0F172A] tracking-tight">Manajemen Komunikasi Prospek</h1>
-        <p class="text-xs sm:text-sm text-[#64748B] mt-1">Pencatatan interaksi manual, status kepatuhan izin kontak, dan jadwal tindak lanjut penawaran.</p>
+        <h1 class="text-xl sm:text-2xl font-bold text-[#0F172A] tracking-tight">Komunikasi Prospek</h1>
+        <p class="text-xs sm:text-sm text-[#64748B] mt-1">Pencatatan interaksi, kepatuhan izin kontak, dan jadwal tindak lanjut penawaran.</p>
     </div>
     <div>
         <button

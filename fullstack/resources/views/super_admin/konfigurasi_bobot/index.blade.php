@@ -7,7 +7,7 @@
     {{-- Header --}}
     <div class="mb-6">
         <h1 class="text-xl sm:text-2xl font-bold text-[#0F172A] tracking-tight">Konfigurasi Bobot Skor Kecocokan</h1>
-        <p class="text-xs sm:text-sm text-[#64748B] mt-1">Atur pembobotan persentase faktor evaluasi riset prospek. Total bobot dalam satu set wajib tepat 100.00%.</p>
+        <p class="text-xs sm:text-sm text-[#64748B] mt-1">Atur pembobotan evaluasi riset prospek dengan total persentase tepat 100%.</p>
     </div>
 
     @if (session('status'))

@@ -13,8 +13,8 @@
             <h2 class="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 mt-0.5">
                 Selamat Datang, Manajer Pemasaran
             </h2>
-            <p class="mt-1 text-xs sm:text-sm text-slate-500 max-w-2xl leading-normal">
-                Pantau pergerakan prospek, corong konversi penjualan, serta ringkasan operasional produk dan kampanye.
+            <p class="mt-1 text-xs sm:text-sm text-slate-500 max-w-none leading-normal">
+                Pantau prospek, konversi penjualan, dan kinerja kampanye.
             </p>
         </div>
         <div class="flex items-center gap-2">

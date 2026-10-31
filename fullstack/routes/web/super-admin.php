@@ -80,3 +80,12 @@ Route::prefix('pusat-kepatuhan')->name('pusat_kepatuhan.')->group(function () {
     Route::patch('/kebijakan/{kebijakan}/toggle', [\App\Http\Controllers\SuperAdmin\PusatKepatuhan\PusatKepatuhanController::class, 'toggleKebijakan'])->name('kebijakan.toggle');
     Route::post('/kebijakan/{kebijakan}/eksekusi', [\App\Http\Controllers\SuperAdmin\PusatKepatuhan\PusatKepatuhanController::class, 'eksekusi'])->name('kebijakan.eksekusi');
 });
+
+// Permintaan Penghapusan Data / Hak untuk Dilupakan PDP (S20)
+Route::prefix('permintaan-penghapusan')->name('permintaan_penghapusan.')->group(function () {
+    Route::get('/', [\App\Http\Controllers\SuperAdmin\PermintaanPenghapusan\PermintaanPenghapusanController::class, 'index'])->name('index');
+    Route::post('/', [\App\Http\Controllers\SuperAdmin\PermintaanPenghapusan\PermintaanPenghapusanController::class, 'store'])->name('store');
+    Route::post('/{permintaan}/verifikasi', [\App\Http\Controllers\SuperAdmin\PermintaanPenghapusan\PermintaanPenghapusanController::class, 'verifikasi'])->name('verifikasi');
+    Route::post('/{permintaan}/eksekusi', [\App\Http\Controllers\SuperAdmin\PermintaanPenghapusan\PermintaanPenghapusanController::class, 'eksekusi'])->name('eksekusi');
+    Route::post('/{permintaan}/tolak', [\App\Http\Controllers\SuperAdmin\PermintaanPenghapusan\PermintaanPenghapusanController::class, 'tolak'])->name('tolak');
+});

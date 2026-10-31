@@ -12,7 +12,9 @@
 
     {{-- Pemilihan Sidebar Dinamis Berdasarkan Role Terautentikasi --}}
     @php
-        $role = auth()->user()?->role;
+        $authUser = auth()->user();
+        $isSetupPending = $authUser && $authUser->isTwoFactorRequired() && ! $authUser->hasTwoFactorEnabled();
+        $role = $authUser?->role;
         $sidebarView = match($role) {
             'super_admin' => 'super_admin.layouts.sidebar',
             'manajer_pemasaran' => 'manajer_pemasaran.layouts.sidebar',
@@ -23,7 +25,7 @@
         };
     @endphp
 
-    @if ($sidebarView && view()->exists($sidebarView))
+    @if (! $isSetupPending && $sidebarView && view()->exists($sidebarView))
         @include($sidebarView)
     @endif
 

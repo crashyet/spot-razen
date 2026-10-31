@@ -42,7 +42,11 @@ class ProductVariant extends Model
     public function setPriceAttribute($value): void { $this->attributes['harga'] = $value; }
     public function getPriceAttribute() { return $this->attributes['harga'] ?? null; }
     public function setValidUntilAttribute($value): void { $this->attributes['berlaku_hingga'] = $value; }
-    public function getValidUntilAttribute() { return $this->attributes['berlaku_hingga'] ?? null; }
+    public function getValidUntilAttribute(): ?\Illuminate\Support\Carbon { return $this->berlaku_hingga; }
+    public function setValidFromAttribute($value): void { /* Ditampung untuk kompatibilitas form tanpa kolom db */ }
+    public function getValidFromAttribute(): ?\Illuminate\Support\Carbon { return null; }
+    public function setTaxInfoAttribute($value): void { /* Ditampung untuk kompatibilitas form tanpa kolom db */ }
+    public function getTaxInfoAttribute(): ?string { return null; }
     public function setQuotaAttribute($value): void
     {
         $this->attributes['kuota'] = ($value !== null && $value !== '') ? (int) $value : null;
@@ -58,6 +62,12 @@ class ProductVariant extends Model
     public function product(): BelongsTo
     {
         return $this->belongsTo(Product::class, 'produk_id');
+    }
+
+    /** Relasi ke pesanan yang memilih varian ini. */
+    public function orders(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(Order::class, 'varian_produk_id');
     }
 
     /** Memeriksa ketersediaan varian produk berdasarkan status dan kuota. */

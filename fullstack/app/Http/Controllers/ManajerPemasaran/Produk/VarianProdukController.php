@@ -70,7 +70,11 @@ class VarianProdukController extends Controller
     /** Menampilkan formulir edit varian produk. */
     public function edit(Request $request, Product $product, ProductVariant $variant): View
     {
-        $this->authorize('update', $product);
+        if ((int) $variant->produk_id !== (int) $product->id) {
+            abort(404, 'Varian tidak ditemukan untuk produk ini.');
+        }
+
+        $this->authorize('update', $variant);
 
         return view('manajer_pemasaran.varian_produk.edit', compact('product', 'variant'));
     }
@@ -78,7 +82,11 @@ class VarianProdukController extends Controller
     /** Memperbarui data varian/paket produk. */
     public function update(UpdateProductVariantRequest $request, Product $product, ProductVariant $variant): RedirectResponse
     {
-        $this->authorize('update', $product);
+        if ((int) $variant->produk_id !== (int) $product->id) {
+            abort(404, 'Varian tidak ditemukan untuk produk ini.');
+        }
+
+        $this->authorize('update', $variant);
 
         $validated = $request->validated();
         $oldValues = $variant->toArray();
@@ -112,7 +120,11 @@ class VarianProdukController extends Controller
     /** Menghapus varian secara aman jika belum terikat riwayat pemesanan masa depan. */
     public function destroy(Request $request, Product $product, ProductVariant $variant): RedirectResponse
     {
-        $this->authorize('update', $product);
+        if ((int) $variant->produk_id !== (int) $product->id) {
+            abort(404, 'Varian tidak ditemukan untuk produk ini.');
+        }
+
+        $this->authorize('delete', $variant);
 
         $variantName = $variant->name;
         $oldValues = $variant->toArray();

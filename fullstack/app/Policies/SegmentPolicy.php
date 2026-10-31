@@ -63,4 +63,22 @@ class SegmentPolicy
     {
         return $this->update($user, $segment);
     }
+
+    /** Menentukan apakah pengguna dapat mengekspor data anggota segmen (C15). */
+    public function export(User $user, Segment $segment): bool
+    {
+        if (! $user->isActive()) {
+            return false;
+        }
+
+        if ($user->isSuperAdmin()) {
+            return true;
+        }
+
+        if ($user->hasRole(Role::MANAJER_PEMASARAN) || $user->hasRole(Role::STAF_RISET_DATA)) {
+            return $user->canAccessBrand($segment->brand_id);
+        }
+
+        return false;
+    }
 }

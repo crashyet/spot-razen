@@ -13,9 +13,11 @@ use Illuminate\View\View;
 
 class BalasanCepatController extends Controller
 {
-    /** Menampilkan pustaka balasan cepat staf CS/Sales (CS-06). */
+    /** Menampilkan pustaka balasan cepat staf CS/Sales (CS-06, S02). */
     public function index(Request $request): View
     {
+        $this->authorize('viewAny', BalasanCepat::class);
+
         $user = $request->user();
         $query = BalasanCepat::with(['brand', 'creator'])->accessibleBy($user)->latest();
 
@@ -33,9 +35,11 @@ class BalasanCepatController extends Controller
         return view('staf_cs_sales.balasan_cepat.index', compact('balasanList', 'brands'));
     }
 
-    /** Menyimpan template balasan cepat baru. */
+    /** Menyimpan template balasan cepat baru dengan validasi wewenang merek (S02). */
     public function store(Request $request): RedirectResponse
     {
+        $this->authorize('create', BalasanCepat::class);
+
         $validated = $request->validate([
             'judul' => ['required', 'string', 'max:150'],
             'kategori' => ['required', 'string', 'max:50'],
@@ -44,8 +48,14 @@ class BalasanCepatController extends Controller
         ]);
 
         $user = $request->user();
-        if (!empty($validated['merek_id']) && !$user->canAccessBrand((int) $validated['merek_id'])) {
-            abort(403, 'Anda tidak memiliki hak akses ke merek ini.');
+
+        // S02: Hak pembuatan balasan cepat global dibatasi pada peran yang berwenang
+        if (empty($validated['merek_id'])) {
+            if (!$user->can('manageGlobal', BalasanCepat::class)) {
+                abort(403, 'Akses ditolak: Pembuatan balasan cepat global hanya diizinkan untuk Super Admin atau Manajer Pemasaran.');
+            }
+        } elseif (!$user->canAccessBrand((int) $validated['merek_id'])) {
+            abort(403, 'Akses ditolak: Anda tidak memiliki wewenang pada merek ini.');
         }
 
         $balasan = BalasanCepat::create([
@@ -67,13 +77,10 @@ class BalasanCepatController extends Controller
         return back()->with('status', 'Template balasan cepat berhasil ditambahkan.');
     }
 
-    /** Memperbarui template balasan cepat. */
+    /** Memperbarui template balasan cepat dan memvalidasi perpindahan merek asal-tujuan (S02). */
     public function update(Request $request, BalasanCepat $balasanCepat): RedirectResponse
     {
-        $user = $request->user();
-        if (!$user->isSuperAdmin() && $balasanCepat->dibuat_oleh_id !== $user->id) {
-            abort(403, 'Hanya pembuat atau Super Admin yang dapat mengubah template ini.');
-        }
+        $this->authorize('update', $balasanCepat);
 
         $validated = $request->validate([
             'judul' => ['required', 'string', 'max:150'],
@@ -83,11 +90,25 @@ class BalasanCepatController extends Controller
             'apakah_aktif' => ['nullable', 'boolean'],
         ]);
 
+        $user = $request->user();
+        $targetMerekId = !empty($validated['merek_id']) ? (int) $validated['merek_id'] : null;
+
+        // S02: Validasi perpindahan merek asal dan tujuan
+        if ($targetMerekId === null && $balasanCepat->merek_id !== null) {
+            if (!$user->can('manageGlobal', BalasanCepat::class)) {
+                abort(403, 'Akses ditolak: Memindahkan balasan cepat lokal menjadi global hanya diizinkan untuk peran manajerial.');
+            }
+        } elseif ($targetMerekId !== null && (int) $balasanCepat->merek_id !== $targetMerekId) {
+            if (!$user->canAccessBrand($targetMerekId)) {
+                abort(403, 'Akses ditolak: Anda tidak memiliki wewenang memindahkan balasan cepat ke merek tujuan tersebut.');
+            }
+        }
+
         $balasanCepat->update([
             'judul' => $validated['judul'],
             'kategori' => $validated['kategori'],
             'isi_pesan' => $validated['isi_pesan'],
-            'merek_id' => $validated['merek_id'] ?? null,
+            'merek_id' => $targetMerekId,
             'apakah_aktif' => $request->boolean('apakah_aktif', true),
         ]);
 
@@ -101,13 +122,10 @@ class BalasanCepatController extends Controller
         return back()->with('status', 'Template balasan cepat berhasil diperbarui.');
     }
 
-    /** Menghapus template balasan cepat. */
+    /** Menghapus template balasan cepat sesuai otorisasi (S02). */
     public function destroy(Request $request, BalasanCepat $balasanCepat): RedirectResponse
     {
-        $user = $request->user();
-        if (!$user->isSuperAdmin() && $balasanCepat->dibuat_oleh_id !== $user->id) {
-            abort(403, 'Hanya pembuat atau Super Admin yang dapat menghapus template ini.');
-        }
+        $this->authorize('delete', $balasanCepat);
 
         AuditLog::record(
             action: 'delete_quick_reply',

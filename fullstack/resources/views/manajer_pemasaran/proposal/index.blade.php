@@ -7,8 +7,8 @@
     {{-- Header Halaman --}}
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-            <h1 class="text-xl sm:text-2xl font-bold text-[#0F172A] tracking-tight">Peninjauan & Persetujuan Proposal Solusi</h1>
-            <p class="text-xs sm:text-sm text-[#64748B] mt-1">Evaluasi draf penawaran harga, kesesuaian diskon, dan penugasan staf sales yang berwenang.</p>
+            <h1 class="text-xl sm:text-2xl font-bold text-[#0F172A] tracking-tight">Peninjauan Proposal Solusi</h1>
+            <p class="text-xs sm:text-sm text-[#64748B] mt-1">Evaluasi draf penawaran harga, diskon, dan penugasan staf sales.</p>
         </div>
     </div>
 
@@ -61,9 +61,12 @@
                 <button type="submit" class="w-full py-2 px-4 rounded-xl bg-[#1D2F8C] hover:bg-[#17266F] text-white text-xs sm:text-sm font-semibold transition-colors">
                     Terapkan
                 </button>
-                <a href="{{ route('manajer_pemasaran.peninjauan_proposal.index') }}" class="py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-[#64748B] text-xs sm:text-sm font-semibold transition-colors">
-                    Reset
-                </a>
+                <x-button-reset
+                    :href="route('manajer_pemasaran.peninjauan_proposal.index')"
+                    title="Reset Filter"
+                    label="Reset filter peninjauan proposal"
+                    class="rounded-xl"
+                />
             </div>
         </form>
     </div>

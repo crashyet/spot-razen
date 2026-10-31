@@ -43,6 +43,8 @@ class Campaign extends Model
     public function getObjectiveAttribute(): ?string { return $this->attributes['tujuan'] ?? null; }
     public function setTargetMetricAttribute($value): void { $this->attributes['target_metrik'] = $value; }
     public function getTargetMetricAttribute(): ?string { return $this->attributes['target_metrik'] ?? null; }
+    public function setBudgetAttribute($value): void { $this->attributes['anggaran'] = $value; }
+    public function getBudgetAttribute(): mixed { return $this->anggaran; }
     public function setStartDateAttribute($value): void { $this->attributes['tanggal_mulai'] = $value; }
     public function getStartDateAttribute(): mixed { return $this->tanggal_mulai; }
     public function setEndDateAttribute($value): void { $this->attributes['tanggal_selesai'] = $value; }

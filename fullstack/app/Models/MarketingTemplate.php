@@ -133,4 +133,21 @@ class MarketingTemplate extends Model
     {
         return $this->complianceReviews();
     }
+
+    /** Menghitung hash integritas konten untuk mengikat versi dan persetujuan (U07). */
+    public function hitungHashKonten(): string
+    {
+        $payload = [
+            'merek_id' => $this->merek_id,
+            'produk_id' => $this->produk_id,
+            'judul' => $this->judul,
+            'tajuk_utama' => $this->tajuk_utama,
+            'isi_konten' => $this->isi_konten,
+            'ajakan_bertindak' => $this->ajakan_bertindak,
+            'susunan_blok' => $this->susunan_blok,
+            'item_faq' => $this->item_faq,
+        ];
+
+        return hash('sha256', json_encode($payload));
+    }
 }

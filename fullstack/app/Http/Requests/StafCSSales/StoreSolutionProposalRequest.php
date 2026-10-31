@@ -85,7 +85,7 @@ class StoreSolutionProposalRequest extends FormRequest
                         if ((int) $product->merek_id !== $merekId) {
                             $validator->errors()->add("items.{$idx}.product_id", "Produk '{$product->nama}' bukan bagian dari Brand yang sama.");
                         }
-                        if ($product->status !== 'published') {
+                        if (!in_array($product->status, ['active', 'published'])) {
                             $validator->errors()->add("items.{$idx}.product_id", "Produk '{$product->nama}' tidak aktif/terbit untuk penawaran.");
                         }
                     }

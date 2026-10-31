@@ -5,7 +5,7 @@
             Peninjauan Kandidat Prospek Duplikat
         </h2>
         <p class="text-xs text-[#64748B] mt-0.5">
-            Pemeriksaan kesamaan nomor telepon, email, atau nama perusahaan dengan dukungan pembatalan penggabungan.
+            Pemeriksaan duplikasi kontak dan peninjauan penggabungan prospek.
         </p>
     </div>
     <div>

@@ -6,6 +6,7 @@ use App\Support\ContactNormalizer;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Facades\DB;
 
 class GlobalBlock extends Model
 {
@@ -57,12 +58,10 @@ class GlobalBlock extends Model
                 return false;
             }
 
-            // Periksa pemblokiran langsung alamat email
             if (static::where('tipe_blokir', 'email')->where('nilai_pengenal', $normalizedEmail)->exists()) {
                 return true;
             }
 
-            // Periksa juga apakah seluruh domain email masuk daftar blokir
             $domain = substr(strrchr($normalizedEmail, '@'), 1);
             if ($domain && static::where('tipe_blokir', 'domain')->where('nilai_pengenal', $domain)->exists()) {
                 return true;
@@ -81,5 +80,95 @@ class GlobalBlock extends Model
         }
 
         return false;
+    }
+
+    /** Mencatat pemblokiran global (global unsubscribe) secara atomik lintas brand dan merevokasi izin kontak seluruh prospek terkait (S14). */
+    public static function recordGlobalUnsubscribe(string $type, string $rawIdentifier, ?string $reason = null, ?string $source = 'global_unsubscribe', ?User $actor = null): self
+    {
+        $cleanType = ($type === 'phone') ? 'whatsapp' : $type;
+        $normalized = match ($cleanType) {
+            'whatsapp' => ContactNormalizer::normalizePhone($rawIdentifier),
+            'email' => ContactNormalizer::normalizeEmail($rawIdentifier),
+            'domain' => ContactNormalizer::normalizeDomain($rawIdentifier),
+            default => trim($rawIdentifier),
+        };
+
+        if (empty($normalized)) {
+            throw new \InvalidArgumentException('Format pengenal kontak tidak valid untuk pemblokiran global.');
+        }
+
+        return DB::transaction(function () use ($cleanType, $normalized, $reason, $source, $actor) {
+            /** @var self $block */
+            $block = static::updateOrCreate(
+                ['tipe_blokir' => $cleanType, 'nilai_pengenal' => $normalized],
+                [
+                    'alasan' => $reason ?: 'Pencabutan global izin kontak pelanggan',
+                    'sumber' => $source ?: 'global_unsubscribe',
+                    'dibuat_oleh_id' => $actor?->id,
+                ]
+            );
+
+            // Revokasi izin secara atomik pada seluruh prospek di semua brand (S14)
+            if ($cleanType === 'whatsapp') {
+                $leads = Lead::where('telepon_ternormalisasi', $normalized)->get();
+                foreach ($leads as $lead) {
+                    $lead->whatsapp_consent_status = 'revoked';
+                    $lead->save();
+
+                    LeadConsent::create([
+                        'merek_id' => $lead->merek_id,
+                        'prospek_id' => $lead->id,
+                        'dicatat_oleh_id' => $actor?->id,
+                        'kanal' => 'whatsapp',
+                        'status_persetujuan' => 'revoked',
+                        'url_sumber' => $source ?: 'global_unsubscribe',
+                        'teks_persetujuan' => 'Pencabutan otomatis via Core Global Unsubscribe: ' . ($reason ?: 'Permintaan henti kontak'),
+                        'diperoleh_pada' => now(),
+                    ]);
+                }
+            } elseif ($cleanType === 'email') {
+                $leads = Lead::where('email_ternormalisasi', $normalized)
+                    ->orWhere('email', $normalized)
+                    ->get();
+                foreach ($leads as $lead) {
+                    $lead->email_consent_status = 'revoked';
+                    $lead->save();
+
+                    LeadConsent::create([
+                        'merek_id' => $lead->merek_id,
+                        'prospek_id' => $lead->id,
+                        'dicatat_oleh_id' => $actor?->id,
+                        'kanal' => 'email',
+                        'status_persetujuan' => 'revoked',
+                        'url_sumber' => $source ?: 'global_unsubscribe',
+                        'teks_persetujuan' => 'Pencabutan otomatis via Core Global Unsubscribe: ' . ($reason ?: 'Permintaan henti kontak'),
+                        'diperoleh_pada' => now(),
+                    ]);
+                }
+            }
+
+            AuditLog::record(
+                action: 'record_global_unsubscribe',
+                auditable: $block,
+                description: "Pencatatan pemblokiran global {$cleanType} dan revokasi izin atomik lintas brand",
+                newValues: ['type' => $cleanType, 'identifier_masked' => self::maskIdentifier($cleanType, $normalized)]
+            );
+
+            return $block;
+        });
+    }
+
+    /** Helper masking identifier untuk audit log agar tidak membocorkan PII (S14). */
+    public static function maskIdentifier(string $type, string $value): string
+    {
+        if ($type === 'whatsapp' || $type === 'phone') {
+            return strlen($value) > 6 ? substr($value, 0, 4) . '****' . substr($value, -2) : '****';
+        }
+        if ($type === 'email' && str_contains($value, '@')) {
+            [$name, $domain] = explode('@', $value, 2);
+            $maskedName = strlen($name) > 2 ? substr($name, 0, 2) . '***' : '*';
+            return $maskedName . '@' . $domain;
+        }
+        return substr($value, 0, 3) . '***';
     }
 }

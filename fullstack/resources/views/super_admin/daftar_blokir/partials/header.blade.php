@@ -2,10 +2,10 @@
 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
     <div>
         <h2 class="text-lg sm:text-xl font-bold text-[#0F172A] tracking-tight">
-            Daftar Pemblokiran Global (Do-Not-Contact)
+            Daftar Pemblokiran Global
         </h2>
         <p class="text-xs text-[#64748B] mt-0.5">
-            Kelola kontak dan domain yang dilarang dihubungi oleh seluruh brand dan kampanye.
+            Kelola kontak dan domain yang dilarang dihubungi oleh seluruh brand.
         </p>
     </div>
     <div class="shrink-0">

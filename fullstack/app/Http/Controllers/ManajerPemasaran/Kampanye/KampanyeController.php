@@ -35,7 +35,7 @@ class KampanyeController extends Controller
         }
 
         if ($request->filled('channel')) {
-            $query->where('channel', $request->input('channel'));
+            $query->where('kanal', $request->input('channel'));
         }
 
         if ($request->filled('status')) {

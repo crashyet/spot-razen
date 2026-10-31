@@ -85,10 +85,10 @@ class UpdateProspectResearchRequest extends FormRequest
                 foreach ($this->recommendations as $index => $rec) {
                     if (!empty($rec['product_id'])) {
                         $product = Product::find($rec['product_id']);
-                        if (!$product || $product->brand_id !== $research->brand_id) {
+                        if (!$product || $product->brand_id !== $research->brand_id || $product->status !== 'active') {
                             $validator->errors()->add(
                                 "recommendations.{$index}.product_id",
-                                "Produk rekomendasi harus terdaftar pada Brand yang sama dengan prospek ({$research->brand->name})."
+                                "Produk rekomendasi harus berstatus aktif dan terdaftar pada Brand yang sama dengan prospek ({$research->brand->name})."
                             );
                         }
                     }

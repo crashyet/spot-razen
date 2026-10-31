@@ -6,7 +6,9 @@ use App\Models\AuditLog;
 use App\Models\Brand;
 use App\Models\Campaign;
 use App\Models\Lead;
+use App\Models\Order;
 use App\Models\Product;
+use App\Models\ProductPipelineItem;
 use App\Models\SolutionProposal;
 use App\Models\User;
 use Carbon\Carbon;
@@ -24,13 +26,16 @@ class AnalitikManajerialService
             : $user->brands()->where('merek.apakah_aktif', true)->pluck('merek.id');
     }
 
-    /** Menghitung ringkasan indikator eksekutif bisnis (DB-01). */
+    /** Menghitung ringkasan indikator eksekutif bisnis dengan pemisahan estimasi vs riil (DB-01, C12). */
     public function getRingkasanEksekutif(User $user, array $filters = []): array
     {
         $accessibleBrandIds = $this->getAccessibleBrandIds($user);
         $rentang = $this->resolveRentangTanggal($filters);
 
-        $query = Lead::whereIn('merek_id', $accessibleBrandIds)->whereBetween('created_at', [$rentang['mulai'], $rentang['selesai']]);
+        // Abaikan prospek yang telah digabung agar metrik tidak ganda (C12)
+        $query = Lead::whereIn('merek_id', $accessibleBrandIds)
+            ->where(fn ($q) => $q->where('apakah_digabung', false)->orWhereNull('apakah_digabung'))
+            ->whereBetween('created_at', [$rentang['mulai'], $rentang['selesai']]);
         $this->terapkanFilterProspek($query, $filters);
 
         $totalProspek = (clone $query)->count();
@@ -38,27 +43,48 @@ class AnalitikManajerialService
         $prospekTerkualifikasi = (clone $query)->where('status', 'qualified')->count();
         $prospekMenang = (clone $query)->where('status', 'won')->count();
 
+        // 1. Estimasi nilai dari proposal yang disetujui / dimenangkan
         $propQuery = SolutionProposal::whereIn('merek_id', $accessibleBrandIds)
             ->whereBetween('tanggal_proposal', [$rentang['mulai']->toDateString(), $rentang['selesai']->toDateString()]);
-        if (!empty($filters['merek_id'])) {
-            $propQuery->where('merek_id', $filters['merek_id']);
-        }
+        if (!empty($filters['merek_id'])) { $propQuery->where('merek_id', $filters['merek_id']); }
         $proposalDiterbitkan = (clone $propQuery)->count();
         $nilaiEstimasiPenjualan = (clone $propQuery)->whereIn('status', ['accepted', 'approved'])->sum('total_harga');
 
+        // 2. Nilai estimasi pipeline aktif berjalan (tidak termasuk menang/kalah)
+        $pipelineQuery = ProductPipelineItem::whereHas('product', function ($pq) use ($accessibleBrandIds, $filters) {
+            $pq->whereIn('merek_id', $accessibleBrandIds);
+            if (!empty($filters['merek_id'])) { $pq->where('merek_id', $filters['merek_id']); }
+            if (!empty($filters['produk_id'])) { $pq->where('id', $filters['produk_id']); }
+        })->whereHas('stage', fn ($sq) => $sq->whereNotIn('jenis_tahap', ['menang', 'kalah']));
+        $nilaiPipeline = (float) $pipelineQuery->sum('nilai_estimasi');
+
+        // 3. Pendapatan riil dari pesanan terverifikasi sah lunas (C12)
+        $orderQuery = Order::whereIn('merek_id', $accessibleBrandIds)
+            ->whereNotIn('status', ['dibatalkan', 'menunggu_pembayaran'])
+            ->where(function ($q) {
+                $q->whereHas('payments', fn ($pq) => $pq->where('status', 'sukses'))
+                  ->orWhereNotNull('dibayar_pada')
+                  ->orWhere('status', 'dibayar');
+            })
+            ->whereBetween('created_at', [$rentang['mulai'], $rentang['selesai']]);
+        if (!empty($filters['merek_id'])) { $orderQuery->where('merek_id', $filters['merek_id']); }
+        if (!empty($filters['produk_id'])) { $orderQuery->where('produk_id', $filters['produk_id']); }
+        $pendapatanRiil = (float) $orderQuery->sum('total_harga');
+
+        // 4. Biaya anggaran kampanye
         $campQuery = Campaign::whereIn('merek_id', $accessibleBrandIds);
-        if (!empty($filters['merek_id'])) {
-            $campQuery->where('merek_id', $filters['merek_id']);
-        }
-        if (!empty($filters['produk_id'])) {
-            $campQuery->where('produk_id', $filters['produk_id']);
-        }
+        if (!empty($filters['merek_id'])) { $campQuery->where('merek_id', $filters['merek_id']); }
+        if (!empty($filters['produk_id'])) { $campQuery->where('produk_id', $filters['produk_id']); }
         $biayaKampanye = (float) (clone $campQuery)->sum('anggaran');
+
         $tingkatKonversi = $totalProspek > 0 ? round(($prospekMenang / $totalProspek) * 100, 1) : 0;
         $cpl = ($totalProspek > 0 && $biayaKampanye > 0) ? round($biayaKampanye / $totalProspek, 0) : null;
+        $cac = ($prospekMenang > 0 && $biayaKampanye > 0) ? round($biayaKampanye / $prospekMenang, 0) : null;
+        $roas = ($biayaKampanye > 0) ? round($pendapatanRiil / $biayaKampanye, 2) : ($pendapatanRiil > 0 ? null : 0);
 
         $durasiHari = $rentang['mulai']->diffInDays($rentang['selesai']) + 1;
         $laluQuery = Lead::whereIn('merek_id', $accessibleBrandIds)
+            ->where(fn ($q) => $q->where('apakah_digabung', false)->orWhereNull('apakah_digabung'))
             ->whereBetween('created_at', [(clone $rentang['mulai'])->subDays($durasiHari), (clone $rentang['selesai'])->subDays($durasiHari)]);
         $this->terapkanFilterProspek($laluQuery, $filters);
         $totalLalu = (clone $laluQuery)->count();
@@ -72,10 +98,14 @@ class AnalitikManajerialService
             'prospek_menang' => $prospekMenang,
             'tingkat_konversi' => $tingkatKonversi,
             'nilai_estimasi_penjualan' => $nilaiEstimasiPenjualan,
+            'nilai_pipeline' => $nilaiPipeline,
+            'pendapatan_riil' => $pendapatanRiil,
             'biaya_kampanye' => $biayaKampanye,
             'cpl' => $cpl,
-            'cac_status' => 'Data pembayaran riil belum tersedia',
-            'roas_status' => 'Data omzet riil belum tersedia (hanya nilai estimasi proposal)',
+            'cac' => $cac,
+            'roas' => $roas,
+            'cac_status' => $cac !== null ? "Rp " . number_format($cac, 0, ',', '.') : 'Data belum mencukupi',
+            'roas_status' => $roas ? "{$roas}x realisasi omzet pesanan" : 'Belum ada realisasi omzet pesanan',
             'tren_prospek_persen' => $trenProspekPersen,
             'rentang' => $rentang,
         ];
@@ -87,7 +117,9 @@ class AnalitikManajerialService
         $accessibleBrandIds = $this->getAccessibleBrandIds($user);
         $rentang = $this->resolveRentangTanggal($filters);
 
-        $base = Lead::whereIn('merek_id', $accessibleBrandIds)->whereBetween('created_at', [$rentang['mulai'], $rentang['selesai']]);
+        $base = Lead::whereIn('merek_id', $accessibleBrandIds)
+            ->where(fn ($q) => $q->where('apakah_digabung', false)->orWhereNull('apakah_digabung'))
+            ->whereBetween('created_at', [$rentang['mulai'], $rentang['selesai']]);
         $this->terapkanFilterProspek($base, $filters);
 
         $totalProspek = (clone $base)->count();
@@ -101,13 +133,11 @@ class AnalitikManajerialService
 
         $corong = [];
         $sebelumnya = $totalProspek;
-
         foreach ($tahapanRaw as $tahap) {
             $jml = $tahap['jumlah'];
             $konversi = $totalProspek > 0 ? round(($jml / $totalProspek) * 100, 1) : 0;
             $penurunan = $sebelumnya > 0 ? round((($sebelumnya - $jml) / $sebelumnya) * 100, 1) : 0;
             $params = array_filter(['brand_id' => $filters['merek_id'] ?? null, 'product_id' => $filters['produk_id'] ?? null, 'stage' => $tahap['kunci']]);
-
             $corong[] = [
                 'kunci' => $tahap['kunci'],
                 'nama' => $tahap['nama'],
@@ -122,22 +152,24 @@ class AnalitikManajerialService
         return $corong;
     }
 
-    /** Menghasilkan laporan kinerja staf operasional CS/Sales (DB-04). */
+    /** Menghasilkan laporan kinerja staf operasional CS/Sales dan SLA respons pertama (DB-04, C11). */
     public function getLaporanKinerjaCS(User $user, array $filters = []): Collection
     {
         $accessibleBrandIds = $this->getAccessibleBrandIds($user);
         $rentang = $this->resolveRentangTanggal($filters);
 
-        $stafUsers = User::whereHas('brands', function ($b) use ($accessibleBrandIds) {
-            $b->whereIn('merek.id', $accessibleBrandIds);
-        })->where('role', 'staf_cs_sales');
+        $stafUsers = User::whereHas('brands', fn ($b) => $b->whereIn('merek.id', $accessibleBrandIds))
+            ->where('role', 'staf_cs_sales');
 
         if (!empty($filters['user_id'])) {
             $stafUsers->where('id', $filters['user_id']);
         }
 
         return $stafUsers->get()->map(function (User $staf) use ($rentang, $filters, $accessibleBrandIds) {
-            $leadQuery = Lead::where('ditugaskan_ke_id', $staf->id)->whereIn('merek_id', $accessibleBrandIds)->whereBetween('created_at', [$rentang['mulai'], $rentang['selesai']]);
+            $leadQuery = Lead::where('ditugaskan_ke_id', $staf->id)
+                ->whereIn('merek_id', $accessibleBrandIds)
+                ->where(fn ($q) => $q->where('apakah_digabung', false)->orWhereNull('apakah_digabung'))
+                ->whereBetween('created_at', [$rentang['mulai'], $rentang['selesai']]);
             $this->terapkanFilterProspek($leadQuery, $filters);
 
             $totalDitangani = (clone $leadQuery)->count();
@@ -146,12 +178,13 @@ class AnalitikManajerialService
 
             $totalMenit = 0;
             foreach ($sudahRespons as $l) {
-                if ($l->waktu_ditugaskan && $l->waktu_respons_pertama) {
-                    $totalMenit += max(0, $l->waktu_ditugaskan->diffInMinutes($l->waktu_respons_pertama));
+                $waktuMulai = $l->waktu_ditugaskan ?? $l->dibuat_pada ?? $l->created_at;
+                if ($waktuMulai && $l->waktu_respons_pertama) {
+                    $totalMenit += max(0, $waktuMulai->diffInMinutes($l->waktu_respons_pertama));
                 }
             }
             $rataRespons = $sudahRespons->count() > 0 ? round($totalMenit / $sudahRespons->count(), 1) : 0;
-            $tepatSla = (clone $leadQuery)->where('status_sla', 'tercapai')->count();
+            $tepatSla = (clone $leadQuery)->whereIn('status_sla', ['selesai', 'tercapai'])->count();
             $kepatuhanSla = $sudahRespons->count() > 0 ? round(($tepatSla / $sudahRespons->count()) * 100, 1) : 0;
             $menang = (clone $leadQuery)->where('status', 'won')->count();
 
@@ -178,7 +211,6 @@ class AnalitikManajerialService
         $callback = function () use ($kolomHeader, $barisData) {
             $handle = fopen('php://output', 'w');
             fputcsv($handle, $kolomHeader);
-
             foreach ($barisData as $baris) {
                 $sanitized = array_map(function ($val) {
                     $str = (string) $val;
@@ -195,26 +227,18 @@ class AnalitikManajerialService
     /** Menyaring query prospek berdasarkan filter input. */
     protected function terapkanFilterProspek(Builder $query, array $filters): void
     {
-        if (!empty($filters['merek_id'])) {
-            $query->where('merek_id', $filters['merek_id']);
-        }
-        if (!empty($filters['produk_id'])) {
-            $query->where('produk_id', $filters['produk_id']);
-        }
-        if (!empty($filters['kampanye_id'])) {
-            $query->where('kampanye_id', $filters['kampanye_id']);
-        }
-        if (!empty($filters['sumber_prospek_id'])) {
-            $query->where('sumber_prospek_id', $filters['sumber_prospek_id']);
-        }
+        if (!empty($filters['merek_id'])) { $query->where('merek_id', $filters['merek_id']); }
+        if (!empty($filters['produk_id'])) { $query->where('produk_id', $filters['produk_id']); }
+        if (!empty($filters['kampanye_id'])) { $query->where('kampanye_id', $filters['kampanye_id']); }
+        if (!empty($filters['sumber_prospek_id'])) { $query->where('sumber_prospek_id', $filters['sumber_prospek_id']); }
     }
 
-    /** Menentukan rentang tanggal mulai dan akhir yang valid. */
+    /** Menentukan rentang tanggal mulai dan akhir yang valid dengan konversi timezone WIB ke UTC (R12). */
     protected function resolveRentangTanggal(array $filters): array
     {
-        $selesai = !empty($filters['tanggal_akhir']) ? Carbon::parse($filters['tanggal_akhir'])->endOfDay() : now()->endOfDay();
-        $mulai = !empty($filters['tanggal_mulai']) ? Carbon::parse($filters['tanggal_mulai'])->startOfDay() : (clone $selesai)->subDays(30)->startOfDay();
-
+        $tz = \App\Support\TimezoneHelper::class;
+        $mulai = !empty($filters['tanggal_mulai']) ? $tz::localDayRangeToUtc((string) $filters['tanggal_mulai'])[0] : now()->subDays(30)->setTimezone('UTC');
+        $selesai = !empty($filters['tanggal_akhir']) ? $tz::localDayRangeToUtc((string) $filters['tanggal_akhir'])[1] : now()->setTimezone('UTC');
         return ['mulai' => $mulai, 'selesai' => $selesai];
     }
 }

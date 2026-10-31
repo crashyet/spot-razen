@@ -68,11 +68,21 @@ class Segment extends Model
             ->withTimestamps();
     }
 
-    /** Membangun query Eloquent untuk segmen dinamis secara aman tanpa raw SQL. */
+    /** Menghitung ulang dan memperbarui jumlah anggota segmen aktif. */
+    public function recalculateCount(): int
+    {
+        $count = $this->buildQuery()->count();
+        $this->update(['jumlah_anggota' => $count]);
+        return $count;
+    }
+
+    /** Membangun query Eloquent untuk segmen dinamis dan statis secara aman (C14). */
     public function buildQuery(): Builder
     {
         if ($this->tipe === 'static' || $this->type === 'static') {
-            return $this->leads()->getQuery();
+            return $this->leads()->where(function ($q) {
+                $q->where('prospek.apakah_digabung', false)->orWhereNull('prospek.apakah_digabung');
+            })->getQuery();
         }
 
         $query = Lead::query()
@@ -101,6 +111,25 @@ class Segment extends Model
 
         if (! empty($filters['product_id']) || ! empty($filters['produk_id'])) {
             $query->where('produk_id', $filters['product_id'] ?? $filters['produk_id']);
+        }
+
+        $status = $filters['lead_status'] ?? $filters['status'] ?? null;
+        if (! empty($status)) {
+            if (is_array($status)) {
+                $query->whereIn('status', $status);
+            } else {
+                $query->where('status', $status);
+            }
+        }
+
+        $startDate = $filters['start_date'] ?? $filters['tanggal_mulai'] ?? null;
+        if (! empty($startDate)) {
+            $query->whereDate('dibuat_pada', '>=', $startDate);
+        }
+
+        $endDate = $filters['end_date'] ?? $filters['tanggal_akhir'] ?? null;
+        if (! empty($endDate)) {
+            $query->whereDate('dibuat_pada', '<=', $endDate);
         }
 
         $industryCategory = $filters['industry_category'] ?? $filters['kategori_industri'] ?? null;

@@ -88,6 +88,18 @@ class Brand extends Model
         return $this->hasMany(Segment::class, 'merek_id');
     }
 
+    /** Relasi ke pesanan pelanggan pada brand ini. */
+    public function orders(): HasMany
+    {
+        return $this->hasMany(Order::class, 'merek_id');
+    }
+
+    /** Relasi ke aset merek. */
+    public function brandAssets(): HasMany
+    {
+        return $this->hasMany(BrandAsset::class, 'merek_id');
+    }
+
     /** Scope query untuk hanya brand yang aktif. */
     public function scopeActive(Builder $query): Builder
     {

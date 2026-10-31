@@ -5,7 +5,7 @@
             Segmentasi Prospek & Kriteria Dinamis
         </h2>
         <p class="text-xs text-[#64748B] mt-0.5">
-            Pengelompokan prospek berbasis atribut industri, lokasi, dan kesiapan izin kontak.
+            Pengelompokan prospek berbasis industri, lokasi, dan kesiapan kontak.
         </p>
     </div>
     <div class="shrink-0">

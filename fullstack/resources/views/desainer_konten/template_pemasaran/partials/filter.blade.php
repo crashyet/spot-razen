@@ -65,12 +65,11 @@
                     Cari
                 </button>
                 @if(request()->anyFilled(['merek_id', 'kategori', 'status', 'pencarian']))
-                    <a
-                        href="{{ route('desainer_konten.template_pemasaran.index') }}"
-                        class="px-3 py-2 rounded-lg text-xs font-semibold text-[#1D2F8C] bg-[#EAF0FF] hover:bg-[#D5E2FF] transition-colors flex items-center justify-center shrink-0"
-                    >
-                        Reset
-                    </a>
+                    <x-button-reset
+                        :href="route('desainer_konten.template_pemasaran.index')"
+                        title="Reset Filter"
+                        label="Reset filter template pemasaran"
+                    />
                 @endif
             </div>
         </div>

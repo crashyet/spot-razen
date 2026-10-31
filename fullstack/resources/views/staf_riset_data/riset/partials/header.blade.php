@@ -2,7 +2,7 @@
 <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
     <div>
         <h1 class="text-xl sm:text-2xl font-bold text-[#0F172A] tracking-tight">Riset Prospek</h1>
-        <p class="text-xs sm:text-sm text-[#64748B] mt-1">Analisis kebutuhan, pembuktian fakta, dan rekomendasi solusi produk untuk prospek.</p>
+        <p class="text-xs sm:text-sm text-[#64748B] mt-1">Analisis kebutuhan, pembuktian fakta, dan rekomendasi produk prospek.</p>
     </div>
     <div class="flex items-center gap-2.5">
         <a

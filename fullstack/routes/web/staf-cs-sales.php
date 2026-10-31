@@ -50,9 +50,13 @@ Route::middleware('role:staf_cs_sales,super_admin')->group(function () {
         Route::get('/json', [\App\Http\Controllers\StafCSSales\BalasanCepat\BalasanCepatController::class, 'jsonList'])->name('json');
     });
 
-    // Otomasi Distribusi Prospek (CS-03)
-    Route::post('/prospek/{lead}/distribusikan', function (\App\Models\Lead $lead, \App\Services\DistribusiProspekService $service) {
-        $staf = $service->distribusikanOtomatis($lead);
+    // Otomasi Distribusi Prospek dengan Otorisasi Brand (CS-03, S01)
+    Route::post('/prospek/{lead}/distribusikan', function (\Illuminate\Http\Request $request, \App\Models\Lead $lead, \App\Services\DistribusiProspekService $service) {
+        if (! $request->user()->can('assign', $lead)) {
+            abort(403, 'Akses ditolak: Anda tidak memiliki wewenang menugaskan prospek pada merek ini.');
+        }
+
+        $staf = $service->distribusikanOtomatis($lead, $request->user());
         if ($staf) {
             return back()->with('status', "Prospek {$lead->nama} berhasil ditugaskan ke {$staf->name}.");
         }

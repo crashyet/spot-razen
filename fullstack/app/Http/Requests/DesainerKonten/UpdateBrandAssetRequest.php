@@ -10,7 +10,7 @@ class UpdateBrandAssetRequest extends FormRequest
     /** Menentukan apakah pengguna diotorisasi untuk memperbarui aset ini. */
     public function authorize(): bool
     {
-        $asset = $this->route('aset_merek') ?? $this->route('brand_asset');
+        $asset = $this->resolveBrandAsset();
 
         return $asset ? ($this->user()?->can('update', $asset) ?? false) : false;
     }
@@ -18,7 +18,7 @@ class UpdateBrandAssetRequest extends FormRequest
     /** Aturan validasi pembaruan metadata aset merek. */
     public function rules(): array
     {
-        $asset = $this->route('aset_merek') ?? $this->route('brand_asset');
+        $asset = $this->resolveBrandAsset();
         $merekId = $asset?->merek_id ?? $this->input('merek_id');
 
         return [
@@ -36,6 +36,7 @@ class UpdateBrandAssetRequest extends FormRequest
                 'file',
                 'max:10240',
                 'mimes:jpg,jpeg,png,webp,svg,pdf,ttf,otf,woff,woff2',
+                'mimetypes:image/jpeg,image/png,image/webp,image/svg+xml,application/pdf,font/ttf,font/otf,font/woff,font/woff2,application/x-font-ttf,application/x-font-opentype,application/font-woff',
             ],
             'kode_warna_hex' => [
                 'nullable',
@@ -77,5 +78,16 @@ class UpdateBrandAssetRequest extends FormRequest
                 }
             }
         });
+    }
+
+    /** Resolusi model BrandAsset dari berbagai alternatif nama route parameter. */
+    protected function resolveBrandAsset(): ?\App\Models\BrandAsset
+    {
+        $asset = $this->route('asset') ?? $this->route('aset_merek') ?? $this->route('brand_asset');
+        if (! $asset instanceof \App\Models\BrandAsset && $asset) {
+            $asset = \App\Models\BrandAsset::find($asset);
+        }
+
+        return $asset instanceof \App\Models\BrandAsset ? $asset : null;
     }
 }

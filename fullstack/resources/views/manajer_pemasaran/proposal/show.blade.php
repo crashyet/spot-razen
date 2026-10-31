@@ -77,8 +77,8 @@
         </div>
         <div>
             <span class="text-[#64748B] block">Rujukan Riset Approved:</span>
-            <span class="font-medium text-[#0F172A] text-sm">{{ $proposal->research->research_number }}</span>
-            <span class="text-[11px] text-[#1D2F8C] font-semibold block">Skor: {{ $proposal->research->fit_score }}</span>
+            <span class="font-medium text-[#0F172A] text-sm">{{ $proposal->research?->research_number ?? 'Draf Mandiri / Tanpa Riset' }}</span>
+            <span class="text-[11px] text-[#1D2F8C] font-semibold block">Skor: {{ $proposal->research?->fit_score ?? '-' }}</span>
         </div>
     </div>
 

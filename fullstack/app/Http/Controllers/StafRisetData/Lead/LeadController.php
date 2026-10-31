@@ -179,8 +179,8 @@ class LeadController extends Controller
             'consents.recorder',
         ]);
 
-        $auditLogs = AuditLog::where('auditable_type', Lead::class)
-            ->where('auditable_id', $lead->id)
+        $auditLogs = AuditLog::where('tipe_entitas', Lead::class)
+            ->where('id_entitas', $lead->id)
             ->latest()
             ->take(20)
             ->get();

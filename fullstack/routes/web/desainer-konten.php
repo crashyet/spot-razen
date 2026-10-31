@@ -38,6 +38,10 @@ Route::middleware('role:desainer_konten,manajer_pemasaran,super_admin')->group(f
         Route::delete('/{template}', [TemplatePemasaranController::class, 'destroy'])->name('destroy');
         Route::get('/{template}/preview', [TemplatePemasaranController::class, 'preview'])->name('preview');
         Route::post('/{template}/submit', [TemplatePemasaranController::class, 'submitForReview'])->name('submit');
+        Route::post('/{template}/approve', [\App\Http\Controllers\DesainerKonten\PublikasiTemplateController::class, 'approve'])->name('approve');
+        Route::post('/{template}/reject', [\App\Http\Controllers\DesainerKonten\PublikasiTemplateController::class, 'reject'])->name('reject');
+        Route::post('/{template}/publish', [\App\Http\Controllers\DesainerKonten\PublikasiTemplateController::class, 'publish'])->name('publish');
+        Route::post('/{template}/unpublish', [\App\Http\Controllers\DesainerKonten\PublikasiTemplateController::class, 'unpublish'])->name('unpublish');
 
         // 3. Riwayat Versi Template (LP-02)
         Route::prefix('{template}/versi')->name('versi.')->group(function () {

@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\DB;
 
 class LeadConsentController extends Controller
 {
-    /** Mencatat riwayat persetujuan atau penolakan izin kontak baru (consent ledger). */
+    /** Mencatat riwayat persetujuan atau penolakan izin kontak baru dengan timestamp server tepercaya (S13). */
     public function store(StoreLeadConsentRequest $request, Lead $lead): RedirectResponse
     {
         $this->authorize('update', $lead);
@@ -21,7 +21,12 @@ class LeadConsentController extends Controller
         $user = $request->user();
 
         DB::transaction(function () use ($lead, $validated, $user) {
-            // Catat ke buku besar izin
+            $evidence = $validated['evidence'] ?? null;
+            if (!empty($validated['clause_version'])) {
+                $evidence = "[Klausul: {$validated['clause_version']}] " . ($evidence ?: '');
+            }
+
+            // S13: Catat ke buku besar izin dengan server timestamp kini (now())
             LeadConsent::create([
                 'lead_id' => $lead->id,
                 'merek_id' => $lead->brand_id,
@@ -29,7 +34,7 @@ class LeadConsentController extends Controller
                 'channel' => $validated['channel'],
                 'status' => $validated['status'],
                 'source' => $validated['source'],
-                'evidence' => $validated['evidence'] ?? null,
+                'evidence' => $evidence,
                 'effective_at' => now(),
             ]);
 

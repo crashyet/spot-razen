@@ -34,9 +34,9 @@ class PerusahaanController extends Controller
         if ($request->filled('search')) {
             $search = '%' . trim((string) $request->search) . '%';
             $query->where(function ($q) use ($search) {
-                $q->where('name', 'like', $search)
-                    ->orWhere('city', 'like', $search)
-                    ->orWhere('industry_category', 'like', $search);
+                $q->where('nama', 'like', $search)
+                    ->orWhere('kota', 'like', $search)
+                    ->orWhere('kategori_industri', 'like', $search);
             });
         }
 

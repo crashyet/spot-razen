@@ -31,6 +31,13 @@ class UpdateProductRequest extends FormRequest
         return $user->can('update', $product);
     }
 
+    protected function prepareForValidation(): void
+    {
+        if ($this->has('faqs') && ! $this->has('faq')) {
+            $this->merge(['faq' => $this->input('faqs')]);
+        }
+    }
+
     public function rules(): array
     {
         return [
@@ -82,6 +89,24 @@ class UpdateProductRequest extends FormRequest
                     $productType = ProductType::with('fields')->find($this->product_type_id);
                     if ($productType) {
                         $customValues = (array) $this->input('custom_fields', []);
+                        $allowedKeys = $productType->fields->pluck('field_key')->all();
+                        $fieldsByKey = $productType->fields->keyBy('field_key');
+
+                        // Tolak field dinamis yang tidak terdaftar (NS01)
+                        foreach ($customValues as $key => $val) {
+                            if (! in_array($key, $allowedKeys, true)) {
+                                $validator->errors()->add("custom_fields.{$key}", "Field atribut '{$key}' tidak dikenal atau tidak diizinkan.");
+                                continue;
+                            }
+                            $definition = $fieldsByKey->get($key);
+                            if ($definition && $definition->input_type === 'select' && ! empty($val)) {
+                                $opts = (array) ($definition->options ?? []);
+                                if (! in_array($val, $opts, true)) {
+                                    $validator->errors()->add("custom_fields.{$key}", "Nilai untuk '{$definition->name}' harus sesuai dengan opsi yang tersedia.");
+                                }
+                            }
+                        }
+
                         foreach ($productType->fields as $field) {
                             if ($field->is_required) {
                                 $val = $customValues[$field->field_key] ?? null;

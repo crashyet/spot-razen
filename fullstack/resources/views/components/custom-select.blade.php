@@ -47,7 +47,8 @@
         class="custom-select-trigger w-full flex items-center justify-between gap-2 px-3 py-2 text-xs sm:text-sm bg-white border border-[#E2E8F0] rounded-lg text-[#0F172A] hover:border-[#1D2F8C] focus:outline-none focus:ring-2 focus:ring-[#1D2F8C] transition-all shadow-2xs text-left cursor-pointer disabled:bg-slate-50 disabled:text-slate-400 disabled:cursor-not-allowed"
         aria-haspopup="listbox"
         aria-expanded="false"
-        aria-labelledby="{{ $id }}-label"
+        aria-controls="{{ $id }}-listbox"
+        aria-label="{{ $placeholder }}"
         {{ $disabled ? 'disabled' : '' }}
     >
         <span class="custom-select-display-text truncate {{ $hasSelected ? 'text-[#0F172A] font-medium' : 'text-[#94A3B8]' }}">
@@ -60,6 +61,7 @@
 
     {{-- Panel Menu Pilihan Kustom (Muncul di atas / di bawah, dengan shadow dan border halus) --}}
     <div
+        id="{{ $id }}-listbox"
         class="custom-select-dropdown hidden absolute left-0 right-0 z-50 mt-1 bg-white border border-[#E2E8F0] rounded-xl shadow-lg max-h-56 overflow-y-auto p-1.5 space-y-0.5 focus:outline-none"
         role="listbox"
         aria-labelledby="{{ $id }}-trigger"
@@ -67,9 +69,11 @@
     >
         @if(!$required && $placeholder)
             <div
-                class="custom-select-item px-3 py-2 rounded-lg text-xs sm:text-sm cursor-pointer transition-colors hover:bg-[#EAF0FF] hover:text-[#1D2F8C] text-[#64748B] flex items-center justify-between"
+                id="{{ $id }}-opt-default"
+                class="custom-select-item px-3 py-2 rounded-lg text-xs sm:text-sm cursor-pointer transition-colors hover:bg-[#EAF0FF] hover:text-[#1D2F8C] text-[#64748B] flex items-center justify-between focus:bg-[#EAF0FF] focus:text-[#1D2F8C] focus:outline-none"
                 role="option"
                 data-value=""
+                tabindex="-1"
                 aria-selected="{{ $selectedVal === '' ? 'true' : 'false' }}"
             >
                 <span>{{ $placeholder }}</span>
@@ -84,9 +88,11 @@
         @foreach($options as $optVal => $optLabel)
             @php $isSelected = (string)$optVal === $selectedVal && $selectedVal !== ''; @endphp
             <div
-                class="custom-select-item px-3 py-2 rounded-lg text-xs sm:text-sm cursor-pointer transition-colors hover:bg-[#EAF0FF] hover:text-[#1D2F8C] flex items-center justify-between {{ $isSelected ? 'bg-[#EAF0FF] text-[#1D2F8C] font-semibold' : 'text-[#0F172A]' }}"
+                id="{{ $id }}-opt-{{ $loop->index }}"
+                class="custom-select-item px-3 py-2 rounded-lg text-xs sm:text-sm cursor-pointer transition-colors hover:bg-[#EAF0FF] hover:text-[#1D2F8C] flex items-center justify-between focus:bg-[#EAF0FF] focus:text-[#1D2F8C] focus:outline-none {{ $isSelected ? 'bg-[#EAF0FF] text-[#1D2F8C] font-semibold' : 'text-[#0F172A]' }}"
                 role="option"
                 data-value="{{ $optVal }}"
+                tabindex="-1"
                 aria-selected="{{ $isSelected ? 'true' : 'false' }}"
             >
                 <span class="truncate">{{ $optLabel }}</span>

@@ -28,7 +28,7 @@ class RisetController extends Controller
     {
         $user = $request->user();
         $query = ProspectResearch::with(['lead.business', 'brand', 'template', 'analyst'])
-            ->latest('research_date');
+            ->latest('tanggal_riset');
 
         if (!$user->isSuperAdmin()) {
             $brandIds = $user->accessibleBrands()->pluck('merek.id');
@@ -46,10 +46,10 @@ class RisetController extends Controller
         if ($request->filled('search')) {
             $search = $request->search;
             $query->where(function ($q) use ($search) {
-                $q->where('title', 'like', "%{$search}%")
-                    ->orWhere('research_number', 'like', "%{$search}%")
+                $q->where('judul', 'like', "%{$search}%")
+                    ->orWhere('nomor_riset', 'like', "%{$search}%")
                     ->orWhereHas('lead', function ($lq) use ($search) {
-                        $lq->where('name', 'like', "%{$search}%");
+                        $lq->where('nama', 'like', "%{$search}%");
                     });
             });
         }
@@ -174,7 +174,7 @@ class RisetController extends Controller
         ]);
 
         $availableProducts = Product::where('merek_id', $riset->brand_id)
-            ->where('status', 'published')
+            ->where('status', 'active')
             ->orderBy('nama')
             ->get();
 
@@ -196,6 +196,7 @@ class RisetController extends Controller
                 'research_date' => $request->research_date,
                 'executive_summary' => $request->executive_summary,
                 'notes' => $request->notes,
+                'apakah_disunting_manusia' => true,
             ]);
 
             if ($request->has('answers')) {

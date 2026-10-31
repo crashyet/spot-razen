@@ -24,6 +24,22 @@ class LeadBusiness extends Model
         ];
     }
 
+    /** Boot method untuk normalisasi nomor telepon dan slug otomatis. */
+    protected static function boot(): void
+    {
+        parent::boot();
+
+        static::creating(function (LeadBusiness $business) {
+            if (empty($business->slug) && ! empty($business->nama)) {
+                $business->slug = \Illuminate\Support\Str::slug($business->nama) . '-' . \Illuminate\Support\Str::random(6);
+            }
+        });
+
+        static::saving(function (LeadBusiness $business) {
+            $business->telepon_ternormalisasi = $business->telepon ? \App\Support\ContactNormalizer::normalizePhone($business->telepon) : null;
+        });
+    }
+
     /** Mutator dan Accessor kompatibilitas atribut. */
     public function setNameAttribute($value): void { $this->attributes['nama'] = $value; }
     public function getNameAttribute(): ?string { return $this->attributes['nama'] ?? null; }

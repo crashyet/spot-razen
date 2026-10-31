@@ -57,27 +57,66 @@ const initProductForm = () => {
             selectedType.fields.forEach((field) => {
                 const col = document.createElement('div');
                 const val = savedCustomValues[field.field_key] !== undefined ? savedCustomValues[field.field_key] : '';
-                const reqStar = field.is_required ? '<span class="text-red-500">*</span>' : '';
-                const reqText = field.is_required ? '(Wajib jika aktif)' : '(Opsional)';
 
-                let inputHtml = '';
-                if (field.input_type === 'select') {
-                    const opts = (field.options || []).map((o) => `<option value="${o}" ${String(val) === String(o) ? 'selected' : ''}>${o}</option>`).join('');
-                    inputHtml = `<select name="custom_fields[${field.field_key}]" class="w-full px-3 py-2 text-xs sm:text-sm rounded-lg border border-[#CBD5E1] bg-white focus:outline-none focus:ring-1 focus:ring-[#1D2F8C]">${opts}</select>`;
-                } else if (field.input_type === 'textarea') {
-                    inputHtml = `<textarea name="custom_fields[${field.field_key}]" rows="2" class="w-full px-3 py-2 text-xs sm:text-sm rounded-lg border border-[#CBD5E1] bg-white focus:outline-none focus:ring-1 focus:ring-[#1D2F8C]" placeholder="Masukkan ${field.name}">${val}</textarea>`;
-                } else if (field.input_type === 'file') {
-                    inputHtml = `<input type="file" name="custom_fields[${field.field_key}]" class="w-full text-xs text-[#64748B] file:mr-2.5 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-[#EAF0FF] file:text-[#1D2F8C]">`;
-                } else {
-                    inputHtml = `<input type="${field.input_type}" name="custom_fields[${field.field_key}]" value="${val}" class="w-full px-3 py-2 text-xs sm:text-sm rounded-lg border border-[#CBD5E1] bg-white focus:outline-none focus:ring-1 focus:ring-[#1D2F8C]" placeholder="Masukkan ${field.name}">`;
+                // 1. Label aman menggunakan DOM API dan textContent (NS01)
+                const label = document.createElement('label');
+                label.className = 'block text-xs font-semibold text-[#0F172A] mb-1';
+                label.textContent = (field.name || '') + ' ';
+
+                if (field.is_required) {
+                    const star = document.createElement('span');
+                    star.className = 'text-red-500';
+                    star.textContent = '* ';
+                    label.appendChild(star);
                 }
 
-                col.innerHTML = `
-                    <label class="block text-xs font-semibold text-[#0F172A] mb-1">
-                        ${field.name} ${reqStar} <span class="text-[10px] text-[#64748B] font-normal">${reqText}</span>
-                    </label>
-                    ${inputHtml}
-                `;
+                const reqSpan = document.createElement('span');
+                reqSpan.className = 'text-[10px] text-[#64748B] font-normal';
+                reqSpan.textContent = field.is_required ? '(Wajib jika aktif)' : '(Opsional)';
+                label.appendChild(reqSpan);
+                col.appendChild(label);
+
+                // 2. Elemen input aman tanpa innerHTML injection (NS01)
+                if (field.input_type === 'select') {
+                    const select = document.createElement('select');
+                    select.name = `custom_fields[${field.field_key}]`;
+                    select.className = 'w-full px-3 py-2 text-xs sm:text-sm rounded-lg border border-[#CBD5E1] bg-white focus:outline-none focus:ring-1 focus:ring-[#1D2F8C]';
+
+                    (field.options || []).forEach((optText) => {
+                        const option = document.createElement('option');
+                        option.value = String(optText);
+                        option.textContent = String(optText);
+                        if (String(val) === String(optText)) {
+                            option.selected = true;
+                        }
+                        select.appendChild(option);
+                    });
+                    col.appendChild(select);
+                } else if (field.input_type === 'textarea') {
+                    const textarea = document.createElement('textarea');
+                    textarea.name = `custom_fields[${field.field_key}]`;
+                    textarea.rows = 2;
+                    textarea.className = 'w-full px-3 py-2 text-xs sm:text-sm rounded-lg border border-[#CBD5E1] bg-white focus:outline-none focus:ring-1 focus:ring-[#1D2F8C]';
+                    textarea.placeholder = `Masukkan ${field.name || ''}`;
+                    textarea.value = String(val);
+                    col.appendChild(textarea);
+                } else if (field.input_type === 'file') {
+                    const fileInput = document.createElement('input');
+                    fileInput.type = 'file';
+                    fileInput.name = `custom_fields[${field.field_key}]`;
+                    fileInput.className = 'w-full text-xs text-[#64748B] file:mr-2.5 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-[#EAF0FF] file:text-[#1D2F8C]';
+                    col.appendChild(fileInput);
+                } else {
+                    const input = document.createElement('input');
+                    const allowedTypes = ['text', 'number', 'date', 'email', 'url', 'time'];
+                    input.type = allowedTypes.includes(field.input_type) ? field.input_type : 'text';
+                    input.name = `custom_fields[${field.field_key}]`;
+                    input.className = 'w-full px-3 py-2 text-xs sm:text-sm rounded-lg border border-[#CBD5E1] bg-white focus:outline-none focus:ring-1 focus:ring-[#1D2F8C]';
+                    input.placeholder = `Masukkan ${field.name || ''}`;
+                    input.value = String(val);
+                    col.appendChild(input);
+                }
+
                 grid.appendChild(col);
             });
 
@@ -112,10 +151,10 @@ const initProductForm = () => {
                     <button type="button" class="remove-faq-btn text-xs text-red-600 hover:text-red-700 font-medium cursor-pointer">Hapus</button>
                 </div>
                 <div>
-                    <input type="text" name="faqs[${idx}][question]" placeholder="Pertanyaan umum pelanggan..." required class="w-full px-3 py-1.5 text-xs rounded-lg border border-[#CBD5E1] bg-white focus:outline-none focus:ring-1 focus:ring-[#1D2F8C]">
+                    <input type="text" name="faq[${idx}][question]" placeholder="Pertanyaan umum pelanggan..." required class="w-full px-3 py-1.5 text-xs rounded-lg border border-[#CBD5E1] bg-white focus:outline-none focus:ring-1 focus:ring-[#1D2F8C]">
                 </div>
                 <div>
-                    <textarea name="faqs[${idx}][answer]" rows="2" placeholder="Jawaban penjelasan..." required class="w-full px-3 py-1.5 text-xs rounded-lg border border-[#CBD5E1] bg-white focus:outline-none focus:ring-1 focus:ring-[#1D2F8C]"></textarea>
+                    <textarea name="faq[${idx}][answer]" rows="2" placeholder="Jawaban penjelasan..." required class="w-full px-3 py-1.5 text-xs rounded-lg border border-[#CBD5E1] bg-white focus:outline-none focus:ring-1 focus:ring-[#1D2F8C]"></textarea>
                 </div>
             `;
             faqContainer.appendChild(row);

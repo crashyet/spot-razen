@@ -9,7 +9,7 @@
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
             <h1 class="text-2xl font-bold tracking-tight text-[#0F172A]">Peninjauan Kepatuhan Konten</h1>
-            <p class="text-sm text-[#64748B] mt-1">Audit klaim materi pemasaran terhadap aturan merek, klaim terlarang, dan kewajiban teks disclaimer.</p>
+            <p class="text-sm text-[#64748B] mt-1">Audit kepatuhan materi pemasaran terhadap panduan merek dan regulasi.</p>
         </div>
     </div>
 
@@ -51,9 +51,11 @@
                     Terapkan Filter
                 </button>
                 @if(request()->anyFilled(['q', 'merek_id', 'status']))
-                    <a href="{{ route('desainer_konten.kepatuhan_konten.index') }}" class="px-3 py-2 text-xs font-medium rounded-lg bg-slate-100 text-[#64748B] hover:bg-slate-200 transition">
-                        Reset
-                    </a>
+                    <x-button-reset
+                        :href="route('desainer_konten.kepatuhan_konten.index')"
+                        title="Reset Filter"
+                        label="Reset filter kepatuhan konten"
+                    />
                 @endif
             </div>
         </form>

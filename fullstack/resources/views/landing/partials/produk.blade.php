@@ -1,180 +1,147 @@
-{{-- Section Produk & Solusi — Bespoke Editorial Portfolio Showcase (Inspirasi Ref 5 & Archouse) --}}
-<section id="produk" class="bg-white py-20 sm:py-24 lg:py-28 border-b border-slate-200/90 scroll-mt-24">
+{{-- Section Produk & Solusi — Bespoke Portfolio Showcase --}}
+<section id="produk" class="bg-white py-16 sm:py-20 lg:py-24 border-t border-slate-200 scroll-mt-24">
     <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-
-        {{-- Header Seksi Portofolio --}}
+        
+        {{-- Header Seksi Produk --}}
         <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-6 mb-12 sm:mb-16">
             <div class="max-w-3xl">
-                <span class="font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-[#1D2F8C] block mb-3.5">
-                    [ PORTOFOLIO SOLUSI & KATALOG LAYANAN ]
+                <span class="text-xs font-semibold uppercase tracking-wider text-[#1D2F8C] block mb-2.5">
+                    Katalog Layanan & Solusi
                 </span>
-                <h2 class="text-3xl sm:text-4xl lg:text-[44px] font-medium tracking-[-0.03em] text-[#0F172A] leading-[1.12]">
-                    Solusi operasional terkelola siap pakai untuk kebutuhan bisnis Anda.
+                <h2 class="text-2xl sm:text-3xl lg:text-[38px] font-semibold tracking-tight text-[#0F172A] leading-[1.2]">
+                    Produk & Layanan
                 </h2>
-                <p class="mt-3 text-base text-slate-600 font-normal leading-relaxed">
-                    Portofolio multi-sektor yang didukung transparansi spesifikasi, kesiapan unit armada, dan jaminan kepatuhan SLA pelaksanaan tugas.
+                <p class="mt-2.5 text-base text-slate-600 font-normal leading-relaxed">
+                    Jelajahi berbagai produk dan layanan yang dipasarkan melalui RazenFlow.
                 </p>
+                <div class="hidden sm:flex flex-wrap gap-2 mt-3.5 text-xs text-slate-500">
+                    <span class="inline-flex items-center px-2 py-0.5 rounded bg-slate-100">Sewa &amp; Rental Alat Berat</span>
+                    <span class="inline-flex items-center px-2 py-0.5 rounded bg-slate-100">Rental &amp; Transportasi Kendaraan</span>
+                    <span class="inline-flex items-center px-2 py-0.5 rounded bg-slate-100">Manajemen Fasilitas &amp; Gedung</span>
+                    <span class="inline-flex items-center px-2 py-0.5 rounded bg-slate-100">Layanan Kebersihan Komersial</span>
+                    <span class="inline-flex items-center px-2 py-0.5 rounded bg-slate-100">Pengadaan &amp; Dukungan Perangkat IT</span>
+                </div>
             </div>
-
+            
             <div class="shrink-0">
-                <a href="{{ route('landing.produk.index') }}"
-                   class="font-mono text-xs uppercase tracking-[0.12em] font-medium text-[#1D2F8C] hover:text-[#17266F] transition-colors inline-flex items-center gap-1.5">
-                    LIHAT SEMUA KATALOG ({{ $products->count() }}) &rarr;
+                <a
+                    href="{{ route('landing.produk.index') }}"
+                    class="inline-flex items-center text-sm font-semibold text-[#1D2F8C] hover:text-[#17266F] transition-colors"
+                >
+                    Lihat Semua Produk
                 </a>
             </div>
         </div>
 
         @if(isset($products) && $products->isNotEmpty())
-            @php
-                $featuredProduct = $products->first();
-                $secondaryProducts = $products->slice(1);
-            @endphp
+            {{-- Grid Portfolio Produk --}}
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                @foreach ($products as $product)
+                    <div class="flex flex-col justify-between h-full rounded-2xl border border-slate-200/90 bg-white shadow-2xs hover:border-[#1D2F8C]/40 hover:shadow-md transition-all duration-300 overflow-hidden group">
+                        <div>
+                            {{-- Area Visual Gambar Produk Nyata --}}
+                            <div class="h-52 w-full bg-slate-100 relative overflow-hidden flex items-center justify-center">
+                                @if(!empty($product->image_url))
+                                    <img
+                                        src="{{ asset($product->image_url) }}"
+                                        alt="{{ $product->name }}"
+                                        class="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+                                        loading="lazy"
+                                    >
+                                @else
+                                    <div class="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-slate-100 to-slate-200 text-slate-400 p-6 text-center">
+                                        <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">PT. Razen Smart Service</span>
+                                        <span class="text-[11px] text-slate-400 mt-1">Layanan Terdaftar</span>
+                                    </div>
+                                @endif
 
-            {{-- 1. Featured Service Showcase dengan Overlapping Floating Card (Inspirasi Ref 5) --}}
-            @if($featuredProduct)
-                <div class="relative bg-slate-900 border border-slate-200/90 overflow-hidden mb-12 lg:mb-16">
-                    {{-- Banner Gambar Layanan Latar Belakang --}}
-                    <div class="h-96 sm:h-[460px] lg:h-[500px] w-full relative">
-                        @if(!empty($featuredProduct->image_url))
-                            <img src="{{ asset($featuredProduct->image_url) }}"
-                                 alt="{{ $featuredProduct->name }}"
-                                 class="w-full h-full object-cover opacity-85"
-                                 loading="lazy">
-                        @else
-                            <div class="w-full h-full bg-slate-800"></div>
-                        @endif
-                        <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/40 to-transparent"></div>
-                        
-                        <div class="absolute top-4 right-4 sm:top-6 sm:right-6">
-                            <span class="font-mono text-[10px] uppercase tracking-widest text-slate-300 bg-slate-950/60 px-3 py-1 border border-slate-700">
-                                DOKUMENTASI REPRESENTATIF
-                            </span>
-                        </div>
-                    </div>
-
-                    {{-- Overlapping Floating Card Putih (Identik dengan Tata Letak Ref 5: Case Studies) --}}
-                    <div class="p-6 sm:p-8 lg:p-0 lg:absolute lg:top-12 lg:left-12 lg:max-w-xl">
-                        <div class="bg-white border border-slate-200 p-6 sm:p-8 shadow-lg">
-                            <span class="font-mono text-[10px] uppercase tracking-wider font-semibold text-[#1D2F8C] block mb-2">
-                                [ {{ $featuredProduct->productType?->name ?? 'LAYANAN UNGGULAN' }} ]
-                            </span>
-
-                            <h3 class="text-2xl sm:text-3xl font-medium text-[#0F172A] tracking-[-0.02em] leading-tight">
-                                {{ $featuredProduct->name }}:
-                            </h3>
-
-                            <p class="mt-2.5 text-xs sm:text-sm text-slate-600 leading-relaxed font-normal">
-                                {{ $featuredProduct->description }}
-                            </p>
-
-                            {{-- Pilihan Varian Riil dari Database --}}
-                            @if($featuredProduct->relationLoaded('variants') && $featuredProduct->variants->isNotEmpty())
-                                <div class="mt-4 pt-3 border-t border-slate-100 space-y-1.5">
-                                    <span class="font-mono text-[10px] text-slate-400 uppercase tracking-wider block">Pilihan Paket:</span>
-                                    @foreach($featuredProduct->variants as $variant)
-                                        <div class="flex items-center justify-between text-xs py-1">
-                                            <span class="text-slate-700">{{ $variant->nama }}</span>
-                                            <span class="font-mono text-slate-900 font-medium">Rp {{ number_format($variant->harga, 0, ',', '.') }}</span>
-                                        </div>
-                                    @endforeach
+                                {{-- Tag Kategori Layanan --}}
+                                <div class="absolute top-3 left-3">
+                                    <span class="inline-flex items-center px-2.5 py-1 rounded-md text-[11px] font-bold tracking-wide uppercase bg-white/95 text-[#1D2F8C] shadow-xs">
+                                        {{ $product->productType?->name ?? 'Layanan Bisnis' }}
+                                    </span>
                                 </div>
-                            @endif
-
-                            {{-- Tautan Aksi --}}
-                            <div class="mt-5 pt-3 border-t border-slate-100">
-                                <a href="{{ route('landing.produk.show', $featuredProduct->slug) }}"
-                                   class="font-mono text-xs uppercase tracking-[0.12em] font-medium text-[#1D2F8C] hover:text-[#17266F] inline-flex items-center gap-1.5">
-                                    Buka Detail Paket & Penawaran &rarr;
-                                </a>
                             </div>
-                        </div>
-                    </div>
-                </div>
-            @endif
 
-            {{-- 2. Secondary Dossier Showcases (2 Kolom Asimetris) --}}
-            @if($secondaryProducts->isNotEmpty())
-                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-10">
-                    @foreach ($secondaryProducts as $product)
-                        <div class="bg-slate-50 border border-slate-200/90 p-6 sm:p-8 flex flex-col justify-between">
-                            <div>
-                                {{-- Area Gambar --}}
-                                <div class="aspect-[16/9] w-full overflow-hidden bg-slate-200 mb-6 border border-slate-200">
-                                    @if(!empty($product->image_url))
-                                        <img src="{{ asset($product->image_url) }}"
-                                             alt="{{ $product->name }}"
-                                             class="w-full h-full object-cover transition-transform duration-300 hover:scale-102"
-                                             loading="lazy">
-                                    @endif
-                                </div>
-
-                                <span class="font-mono text-[10px] uppercase tracking-wider text-[#1D2F8C] block mb-2">
-                                    [ {{ $product->productType?->name ?? 'LAYANAN OPERASIONAL' }} ]
-                                </span>
-
-                                <h4 class="text-xl sm:text-2xl font-medium text-[#0F172A] tracking-[-0.02em]">
+                            {{-- Konten Informasi Produk --}}
+                            <div class="p-6">
+                                <h3 class="text-lg font-bold text-[#0F172A] group-hover:text-[#1D2F8C] transition-colors leading-snug">
                                     {{ $product->name }}
-                                </h4>
+                                </h3>
 
-                                <p class="mt-2 text-xs sm:text-sm text-slate-600 leading-relaxed font-normal">
-                                    {{ $product->description }}
+                                <p class="mt-2 text-sm leading-relaxed text-slate-600 line-clamp-2">
+                                    {{ $product->description ?? 'Solusi operasional terpercaya dari unit bisnis resmi PT. Razen Smart Service.' }}
                                 </p>
 
-                                {{-- Varian Paket --}}
+                                {{-- Varian Paket Riil dari Basis Data --}}
                                 @if($product->relationLoaded('variants') && $product->variants->isNotEmpty())
-                                    <div class="mt-4 pt-3 border-t border-slate-200 space-y-1.5">
-                                        <span class="font-mono text-[10px] text-slate-400 uppercase tracking-wider block">Spesifikasi Varian:</span>
-                                        @foreach($product->variants->take(2) as $v)
-                                            <div class="flex items-center justify-between text-xs py-1">
-                                                <span class="text-slate-700">{{ $v->nama }}</span>
-                                                <span class="font-mono text-slate-900 font-medium">Rp {{ number_format($v->harga, 0, ',', '.') }}</span>
-                                            </div>
-                                        @endforeach
+                                    <div class="mt-4 pt-3 border-t border-slate-100">
+                                        <span class="block text-[10px] font-semibold text-slate-400 uppercase tracking-wider mb-1.5">
+                                            Pilihan Paket:
+                                        </span>
+                                        <div class="flex flex-wrap gap-1.5">
+                                            @foreach($product->variants->take(2) as $v)
+                                                <span class="inline-block text-xs bg-slate-100/90 text-slate-700 px-2.5 py-0.5 rounded-md font-medium">
+                                                    {{ $v->nama }}
+                                                </span>
+                                            @endforeach
+                                        </div>
                                     </div>
                                 @endif
                             </div>
+                        </div>
 
-                            <div class="mt-6 pt-4 border-t border-slate-200 flex items-center justify-between">
+                        {{-- Bagian Bawah: Penawaran Harga & Tombol Aksi --}}
+                        <div class="px-6 pb-6 pt-0 mt-auto">
+                            <div class="pt-4 border-t border-slate-100 flex items-center justify-between gap-3">
                                 <div>
-                                    <span class="font-mono text-[10px] text-slate-400 uppercase block">Estimasi Mulai</span>
-                                    <span class="font-mono text-xs sm:text-sm font-medium text-[#1D2F8C]">
+                                    <span class="block text-[10px] font-medium text-slate-400 uppercase tracking-wider">
+                                        Penawaran
+                                    </span>
+                                    <span class="text-sm font-bold text-[#1D2F8C]">
                                         @if(isset($product->base_price) && $product->base_price > 0)
                                             Rp {{ number_format($product->base_price, 0, ',', '.') }}
-                                        @elseif($product->variants->isNotEmpty())
-                                            Rp {{ number_format($product->variants->min('harga'), 0, ',', '.') }}
                                         @else
                                             Paket Kemitraan
                                         @endif
                                     </span>
                                 </div>
-                                <a href="{{ route('landing.produk.show', $product->slug) }}"
-                                   class="font-mono text-xs uppercase tracking-[0.12em] font-medium text-slate-900 hover:text-[#1D2F8C]">
-                                    Rincian Solusi &rarr;
+
+                                <a
+                                    href="{{ route('landing.produk.show', $product->slug) }}"
+                                    class="inline-flex items-center justify-center rounded-xl bg-[#1D2F8C] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#17266F] focus:outline-none focus:ring-2 focus:ring-[#1D2F8C] shrink-0"
+                                >
+                                    Lihat Detail Solusi
                                 </a>
                             </div>
                         </div>
-                    @endforeach
-                </div>
-            @endif
-
+                    </div>
+                @endforeach
+            </div>
         @else
-            <div class="border border-slate-200 bg-slate-50 p-12 text-center max-w-xl mx-auto">
-                <h3 class="text-base font-medium text-slate-900 mb-1">Katalog Produk Sedang Diperbarui</h3>
-                <p class="text-xs text-slate-500 mb-4 font-normal">Daftar produk aktif sedang dipersiapkan oleh tim operasional.</p>
-                <a href="{{ route('landing.kontak') }}"
-                   class="inline-flex items-center justify-center bg-[#1D2F8C] px-5 py-2.5 text-xs font-mono uppercase tracking-wider text-white">
+            {{-- Empty State --}}
+            <div class="rounded-2xl border border-slate-200 bg-slate-50 p-12 text-center max-w-xl mx-auto">
+                <h3 class="text-base font-semibold text-slate-900 mb-1">Katalog Produk Sedang Diperbarui</h3>
+                <p class="text-sm text-slate-500 mb-4">Daftar produk aktif sedang dipersiapkan oleh tim operasional.</p>
+                <a
+                    href="{{ route('landing.kontak') }}"
+                    class="inline-flex items-center justify-center rounded-xl bg-[#1D2F8C] px-5 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-[#17266F]"
+                >
                     Hubungi Layanan Informasi
                 </a>
             </div>
         @endif
 
-        {{-- Tombol Bawah (Inspirasi Ref 5: SEE ALL CASE STUDIES) --}}
+        {{-- Tombol Produk Selengkapnya di Bawah Section --}}
         <div class="mt-14 sm:mt-16 text-center">
-            <a href="{{ route('landing.produk.index') }}"
-               class="inline-flex items-center justify-center bg-[#1D2F8C] px-8 py-3.5 text-xs sm:text-sm font-mono uppercase tracking-[0.14em] font-medium text-white transition-colors duration-150 hover:bg-[#17266F]">
-                Buka Seluruh Katalog Layanan &rarr;
+            <a
+                href="{{ route('landing.produk.index') }}"
+                class="inline-flex items-center justify-center rounded-xl bg-[#1D2F8C] px-8 py-3.5 text-sm font-semibold text-white transition-all duration-200 hover:bg-[#17266F] hover:shadow-md focus:outline-none focus:ring-2 focus:ring-[#1D2F8C] focus:ring-offset-2"
+            >
+                Buka Seluruh Katalog Produk
             </a>
         </div>
 
     </div>
 </section>
+

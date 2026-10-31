@@ -1,16 +1,24 @@
+:root {
+    --sidebar-width-expanded: 256px;
+    --sidebar-width-collapsed: 70px;
+}
+
 /* Sidebar Desktop Collapse & Expand */
 @media (min-width: 1024px) {
     #dashboard-sidebar {
+        width: var(--sidebar-width-expanded) !important;
+        min-width: var(--sidebar-width-expanded) !important;
+        max-width: var(--sidebar-width-expanded) !important;
         transition: width 0.25s cubic-bezier(0.4, 0, 0.2, 1), min-width 0.25s cubic-bezier(0.4, 0, 0.2, 1);
         will-change: width;
         overflow-x: hidden !important;
     }
 
-    /* Dimensi ketat mode collapsed tanpa memicu scroll horizontal */
+    /* Dimensi ketat mode collapsed tanpa memicu scroll horizontal (68-72px) */
     #dashboard-sidebar.is-collapsed {
-        width: 5rem !important; /* 80px */
-        min-width: 5rem !important;
-        max-width: 5rem !important;
+        width: var(--sidebar-width-collapsed) !important;
+        min-width: var(--sidebar-width-collapsed) !important;
+        max-width: var(--sidebar-width-collapsed) !important;
         overflow-x: hidden !important;
     }
 
@@ -96,6 +104,33 @@
         justify-content: center !important;
         align-items: center !important;
     }
+
+    #dashboard-sidebar.is-collapsed .sidebar-submenu,
+    #dashboard-sidebar.is-collapsed .sidebar-accordion-chevron {
+        display: none !important;
+    }
+}
+
+/* Flyout Popover Submenu untuk Sidebar Collapsed */
+#sidebar-collapsed-flyout {
+    position: fixed;
+    z-index: 9999;
+    background-color: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 0.75rem;
+    box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.15), 0 8px 10px -6px rgba(15, 23, 42, 0.1);
+    min-width: 13rem;
+    padding: 0.5rem;
+    transition: opacity 0.15s ease-out, transform 0.15s ease-out;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(-8px) scale(0.98);
+}
+
+#sidebar-collapsed-flyout.is-visible {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateY(0) scale(1);
 }
 
 /* Tooltip Mengambang Tingkat Dokumen Bebas dari Clipping & Horizontal Overflow */

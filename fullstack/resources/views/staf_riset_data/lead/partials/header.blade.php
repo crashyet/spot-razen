@@ -5,7 +5,7 @@
             Database Prospek Internal
         </h2>
         <p class="text-xs text-[#64748B] mt-0.5">
-            Pencatatan profil prospek, riwayat asal usul data, dan audit kepatuhan izin kontak.
+            Pencatatan profil prospek, riwayat sumber data, dan kepatuhan kontak.
         </p>
     </div>
     <div class="shrink-0 flex items-center gap-2">

@@ -5,7 +5,7 @@
             Master Produk & Layanan
         </h2>
         <p class="mt-1 text-xs sm:text-sm text-[#64748B]">
-            Kelola katalog produk, paket varian, dan status ketersediaan berbasis hak akses multi-brand.
+            Kelola katalog produk, paket varian, dan status ketersediaan multi-brand.
         </p>
     </div>
     <button

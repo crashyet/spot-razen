@@ -21,7 +21,7 @@ class PeninjauanProposalController extends Controller
     {
         $user = $request->user();
         $query = SolutionProposal::with(['lead.business', 'brand', 'assignedSales', 'author'])
-            ->latest('submitted_at');
+            ->latest('diajukan_pada');
 
         if (!$user->isSuperAdmin()) {
             $brandIds = $user->accessibleBrands()->pluck('merek.id');
@@ -42,9 +42,9 @@ class PeninjauanProposalController extends Controller
         if ($request->filled('search')) {
             $search = $request->search;
             $query->where(function ($q) use ($search) {
-                $q->where('title', 'like', "%{$search}%")
-                    ->orWhere('proposal_number', 'like', "%{$search}%")
-                    ->orWhereHas('lead', fn ($lq) => $lq->where('name', 'like', "%{$search}%"));
+                $q->where('judul', 'like', "%{$search}%")
+                    ->orWhere('nomor_proposal', 'like', "%{$search}%")
+                    ->orWhereHas('lead', fn ($lq) => $lq->where('nama', 'like', "%{$search}%"));
             });
         }
 
@@ -57,7 +57,7 @@ class PeninjauanProposalController extends Controller
     /** Menampilkan detail proposal penawaran untuk peninjauan manajer. */
     public function show(SolutionProposal $proposal): View
     {
-        $this->authorize('review', $proposal);
+        $this->authorize('view', $proposal);
 
         $proposal->load([
             'lead.business',
@@ -81,6 +81,7 @@ class PeninjauanProposalController extends Controller
     /** Memproses keputusan tinjauan manajer terhadap proposal penawaran. */
     public function review(SubmitProposalReviewRequest $request, SolutionProposal $proposal): RedirectResponse
     {
+        $this->authorize('review', $proposal);
         $action = $request->action;
         $notes = $request->review_notes;
         $user = $request->user();

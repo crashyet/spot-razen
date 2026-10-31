@@ -10,17 +10,18 @@ use App\Models\ProspectInteraction;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use DomainException;
 use InvalidArgumentException;
 
 class PipelineService
 {
-    /** Mengambil data tahapan dan kartu prospek pipeline untuk produk tertentu. */
+    /** Mengambil data tahapan dan kartu prospek pipeline untuk produk tertentu (read-only, C19). */
     public function getPipelineData(Product $product, ?User $user = null): array
     {
-        $stages = $product->ensureDefaultPipelineStages();
-
-        // Sinkronisasi prospek yang terhubung ke produk tetapi belum memiliki kartu pipeline
-        $this->sinkronisasiProspekProduk($product);
+        $stages = $product->pipelineStages()->orderBy('urutan')->get();
+        if ($stages->isEmpty()) {
+            $stages = $product->ensureDefaultPipelineStages();
+        }
 
         $itemsQuery = ProductPipelineItem::with(['lead.business', 'handler', 'stage'])
             ->where('produk_id', $product->id);
@@ -141,29 +142,37 @@ class PipelineService
         return $stage;
     }
 
-    /** Menghapus tahapan dengan proteksi data prospek yang masih ada. */
+    /** Menghapus tahapan dengan proteksi data prospek yang masih ada (C04). */
     public function deleteStage(ProductPipelineStage $stage, ?ProductPipelineStage $fallbackStage = null): bool
     {
-        $itemCount = $stage->pipelineItems()->count();
+        return DB::transaction(function () use ($stage, $fallbackStage) {
+            $itemCount = $stage->pipelineItems()->lockForUpdate()->count();
 
-        if ($itemCount > 0) {
-            if (! $fallbackStage || (int) $fallbackStage->id === (int) $stage->id) {
-                throw new InvalidArgumentException("Tahap '{$stage->nama}' masih memiliki {$itemCount} prospek. Pilih tahap pemindahan terlebih dahulu.");
+            if ($itemCount > 0) {
+                if (! $fallbackStage || (int) $fallbackStage->id === (int) $stage->id) {
+                    throw new InvalidArgumentException("Tahap '{$stage->nama}' masih memiliki {$itemCount} prospek. Pilih tahap pemindahan terlebih dahulu.");
+                }
+
+                if ((int) $fallbackStage->produk_id !== (int) $stage->produk_id) {
+                    throw new DomainException('Tahap pemindahan harus berada pada produk yang sama.');
+                }
+
+                $stage->pipelineItems()->update(['tahapan_id' => $fallbackStage->id]);
+            } elseif ($fallbackStage && (int) $fallbackStage->produk_id !== (int) $stage->produk_id) {
+                throw new DomainException('Tahap pemindahan harus berada pada produk yang sama.');
             }
 
-            $stage->pipelineItems()->update(['tahapan_id' => $fallbackStage->id]);
-        }
+            $productId = $stage->produk_id;
+            $deleted = (bool) $stage->delete();
 
-        $productId = $stage->produk_id;
-        $deleted = (bool) $stage->delete();
+            // Rasionalkan kembali urutan setelah penghapusan
+            $stages = ProductPipelineStage::where('produk_id', $productId)->orderBy('urutan')->get();
+            foreach ($stages as $idx => $s) {
+                $s->update(['urutan' => $idx + 1]);
+            }
 
-        // Rasionalkan kembali urutan setelah penghapusan
-        $stages = ProductPipelineStage::where('produk_id', $productId)->orderBy('urutan')->get();
-        foreach ($stages as $idx => $s) {
-            $s->update(['urutan' => $idx + 1]);
-        }
-
-        return $deleted;
+            return $deleted;
+        });
     }
 
     /** Mengatur ulang urutan tahapan pipeline produk. */

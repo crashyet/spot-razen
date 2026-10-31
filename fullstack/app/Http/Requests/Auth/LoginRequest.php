@@ -47,42 +47,55 @@ class LoginRequest extends FormRequest
     }
 
     /**
-     * Autentikasi kredensial pengguna dan verifikasi hak akses internal.
+     * Memvalidasi kredensial pengguna tanpa otomatis mengautentikasi sesi penuh (S17).
      *
      * @throws \Illuminate\Validation\ValidationException
      */
-    public function authenticate(): void
+    public function validateCredentials(): User
     {
         $this->ensureIsNotRateLimited();
 
-        $credentials = $this->only('email', 'password');
-        $remember = $this->boolean('remember');
+        $email = $this->string('email')->trim()->toString();
+        $password = $this->string('password')->toString();
 
-        if (! Auth::attempt($credentials, $remember)) {
+        /** @var User|null $user */
+        $user = User::where('email', $email)->first();
+
+        if (! $user || ! \Illuminate\Support\Facades\Hash::check($password, $user->password)) {
             RateLimiter::hit($this->throttleKey());
+
+            \App\Models\AuditLog::record('auth_login_failed', $user, "Percobaan masuk gagal untuk surel {$email}.", null, [
+                'email' => $email,
+                'ip' => $this->ip(),
+            ]);
 
             throw ValidationException::withMessages([
                 'email' => 'Email atau kata sandi yang Anda masukkan tidak sesuai.',
             ]);
         }
 
-        /** @var User $user */
-        $user = Auth::user();
-
         // Validasi bahwa akun pengguna berstatus aktif
         if (! $user->isActive()) {
-            Auth::logout();
             RateLimiter::hit($this->throttleKey());
+
+            \App\Models\AuditLog::record('auth_login_blocked', $user, "Percobaan login pada akun nonaktif {$email}.", null, [
+                'email' => $email,
+                'ip' => $this->ip(),
+            ]);
 
             throw ValidationException::withMessages([
                 'email' => 'Akun Anda berstatus nonaktif. Silakan hubungi Super Admin.',
             ]);
         }
 
-        // Validasi bahwa pengguna terautentikasi memiliki role internal yang sah
+        // Validasi bahwa pengguna memiliki role internal yang sah
         if (! $user->hasValidInternalRole()) {
-            Auth::logout();
             RateLimiter::hit($this->throttleKey());
+
+            \App\Models\AuditLog::record('auth_login_unauthorized', $user, "Percobaan login tanpa wewenang internal untuk {$email}.", null, [
+                'email' => $email,
+                'ip' => $this->ip(),
+            ]);
 
             throw ValidationException::withMessages([
                 'email' => 'Akun Anda tidak memiliki hak akses internal sistem Smart Service.',
@@ -90,6 +103,20 @@ class LoginRequest extends FormRequest
         }
 
         RateLimiter::clear($this->throttleKey());
+
+        return $user;
+    }
+
+    /**
+     * Autentikasi kredensial pengguna dan verifikasi hak akses internal.
+     *
+     * @throws \Illuminate\Validation\ValidationException
+     */
+    public function authenticate(): void
+    {
+        $user = $this->validateCredentials();
+
+        Auth::login($user, $this->boolean('remember'));
     }
 
     /**

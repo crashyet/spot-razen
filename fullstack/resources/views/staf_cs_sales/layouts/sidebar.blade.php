@@ -1,7 +1,7 @@
-{{-- Sidebar Khusus Staf CS / Sales --}}
+{{-- Sidebar Khusus Staf CS / Sales dengan Accordion Bertingkat --}}
 <aside
     id="dashboard-sidebar"
-    class="sidebar fixed inset-y-0 left-0 z-40 w-64 xl:w-72 bg-white border-r border-[#E2E8F0] flex flex-col transition-all duration-200 ease-in-out -translate-x-full lg:translate-x-0 lg:static lg:inset-auto lg:h-screen lg:sticky lg:top-0 lg:z-10 overflow-x-hidden"
+    class="sidebar fixed inset-y-0 left-0 z-40 w-64 bg-white border-r border-[#E2E8F0] flex flex-col transition-all duration-200 ease-in-out -translate-x-full lg:translate-x-0 lg:static lg:inset-auto lg:h-screen lg:sticky lg:top-0 lg:z-10 overflow-x-hidden"
     aria-label="Sidebar Navigasi Staf CS / Sales"
 >
     {{-- Header Sidebar: Identitas & Tombol Toggle Desktop / Tutup Mobile --}}
@@ -15,7 +15,7 @@
             </span>
             <div class="sidebar-section-divider hidden my-2 border-t border-[#E2E8F0]"></div>
             <nav class="space-y-1" aria-label="Menu Utama Staf CS / Sales">
-                {{-- Tautan Aktif: Dashboard --}}
+                {{-- Tautan Langsung: Dashboard --}}
                 <a
                     href="{{ route('staf_cs_sales.dashboard') }}"
                     class="sidebar-nav-item has-tooltip flex items-center gap-3 px-3 py-2 rounded-xl text-xs sm:text-sm transition-colors {{ request()->routeIs('staf_cs_sales.dashboard') ? 'bg-[#EAF0FF] text-[#1D2F8C] font-semibold' : 'text-[#64748B] hover:text-[#0F172A] hover:bg-slate-50 font-medium' }}"
@@ -36,61 +36,37 @@
             </span>
             <div class="sidebar-section-divider hidden my-2 border-t border-[#E2E8F0]"></div>
             <div class="space-y-1">
-                {{-- Navigasi Komunikasi Prospek --}}
-                <a
-                    href="{{ route('staf_cs_sales.komunikasi.index') }}"
-                    class="sidebar-nav-item has-tooltip flex items-center gap-3 px-3 py-2 rounded-xl text-xs sm:text-sm transition-colors {{ request()->routeIs('staf_cs_sales.komunikasi.*') ? 'bg-[#EAF0FF] text-[#1D2F8C] font-semibold' : 'text-[#64748B] hover:text-[#0F172A] hover:bg-slate-50 font-medium' }}"
-                    data-tooltip="Komunikasi Prospek"
-                    title="Komunikasi Prospek"
+                {{-- Menu Accordion: Komunikasi --}}
+                <x-dashboard.sidebar-accordion-item
+                    id="komunikasi"
+                    label="Komunikasi"
+                    :items="[
+                        ['label' => 'Komunikasi Prospek', 'route' => 'staf_cs_sales.komunikasi.index', 'activePatterns' => ['staf_cs_sales.komunikasi.*']],
+                        ['label' => 'Balasan Cepat', 'route' => 'staf_cs_sales.balasan_cepat.index', 'activePatterns' => ['staf_cs_sales.balasan_cepat.*']],
+                    ]"
                 >
                     <svg class="h-4.5 w-4.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
                     </svg>
-                    <span class="sidebar-text truncate">Komunikasi Prospek</span>
-                </a>
+                </x-dashboard.sidebar-accordion-item>
 
-                {{-- Navigasi Pustaka Balasan Cepat --}}
-                <a
-                    href="{{ route('staf_cs_sales.balasan_cepat.index') }}"
-                    class="sidebar-nav-item has-tooltip flex items-center gap-3 px-3 py-2 rounded-xl text-xs sm:text-sm transition-colors {{ request()->routeIs('staf_cs_sales.balasan_cepat.*') ? 'bg-[#EAF0FF] text-[#1D2F8C] font-semibold' : 'text-[#64748B] hover:text-[#0F172A] hover:bg-slate-50 font-medium' }}"
-                    data-tooltip="Balasan Cepat"
-                    title="Balasan Cepat"
-                >
-                    <svg class="h-4.5 w-4.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
-                    </svg>
-                    <span class="sidebar-text truncate">Balasan Cepat</span>
-                </a>
-
-                {{-- Navigasi Proposal Solusi --}}
-                <a
-                    href="{{ route('staf_cs_sales.proposal.index') }}"
-                    class="sidebar-nav-item has-tooltip flex items-center gap-3 px-3 py-2 rounded-xl text-xs sm:text-sm transition-colors {{ request()->routeIs('staf_cs_sales.proposal.*') ? 'bg-[#EAF0FF] text-[#1D2F8C] font-semibold' : 'text-[#64748B] hover:text-[#0F172A] hover:bg-slate-50 font-medium' }}"
-                    data-tooltip="Proposal Solusi"
-                    title="Proposal Solusi"
+                {{-- Menu Accordion: Penjualan --}}
+                <x-dashboard.sidebar-accordion-item
+                    id="penjualan"
+                    label="Penjualan"
+                    :items="[
+                        ['label' => 'Proposal Solusi', 'route' => 'staf_cs_sales.proposal.index', 'activePatterns' => ['staf_cs_sales.proposal.*']],
+                        ['label' => 'Tahapan Penjualan', 'route' => 'staf_cs_sales.tahapan_penjualan.index', 'activePatterns' => ['staf_cs_sales.tahapan_penjualan.*', 'staf_cs_sales.pipeline.*']],
+                    ]"
                 >
                     <svg class="h-4.5 w-4.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                     </svg>
-                    <span class="sidebar-text truncate">Proposal Solusi</span>
-                </a>
-
-                {{-- Navigasi Tahapan Penjualan --}}
-                <a
-                    href="{{ route('staf_cs_sales.tahapan_penjualan.index') }}"
-                    class="sidebar-nav-item has-tooltip flex items-center gap-3 px-3 py-2 rounded-xl text-xs sm:text-sm transition-colors {{ request()->routeIs('staf_cs_sales.tahapan_penjualan.*', 'staf_cs_sales.pipeline.*') ? 'bg-[#EAF0FF] text-[#1D2F8C] font-semibold' : 'text-[#64748B] hover:text-[#0F172A] hover:bg-slate-50 font-medium' }}"
-                    data-tooltip="Tahapan Penjualan"
-                    title="Tahapan Penjualan"
-                >
-                    <svg class="h-4.5 w-4.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 17V7m0 10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h2a2 2 0 012 2m0 10a2 2 0 002 2h2a2 2 0 002-2M9 7a2 2 0 012-2h2a2 2 0 012 2m0 10V7m0 10a2 2 0 002 2h2a2 2 0 002-2V7a2 2 0 00-2-2h-2a2 2 0 00-2 2" />
-                    </svg>
-                    <span class="sidebar-text truncate">Tahapan Penjualan</span>
-                </a>
+                </x-dashboard.sidebar-accordion-item>
             </div>
         </div>
     </div>
 
-    {{-- Footer Sidebar: Info Akun & Tombol Keluar --}}
+    {{-- Footer Sidebar: SATU Tombol Keluar --}}
     @include('components.dashboard.sidebar-footer')
 </aside>

@@ -29,17 +29,18 @@
                 Pustaka Balasan Cepat
             </h1>
             <p class="text-xs sm:text-sm text-slate-500 mt-1">
-                Koleksi template teks tanggapan standar untuk mempercepat penanganan dan pencatatan interaksi prospek.
+                Koleksi template teks tanggapan standar untuk mempercepat penanganan prospek.
             </p>
         </div>
-        <div>
+        <div class="shrink-0">
             <button
                 type="button"
+                data-modal-open="modal-tambah-balasan-cepat"
                 data-action="open-modal"
                 data-target="modal-tambah-balasan-cepat"
-                class="inline-flex items-center gap-2 px-4 py-2.5 bg-[#1D2F8C] hover:bg-blue-900 text-white rounded-xl text-xs sm:text-sm font-semibold shadow-2xs transition-all cursor-pointer"
+                class="inline-flex items-center gap-2 px-4 py-2.5 bg-[#1D2F8C] hover:bg-blue-900 text-white rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0 shadow-2xs transition-all cursor-pointer"
             >
-                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
                 </svg>
                 <span>Tambah Balasan Cepat</span>
@@ -125,7 +126,7 @@
 </div>
 
 {{-- Modal Tambah Balasan Cepat --}}
-<div id="modal-tambah-balasan-cepat" class="fixed inset-0 z-50 overflow-y-auto hidden" role="dialog" aria-modal="true">
+<div id="modal-tambah-balasan-cepat" class="app-modal fixed inset-0 z-50 overflow-y-auto hidden" role="dialog" aria-modal="true">
     <div class="flex items-center justify-center min-h-screen p-4 text-center">
         <div class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs transition-opacity cursor-pointer" data-action="close-modal" data-target="modal-tambah-balasan-cepat"></div>
         <div class="relative bg-white rounded-2xl text-left shadow-xl sm:my-8 sm:max-w-lg w-full p-6 border border-slate-200">

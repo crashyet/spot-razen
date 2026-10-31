@@ -62,7 +62,16 @@ class TemplatePemasaranController extends Controller
         $products = Product::whereIn('merek_id', $brands->pluck('id'))->get();
         $campaigns = Campaign::whereIn('merek_id', $brands->pluck('id'))->get();
 
-        return view('desainer_konten.template_pemasaran.index', compact('templates', 'brands', 'products', 'campaigns'));
+        // Ambil data template sasaran edit jika berada di luar halaman pagination aktif (U15)
+        $targetEditTemplate = null;
+        $editId = $request->input('edit_id') ?: old('_edit_id');
+        if ($editId) {
+            $targetEditTemplate = MarketingTemplate::with(['brand', 'product', 'creator'])
+                ->whereIn('merek_id', $accessibleBrandIds)
+                ->find($editId);
+        }
+
+        return view('desainer_konten.template_pemasaran.index', compact('templates', 'brands', 'products', 'campaigns', 'targetEditTemplate'));
     }
 
     /** Menampilkan form pembuatan template pemasaran baru via modal pop-up terpadu. */
@@ -106,6 +115,7 @@ class TemplatePemasaranController extends Controller
                 'nomor_versi' => 1,
                 'judul' => $t->judul,
                 'tajuk_utama' => $t->tajuk_utama,
+                'ajakan_bertindak' => $t->ajakan_bertindak,
                 'isi_konten' => $t->isi_konten,
                 'susunan_blok' => $t->susunan_blok,
                 'item_faq' => $t->item_faq,
@@ -161,6 +171,10 @@ class TemplatePemasaranController extends Controller
                 'item_faq' => $validated['item_faq'] ?? null,
                 'versi' => $nomorVersiBaru,
                 'status' => 'draft',
+                'status_kepatuhan' => 'pending',
+                'catatan_kepatuhan' => "Menunggu pemindaian ulang kepatuhan untuk Versi {$nomorVersiBaru}.",
+                'ditinjau_oleh_id' => null,
+                'ditinjau_pada' => null,
             ]);
 
             // Rekam snapshot revisi baru (LP-02)
@@ -169,6 +183,7 @@ class TemplatePemasaranController extends Controller
                 'nomor_versi' => $nomorVersiBaru,
                 'judul' => $template->judul,
                 'tajuk_utama' => $template->tajuk_utama,
+                'ajakan_bertindak' => $template->ajakan_bertindak,
                 'isi_konten' => $template->isi_konten,
                 'susunan_blok' => $template->susunan_blok,
                 'item_faq' => $template->item_faq,

@@ -53,7 +53,16 @@ class AsetMerekController extends Controller
         $productTypes = ProductType::where('apakah_aktif', true)->get();
         $products = Product::whereIn('merek_id', $brands->pluck('id'))->get();
 
-        return view('desainer_konten.aset_merek.index', compact('assets', 'brands', 'productTypes', 'products'));
+        // Ambil data aset sasaran edit jika berada di luar halaman pagination aktif (U15)
+        $targetEditAsset = null;
+        $editId = $request->input('edit_id') ?: old('_edit_id');
+        if ($editId) {
+            $targetEditAsset = BrandAsset::with(['brand', 'product', 'productType'])
+                ->whereIn('merek_id', $accessibleBrandIds)
+                ->find($editId);
+        }
+
+        return view('desainer_konten.aset_merek.index', compact('assets', 'brands', 'productTypes', 'products', 'targetEditAsset'));
     }
 
     /** Menampilkan form pembuatan aset merek baru via modal pada daftar aset. */
@@ -154,7 +163,10 @@ class AsetMerekController extends Controller
 
         $path = Storage::disk('public')->path($asset->jalur_berkas);
 
-        return response()->download($path, basename($asset->jalur_berkas));
+        return response()->download($path, basename($asset->jalur_berkas), [
+            'X-Content-Type-Options' => 'nosniff',
+            'Content-Security-Policy' => "default-src 'none'",
+        ]);
     }
 
     /** Mengubah status aktif / arsip aset merek. */
@@ -184,22 +196,10 @@ class AsetMerekController extends Controller
             ->with('pesan_sukses', 'Aset merek berhasil dihapus.');
     }
 
-    /** Menyimpan berkas fisik ke disk public dengan sanitasi ekstensi. */
+    /** Menyimpan berkas fisik ke disk public dengan sanitasi dan verifikasi tepercaya (S03). */
     private function simpanBerkasAset(\Illuminate\Http\UploadedFile $file, int $merekId): string
     {
-        $ext = strtolower($file->getClientOriginalExtension());
-
-        // Sanitasi dasar SVG untuk mencegah XSS script injection
-        if ($ext === 'svg') {
-            $content = file_get_contents($file->getRealPath());
-            if (preg_match('/<script|onload|onerror|onclick|alert/i', $content)) {
-                abort(422, 'Berkas SVG mengandung skrip yang tidak aman dan ditolak.');
-            }
-        }
-
-        $namaFile = time() . '_' . uniqid() . '.' . $ext;
-
-        return $file->storeAs("brand_assets/{$merekId}", $namaFile, 'public');
+        return app(\App\Services\AssetSecurityService::class)->validateAndStore($file, "brand_assets/{$merekId}", 'public');
     }
 
     /** Menormalkan struktur muatan aturan kepatuhan klaim (MP-08). */

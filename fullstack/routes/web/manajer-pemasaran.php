@@ -36,7 +36,7 @@ Route::middleware('role:manajer_pemasaran,super_admin')->group(function () {
         Route::patch('/{produk:slug}/toggle-status', [StatusProdukController::class, 'toggleStatus'])->name('toggle-status');
 
         // Varian dan Paket Produk
-        Route::prefix('{product:slug}/varian')->name('varian.')->group(function () {
+        Route::prefix('{product:slug}/varian')->name('varian.')->scopeBindings()->group(function () {
             Route::get('/', [VarianProdukController::class, 'index'])->name('index');
             Route::get('/create', [VarianProdukController::class, 'create'])->name('create');
             Route::post('/', [VarianProdukController::class, 'store'])->name('store');

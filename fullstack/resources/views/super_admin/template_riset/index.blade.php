@@ -8,7 +8,7 @@
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
         <div>
             <h1 class="text-xl sm:text-2xl font-bold text-[#0F172A] tracking-tight">Template Riset Prospek</h1>
-            <p class="text-xs sm:text-sm text-[#64748B] mt-1">Kelola kerangka pertanyaan analisis baku untuk riset kebutuhan prospek.</p>
+            <p class="text-xs sm:text-sm text-[#64748B] mt-1">Kelola kerangka pertanyaan baku untuk riset kebutuhan prospek.</p>
         </div>
         <div>
             <a
@@ -70,13 +70,11 @@
                     Terapkan
                 </button>
                 @if (request()->hasAny(['search', 'scope_type', 'brand_id']))
-                    <a
-                        href="{{ route('super_admin.template-riset.index') }}"
-                        class="h-10 px-3 bg-[#EAF0FF] hover:bg-[#D6E4FF] text-[#1D2F8C] text-xs sm:text-sm font-semibold rounded-lg transition-colors flex items-center justify-center cursor-pointer"
+                    <x-button-reset
+                        :href="route('super_admin.template-riset.index')"
                         title="Reset Filter"
-                    >
-                        Reset
-                    </a>
+                        label="Reset filter template riset"
+                    />
                 @endif
             </div>
         </form>

@@ -42,6 +42,7 @@ class StoreBrandAssetRequest extends FormRequest
                 'file',
                 'max:10240', // Maksimal 10MB
                 'mimes:jpg,jpeg,png,webp,svg,pdf,ttf,otf,woff,woff2',
+                'mimetypes:image/jpeg,image/png,image/webp,image/svg+xml,application/pdf,font/ttf,font/otf,font/woff,font/woff2,application/x-font-ttf,application/x-font-opentype,application/font-woff',
             ],
             'kode_warna_hex' => [
                 Rule::requiredIf(fn () => $this->input('tipe_aset') === 'palet_warna'),

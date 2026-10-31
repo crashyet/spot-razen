@@ -32,19 +32,25 @@ class JalankanRetensiData extends Command
             return self::SUCCESS;
         }
 
+        $adaKegagalan = false;
+
         foreach ($kebijakanList as $kebijakan) {
             $this->line("Memproses kebijakan: {$kebijakan->nama} (Periode: {$kebijakan->periode_hari} hari, Aksi: {$kebijakan->tindakan})");
 
             $result = $service->eksekusiKebijakan($kebijakan);
 
             if (($result['status'] ?? '') === 'success') {
-                $this->info("Berhasil memproses {$result['total_diproses']} data prospek.");
+                $this->info("✓ Berhasil: {$result['total_berhasil']} data diproses, {$result['total_dilewati']} dilewati.");
+            } elseif (($result['status'] ?? '') === 'partial') {
+                $this->warn("! Selesai parsial: {$result['total_berhasil']} berhasil, {$result['total_gagal']} gagal, {$result['total_dilewati']} dilewati.");
+                $adaKegagalan = true;
             } else {
-                $this->error("Gagal memproses kebijakan: " . ($result['pesan'] ?? 'Terjadi kesalahan'));
+                $this->error("✗ Gagal memproses kebijakan: " . ($result['pesan'] ?? 'Terjadi kendala pada seluruh kandidat.'));
+                $adaKegagalan = true;
             }
         }
 
         $this->info('Pemrosesan kebijakan retensi data selesai.');
-        return self::SUCCESS;
+        return $adaKegagalan ? self::FAILURE : self::SUCCESS;
     }
 }

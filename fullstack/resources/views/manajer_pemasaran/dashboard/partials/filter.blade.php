@@ -100,13 +100,12 @@
 
             {{-- Reset Filter jika ada nilai yang aktif --}}
             @if($hasActiveFilter)
-                <a
-                    href="{{ route('manajer_pemasaran.dashboard') }}"
-                    class="h-9 px-2.5 text-xs font-medium text-rose-600 hover:text-rose-700 hover:bg-rose-50 rounded-lg flex items-center justify-center shrink-0 transition-colors"
+                <x-button-reset
+                    :href="route('manajer_pemasaran.dashboard')"
                     title="Reset semua filter"
-                >
-                    Reset
-                </a>
+                    label="Reset filter dashboard"
+                    class="h-9 w-9"
+                />
             @endif
         </div>
 

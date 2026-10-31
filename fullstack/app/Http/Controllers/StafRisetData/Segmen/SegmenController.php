@@ -85,6 +85,18 @@ class SegmenController extends Controller
             'is_active' => true,
         ]);
 
+        if ($segment->type === 'static' && $request->has('lead_ids')) {
+            $validLeadIds = \App\Models\Lead::where('merek_id', $brandId)
+                ->whereIn('id', (array) $request->input('lead_ids', []))
+                ->where(function ($q) {
+                    $q->where('apakah_digabung', false)->orWhereNull('apakah_digabung');
+                })
+                ->pluck('id')
+                ->toArray();
+            $segment->leads()->sync($validLeadIds);
+        }
+        $segment->recalculateCount();
+
         AuditLog::record(
             action: 'create_segment',
             auditable: $segment,
@@ -106,13 +118,13 @@ class SegmenController extends Controller
 
         // Hitung prospek yang sah dihubungi WhatsApp (izin granted & nomor ada)
         $whatsappEligible = (clone $leadsQuery)
-            ->where('whatsapp_consent_status', 'granted')
-            ->whereNotNull('normalized_phone')
+            ->where('status_persetujuan_whatsapp', 'granted')
+            ->whereNotNull('telepon_ternormalisasi')
             ->count();
 
         // Hitung prospek yang sah dihubungi Email (izin granted & email ada)
         $emailEligible = (clone $leadsQuery)
-            ->where('email_consent_status', 'granted')
+            ->where('status_persetujuan_email', 'granted')
             ->whereNotNull('email')
             ->count();
 
@@ -148,6 +160,18 @@ class SegmenController extends Controller
             'filters' => $validated['filters'] ?? [],
         ]);
 
+        if ($segmen->type === 'static' && $request->has('lead_ids')) {
+            $validLeadIds = \App\Models\Lead::where('merek_id', $segmen->merek_id)
+                ->whereIn('id', (array) $request->input('lead_ids', []))
+                ->where(function ($q) {
+                    $q->where('apakah_digabung', false)->orWhereNull('apakah_digabung');
+                })
+                ->pluck('id')
+                ->toArray();
+            $segmen->leads()->sync($validLeadIds);
+        }
+        $segmen->recalculateCount();
+
         AuditLog::record(
             action: 'update_segment',
             auditable: $segmen,
@@ -163,7 +187,7 @@ class SegmenController extends Controller
     /** Mengekspor data prospek anggota segmen ke berkas CSV dengan audit dan perlindungan data (SG-08). */
     public function export(Request $request, Segment $segmen): \Symfony\Component\HttpFoundation\StreamedResponse|RedirectResponse
     {
-        $this->authorize('view', $segmen);
+        $this->authorize('export', $segmen);
 
         $request->validate([
             'reason' => ['required', 'string', 'min:5', 'max:255'],

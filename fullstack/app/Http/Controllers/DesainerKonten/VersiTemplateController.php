@@ -54,25 +54,34 @@ class VersiTemplateController extends Controller
         $user = $request->user();
 
         DB::transaction(function () use ($template, $version, $user) {
-            $nomorVersiBaru = $template->versi + 1;
+            // U10: Gunakan lockForUpdate untuk mencegah konflik nomor versi antara dua editor
+            $lockedTemplate = MarketingTemplate::where('id', $template->id)->lockForUpdate()->first();
+            $maxVersion = (int) $lockedTemplate->versions()->max('nomor_versi');
+            $nomorVersiBaru = max($lockedTemplate->versi, $maxVersion) + 1;
 
-            // Perbarui template aktif dengan muatan dari versi yang dipulihkan
-            $template->update([
+            // Perbarui template aktif dengan muatan lengkap dari versi yang dipulihkan (U10)
+            $lockedTemplate->update([
                 'judul' => $version->judul,
                 'tajuk_utama' => $version->tajuk_utama,
+                'ajakan_bertindak' => $version->ajakan_bertindak,
                 'isi_konten' => $version->isi_konten,
                 'susunan_blok' => $version->susunan_blok,
                 'item_faq' => $version->item_faq,
                 'versi' => $nomorVersiBaru,
                 'status' => 'draft',
+                'status_kepatuhan' => 'pending',
+                'catatan_kepatuhan' => "Pemulihan dari Versi {$version->nomor_versi}. Menunggu verifikasi kepatuhan baru.",
+                'ditinjau_oleh_id' => null,
+                'ditinjau_pada' => null,
             ]);
 
             // Buat record versi baru yang mencatat peristiwa pemulihan
             MarketingTemplateVersion::create([
-                'template_pemasaran_id' => $template->id,
+                'template_pemasaran_id' => $lockedTemplate->id,
                 'nomor_versi' => $nomorVersiBaru,
                 'judul' => $version->judul,
                 'tajuk_utama' => $version->tajuk_utama,
+                'ajakan_bertindak' => $version->ajakan_bertindak,
                 'isi_konten' => $version->isi_konten,
                 'susunan_blok' => $version->susunan_blok,
                 'item_faq' => $version->item_faq,

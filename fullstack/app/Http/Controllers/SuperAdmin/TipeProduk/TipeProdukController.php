@@ -24,13 +24,13 @@ class TipeProdukController extends Controller
         if ($request->filled('search')) {
             $search = trim((string) $request->input('search'));
             $query->where(function ($q) use ($search) {
-                $q->where('name', 'like', "%{$search}%")
-                  ->orWhere('description', 'like', "%{$search}%");
+                $q->where('nama', 'like', "%{$search}%")
+                  ->orWhere('deskripsi', 'like', "%{$search}%");
             });
         }
 
         if ($request->filled('status')) {
-            $query->where('is_active', $request->input('status') === 'active');
+            $query->where('apakah_aktif', $request->input('status') === 'active');
         }
 
         $productTypes = $query->paginate(12)->withQueryString();
@@ -149,7 +149,7 @@ class TipeProdukController extends Controller
                     $fieldKey = Str::slug($fieldData['field_key'], '_');
 
                     if (! empty($fieldData['id'])) {
-                        $field = ProductTypeField::where('product_type_id', $tipe_produk->id)->find($fieldData['id']);
+                        $field = $tipe_produk->fields()->find($fieldData['id']);
                         if ($field) {
                             $field->update([
                                 'name' => $fieldData['name'],
@@ -166,7 +166,7 @@ class TipeProdukController extends Controller
                     }
 
                     $newField = ProductTypeField::create([
-                        'product_type_id' => $tipe_produk->id,
+                        'tipe_produk_id' => $tipe_produk->id,
                         'name' => $fieldData['name'],
                         'field_key' => $fieldKey,
                         'input_type' => $fieldData['input_type'],
@@ -180,7 +180,7 @@ class TipeProdukController extends Controller
             }
 
             // Hapus field yang dihilangkan dari form definisi
-            ProductTypeField::where('product_type_id', $tipe_produk->id)
+            $tipe_produk->fields()
                 ->whereNotIn('id', $submittedFieldIds)
                 ->delete();
 

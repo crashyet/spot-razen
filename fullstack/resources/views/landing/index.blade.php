@@ -6,7 +6,7 @@
 @section('content')
 <x-header />
 
-{{-- Hero Section & Logo Razen Berjalan (PROTECTED COMPONENTS - DILARANG DIUBAH) --}}
+{{-- Hero Section Full-Screen Desktop --}}
 @include('landing.partials.hero')
 
 {{-- Section Tentang Kami --}}

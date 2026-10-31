@@ -44,7 +44,7 @@ class UpdateProductVariantRequest extends FormRequest
             'sku' => [
                 'required',
                 'string',
-                'max:80',
+                'max:50',
                 Rule::unique('varian_produk', 'kode')
                     ->where(fn ($query) => $query->where('produk_id', $productId))
                     ->ignore($variantId),

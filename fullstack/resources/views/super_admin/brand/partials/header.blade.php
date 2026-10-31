@@ -5,7 +5,7 @@
             Daftar Brand Binaan
         </h2>
         <p class="text-xs text-[#64748B] mt-0.5">
-            Kelola profil visual, identitas legalitas, dan status operasional brand internal.
+            Kelola identitas visual, legalitas, dan operasional brand internal.
         </p>
     </div>
     <div class="shrink-0">

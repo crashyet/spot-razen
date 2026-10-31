@@ -19,18 +19,19 @@
         '5xl' => 'max-w-5xl',
         default => 'max-w-2xl',
     };
+    $shouldAutoOpen = (bool) ($autoOpen || ($errors->any() && isset($id) && $id === 'modal-checkout-produk'));
 @endphp
 
 {{-- Komponen modal dialog terpadu dengan latar belakang blur --}}
 <div
     id="{{ $id }}"
-    class="app-modal fixed inset-0 z-50 {{ $autoOpen ? 'flex' : 'hidden' }} items-center justify-center p-3 sm:p-4 md:p-6 bg-slate-900/40 backdrop-blur-xs text-left"
+    class="app-modal fixed inset-0 z-50 {{ $shouldAutoOpen ? 'flex' : 'hidden' }} items-center justify-center p-3 sm:p-4 md:p-6 bg-slate-900/40 backdrop-blur-xs text-left"
     role="dialog"
     aria-modal="true"
     aria-labelledby="{{ $id }}-title"
     tabindex="-1"
     @if ($static) data-backdrop="static" @endif
-    @if ($autoOpen) data-auto-open="true" @endif
+    @if ($shouldAutoOpen) data-auto-open="true" @endif
 >
     {{-- Kartu dialog modal di tengah layar --}}
     <div class="relative w-full {{ $sizeClasses }} bg-white rounded-2xl border border-[#E2E8F0] shadow-xl flex flex-col max-h-[90dvh] overflow-hidden my-auto transform transition-all duration-200">

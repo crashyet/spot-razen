@@ -7,7 +7,7 @@
     {{-- Header Halaman --}}
     <div class="mb-6">
         <h1 class="text-xl sm:text-2xl font-bold text-[#0F172A] tracking-tight">Peninjauan Riset Prospek</h1>
-        <p class="text-xs sm:text-sm text-[#64748B] mt-1">Tinjau hasil analisis kebutuhan, pembuktian fakta, dan kelayakan rekomendasi produk sebelum disetujui.</p>
+        <p class="text-xs sm:text-sm text-[#64748B] mt-1">Tinjau analisis kebutuhan, pembuktian fakta, dan rekomendasi produk.</p>
     </div>
 
     @if (session('status'))

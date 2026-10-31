@@ -153,7 +153,29 @@ class DashboardTest extends TestCase
                 'password' => 'password123',
             ]);
 
-            $response->assertRedirect($targetUrl);
+            if ($role === Role::SUPER_ADMIN->value) {
+                // Super Admin wajib melalui alur 2FA (S17)
+                $response->assertRedirect(route('two_factor.setup'));
+
+                // Pengujian negatif: coba akses dashboard tanpa 2FA terverifikasi
+                $unverifiedDashboard = $this->get($targetUrl);
+                $unverifiedDashboard->assertRedirect(route('two_factor.setup'));
+
+                // Verifikasi dashboard hanya dapat diakses setelah enrollment & sesi 2FA terverifikasi
+                $user->two_factor_secret = 'JBSWY3DPEHPK3PXP';
+                $user->two_factor_confirmed_at = now();
+                $user->save();
+
+                $this->actingAs($user->fresh())
+                    ->withSession([
+                        'two_factor_verified_at' => now()->timestamp,
+                        'two_factor_setup_required' => false,
+                    ]);
+                $verifiedDashboard = $this->get($targetUrl);
+                $verifiedDashboard->assertStatus(200);
+            } else {
+                $response->assertRedirect($targetUrl);
+            }
 
             $this->post('/logout');
         }

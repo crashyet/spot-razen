@@ -12,8 +12,8 @@
             <h2 class="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">
                 Dashboard Staf Riset dan Data
             </h2>
-            <p class="mt-1 text-xs sm:text-sm text-slate-500 max-w-2xl leading-normal">
-                Pusat operasional riset profil bisnis calon klien, pembersihan duplikasi kontak, dan segmentasi prospek terpadu.
+            <p class="mt-1 text-xs sm:text-sm text-slate-500 max-w-none leading-normal">
+                Pusat riset profil calon klien, pembersihan duplikasi, dan segmentasi prospek.
             </p>
         </div>
         <div class="flex items-center gap-2">

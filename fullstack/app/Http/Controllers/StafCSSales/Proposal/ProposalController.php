@@ -107,7 +107,7 @@ class ProposalController extends Controller
 
         $brandId = $selectedLead?->brand_id;
         $availableProducts = $brandId
-            ? Product::where('merek_id', $brandId)->where('status', 'published')->with('variants')->get()
+            ? Product::where('merek_id', $brandId)->whereIn('status', ['active', 'published'])->with('variants')->get()
             : collect();
 
         $availableSales = $brandId
@@ -202,7 +202,7 @@ class ProposalController extends Controller
 
         $proposal->load(['items.product', 'items.variant', 'items.need', 'research.needs']);
         $availableProducts = Product::where('merek_id', $proposal->brand_id)
-            ->where('status', 'published')
+            ->whereIn('status', ['active', 'published'])
             ->with('variants')
             ->get();
 
@@ -243,12 +243,22 @@ class ProposalController extends Controller
             ->with('status', "Draf proposal {$proposal->proposal_number} berhasil diperbarui.");
     }
 
-    /** Menyimpan daftar baris item produk penawaran. */
+    /** Menyimpan daftar baris item produk penawaran dengan verifikasi harga master server (C16). */
     private function saveProposalItems(SolutionProposal $proposal, array $items, int $brandId): void
     {
         foreach ($items as $idx => $item) {
             $qty = max(1, (int) ($item['quantity'] ?? 1));
-            $price = max(0, (float) ($item['unit_price'] ?? 0));
+            $variant = null;
+            if (!empty($item['product_variant_id'])) {
+                $variant = \App\Models\ProductVariant::where('produk_id', $item['product_id'])
+                    ->where('id', $item['product_variant_id'])
+                    ->first();
+            }
+            $product = \App\Models\Product::where('merek_id', $brandId)->find($item['product_id']);
+            $variantPrice = ($variant && (float) $variant->harga > 0) ? (float) $variant->harga : null;
+            $productPrice = ($product && (float) $product->harga > 0) ? (float) $product->harga : null;
+            $masterPrice = $variantPrice ?? $productPrice ?? (float) ($item['unit_price'] ?? 0);
+            $price = max(0, (float) $masterPrice);
             $disc = min(100, max(0, (float) ($item['discount_percentage'] ?? 0)));
             $subtotal = SolutionProposalItem::calculateSubtotal($qty, $price, $disc);
 
@@ -256,7 +266,7 @@ class ProposalController extends Controller
                 'proposal_id' => $proposal->id,
                 'merek_id' => $brandId,
                 'product_id' => $item['product_id'],
-                'product_variant_id' => !empty($item['product_variant_id']) ? $item['product_variant_id'] : null,
+                'product_variant_id' => $variant?->id,
                 'need_id' => !empty($item['need_id']) ? $item['need_id'] : null,
                 'solution_description' => $item['solution_description'],
                 'quantity' => $qty,

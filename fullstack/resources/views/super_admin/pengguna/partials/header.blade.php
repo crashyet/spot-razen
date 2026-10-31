@@ -5,7 +5,7 @@
             Daftar Pengguna Internal
         </h2>
         <p class="text-xs text-[#64748B] mt-0.5">
-            Kelola hak akses role, alokasi multi-brand, dan status keaktifan akun staf internal.
+            Kelola hak akses role, alokasi multi-brand, dan status keaktifan staf.
         </p>
     </div>
     <div class="shrink-0">

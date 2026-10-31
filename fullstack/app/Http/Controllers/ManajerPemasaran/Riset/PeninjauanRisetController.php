@@ -21,7 +21,7 @@ class PeninjauanRisetController extends Controller
         $user = $request->user();
         $query = ProspectResearch::with(['lead.business', 'brand', 'analyst'])
             ->where('status', 'submitted')
-            ->latest('submitted_at');
+            ->latest('diajukan_pada');
 
         if (!$user->isSuperAdmin()) {
             $brandIds = $user->accessibleBrands()->pluck('merek.id');

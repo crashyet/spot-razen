@@ -99,9 +99,9 @@ class ProspectInteraction extends Model
         $this->attributes['waktu_interaksi'] = $value;
     }
 
-    public function getInteractionDateAttribute()
+    public function getInteractionDateAttribute(): ?\Illuminate\Support\Carbon
     {
-        return $this->attributes['waktu_interaksi'] ?? null;
+        return $this->waktu_interaksi;
     }
 
     /** Mutator dwibahasa untuk summary. */

@@ -16,15 +16,19 @@ class DistribusiProspekService
         return (int) config('smartservice.sla_respons_pertama_menit', 120);
     }
 
-    /** Mendistribusikan prospek secara adil (round-robin) ke staf CS/Sales yang memenuhi syarat. */
-    public function distribusikanOtomatis(Lead $lead): ?User
+    /** Mendistribusikan prospek secara adil (round-robin) ke staf CS/Sales yang memenuhi syarat (S01). */
+    public function distribusikanOtomatis(Lead $lead, ?User $actor = null): ?User
     {
+        if ($actor && ! $actor->isSuperAdmin() && ! $actor->canAccessBrand($lead->merek_id)) {
+            throw new \DomainException("Pengguna tidak memiliki wewenang penugasan pada merek prospek ini.");
+        }
+
         // Jangan timpa jika prospek sudah ditugaskan secara sah
         if ($lead->ditugaskan_ke_id) {
             return $lead->assignedTo;
         }
 
-        return DB::transaction(function () use ($lead) {
+        return DB::transaction(function () use ($lead, $actor) {
             // Kunci baris prospek untuk mencegah penugasan ganda simultan
             $lockedLead = Lead::where('id', $lead->id)->lockForUpdate()->first();
             if (!$lockedLead || $lockedLead->ditugaskan_ke_id) {

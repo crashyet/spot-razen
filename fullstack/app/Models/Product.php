@@ -22,11 +22,7 @@ class Product extends Model
     /** @return array<string, string> */
     protected function casts(): array
     {
-        return [
-            'faq' => 'array',
-            'jalur_media' => 'array',
-            'nilai_bidang_kustom' => 'array',
-        ];
+        return ['faq' => 'array', 'jalur_media' => 'array', 'nilai_bidang_kustom' => 'array'];
     }
 
     /** Mutator dan Accessor kompatibilitas atribut. */
@@ -46,10 +42,18 @@ class Product extends Model
     public function getServiceAreaAttribute(): ?string { return $this->attributes['wilayah_layanan'] ?? null; }
     public function setTermsAndConditionsAttribute($value): void { $this->attributes['syarat_ketentuan'] = $value; }
     public function getTermsAndConditionsAttribute(): ?string { return $this->attributes['syarat_ketentuan'] ?? null; }
+    public function setTermsConditionsAttribute($value): void { $this->setTermsAndConditionsAttribute($value); }
+    public function getTermsConditionsAttribute(): ?string { return $this->getTermsAndConditionsAttribute(); }
+    public function setIsActiveAttribute($value): void { $this->attributes['status'] = $value ? 'active' : 'draft'; }
+    public function getIsActiveAttribute(): bool { return $this->status === 'active'; }
+    public function getApakahAktifAttribute(): bool { return $this->status === 'active'; }
+    public function setStatusAttribute($value): void { $this->attributes['status'] = ($value === 'published') ? 'active' : $value; }
     public function setMediaPathAttribute($value): void { $this->attributes['jalur_media'] = $value; }
     public function getMediaPathAttribute(): ?array { return $this->jalur_media; }
     public function setCustomFieldValuesAttribute($value): void { $this->attributes['nilai_bidang_kustom'] = is_array($value) ? json_encode($value) : $value; }
     public function getCustomFieldValuesAttribute(): ?array { return $this->nilai_bidang_kustom; }
+    public function setCustomFieldsAttribute($value): void { $this->setCustomFieldValuesAttribute($value); }
+    public function getCustomFieldsAttribute(): ?array { return $this->getCustomFieldValuesAttribute(); }
 
     /** URL gambar produk resmi atau aset kategori lokal terverifikasi. */
     public function getImageUrlAttribute(): ?string
@@ -98,6 +102,12 @@ class Product extends Model
     public function variants(): HasMany
     {
         return $this->hasMany(ProductVariant::class, 'produk_id');
+    }
+
+    /** Relasi ke pesanan pelanggan yang membeli produk ini. */
+    public function orders(): HasMany
+    {
+        return $this->hasMany(Order::class, 'produk_id');
     }
 
     /** Relasi ke kampanye pemasaran yang terhubung ke produk ini. */

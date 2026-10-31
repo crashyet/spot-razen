@@ -42,7 +42,7 @@ export const initCustomSelect = () => {
         if (chevron) chevron.classList.add('rotate-180');
         activeDropdown = container;
 
-        // Fokuskan item yang sedang terpilih
+        // Fokuskan item yang sedang terpilih atau item pertama
         const selectedItem = dropdown.querySelector('.custom-select-item[aria-selected="true"]') || dropdown.querySelector('.custom-select-item');
         if (selectedItem) {
             selectedItem.focus();
@@ -93,7 +93,7 @@ export const initCustomSelect = () => {
 
     // Event delegation untuk pemicu dan opsi dropdown
     document.addEventListener('click', (e) => {
-        const trigger = e.target.closest('.custom-select-trigger');
+        const trigger = e.target?.closest ? e.target.closest('.custom-select-trigger') : null;
         if (trigger) {
             const container = trigger.closest('.custom-select-container');
             if (container) {
@@ -107,7 +107,7 @@ export const initCustomSelect = () => {
             return;
         }
 
-        const item = e.target.closest('.custom-select-item');
+        const item = e.target?.closest ? e.target.closest('.custom-select-item') : null;
         if (item) {
             const container = item.closest('.custom-select-container');
             if (container) {
@@ -117,15 +117,15 @@ export const initCustomSelect = () => {
         }
 
         // Klik di luar menutup dropdown aktif
-        if (activeDropdown && !e.target.closest('.custom-select-container')) {
+        if (activeDropdown && (!e.target?.closest || !e.target.closest('.custom-select-container'))) {
             closeDropdown(activeDropdown);
         }
     });
 
-    // Navigasi keyboard aksesibel
+    // Navigasi keyboard aksesibel dengan roving tabindex dan prioritas fokus aktif
     document.addEventListener('keydown', (e) => {
         if (!activeDropdown) {
-            const trigger = e.target.closest('.custom-select-trigger');
+            const trigger = (e.target?.closest ? e.target.closest('.custom-select-trigger') : null) || (document.activeElement?.closest ? document.activeElement.closest('.custom-select-trigger') : null);
             if (trigger && (e.key === 'ArrowDown' || e.key === 'ArrowUp' || e.key === 'Enter' || e.key === ' ')) {
                 e.preventDefault();
                 const container = trigger.closest('.custom-select-container');
@@ -137,9 +137,24 @@ export const initCustomSelect = () => {
         const items = Array.from(activeDropdown.querySelectorAll('.custom-select-item'));
         if (items.length === 0) return;
 
-        const currentActiveIndex = items.findIndex((it) => it === document.activeElement || it.getAttribute('aria-selected') === 'true');
+        // Prioritaskan elemen yang sedang benar-benar fokus di DOM sebelum atribut selected
+        let currentActiveIndex = items.indexOf(document.activeElement);
+        if (currentActiveIndex === -1) {
+            currentActiveIndex = items.findIndex((it) => it.getAttribute('aria-selected') === 'true');
+        }
+        if (currentActiveIndex === -1) {
+            currentActiveIndex = 0;
+        }
 
-        if (e.key === 'Escape' || e.key === 'Tab') {
+        if (e.key === 'Escape') {
+            e.preventDefault();
+            const trigger = activeDropdown.querySelector('.custom-select-trigger');
+            closeDropdown(activeDropdown);
+            if (trigger) trigger.focus();
+            return;
+        }
+
+        if (e.key === 'Tab') {
             closeDropdown(activeDropdown);
             return;
         }
@@ -148,6 +163,7 @@ export const initCustomSelect = () => {
             e.preventDefault();
             const nextIdx = (currentActiveIndex + 1) % items.length;
             items[nextIdx].focus();
+            items[nextIdx].scrollIntoView({ block: 'nearest' });
             return;
         }
 
@@ -155,6 +171,7 @@ export const initCustomSelect = () => {
             e.preventDefault();
             const prevIdx = (currentActiveIndex - 1 + items.length) % items.length;
             items[prevIdx].focus();
+            items[prevIdx].scrollIntoView({ block: 'nearest' });
             return;
         }
 

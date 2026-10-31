@@ -97,8 +97,8 @@ class PenggunaController extends Controller
     public function show(User $pengguna): View
     {
         $pengguna->load('brands');
-        $auditLogs = AuditLog::where('auditable_type', User::class)
-            ->where('auditable_id', $pengguna->id)
+        $auditLogs = AuditLog::where('tipe_entitas', User::class)
+            ->where('id_entitas', $pengguna->id)
             ->latest('created_at')
             ->limit(10)
             ->get();

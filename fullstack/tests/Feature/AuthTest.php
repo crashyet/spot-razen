@@ -24,22 +24,45 @@ class AuthTest extends TestCase
         $response->assertSee('name="password"', false);
     }
 
-    /** Memastikan pengguna dengan kredensial benar dan role valid berhasil login. */
+    /** Memastikan pengguna reguler login langsung ke dashboard dan Super Admin diarahkan ke tantangan 2FA (S17). */
     public function test_users_can_authenticate_using_valid_credentials(): void
     {
-        $user = User::factory()->create([
+        $manager = User::factory()->create([
+            'email' => 'manager@smartservice.id',
+            'password' => Hash::make('password123'),
+            'role' => Role::MANAJER_PEMASARAN->value,
+        ]);
+
+        $responseManager = $this->post('/login', [
+            'email' => 'manager@smartservice.id',
+            'password' => 'password123',
+        ]);
+
+        $this->assertAuthenticatedAs($manager);
+        $responseManager->assertRedirect(route('manajer_pemasaran.dashboard'));
+
+        $this->post('/logout');
+
+        // Uji Super Admin: Wajib melalui 2FA challenge/setup (S17)
+        $superAdmin = User::factory()->create([
             'email' => 'superadmin@smartservice.id',
             'password' => Hash::make('password123'),
             'role' => Role::SUPER_ADMIN->value,
+            'two_factor_confirmed_at' => null,
         ]);
 
-        $response = $this->post('/login', [
+        $responseAdmin = $this->post('/login', [
             'email' => 'superadmin@smartservice.id',
             'password' => 'password123',
         ]);
 
-        $this->assertAuthenticatedAs($user);
-        $response->assertRedirect(route('super_admin.dashboard'));
+        $this->assertAuthenticatedAs($superAdmin);
+        // Belum enrollment 2FA -> dialihkan ke setup
+        $responseAdmin->assertRedirect(route('two_factor.setup'));
+
+        // Pengujian negatif: Super Admin dilarang bypass langsung ke dashboard
+        $bypassAttempt = $this->get(route('super_admin.dashboard'));
+        $bypassAttempt->assertRedirect(route('two_factor.setup'));
     }
 
     /** Memastikan autentikasi ditolak jika kata sandi salah. */

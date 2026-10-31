@@ -63,13 +63,12 @@
                 Terapkan
             </button>
             @if (request()->hasAny(['search', 'brand_id', 'status']))
-                <a
-                    href="{{ route('staf_riset_data.riset.index') }}"
-                    class="px-3 py-2 bg-[#EAF0FF] hover:bg-[#D6E4FF] text-[#1D2F8C] text-xs sm:text-sm font-semibold rounded-xl transition-colors"
+                <x-button-reset
+                    :href="route('staf_riset_data.riset.index')"
                     title="Reset Filter"
-                >
-                    Reset
-                </a>
+                    label="Reset filter riset prospek"
+                    class="rounded-xl"
+                />
             @endif
         </div>
     </form>

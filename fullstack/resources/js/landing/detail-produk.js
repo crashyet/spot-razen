@@ -56,5 +56,22 @@ document.addEventListener('DOMContentLoaded', () => {
                 chip.classList.add('border-[#1D2F8C]', 'bg-blue-50/70', 'text-[#1D2F8C]', 'shadow-2xs');
             });
         });
+
+        // Pemulihan varian terpilih dari form pemesanan setelah validasi gagal (R09)
+        if (selectVarianModal && selectVarianModal.value) {
+            const activeChip = document.querySelector(`.varian-chip[data-varian-id="${selectVarianModal.value}"]`);
+            if (activeChip) {
+                varianChips.forEach((c) => {
+                    c.classList.remove('border-[#1D2F8C]', 'bg-blue-50/70', 'text-[#1D2F8C]', 'shadow-2xs');
+                    c.classList.add('border-slate-200', 'bg-white', 'text-slate-700');
+                });
+                activeChip.classList.remove('border-slate-200', 'bg-white', 'text-slate-700');
+                activeChip.classList.add('border-[#1D2F8C]', 'bg-blue-50/70', 'text-[#1D2F8C]', 'shadow-2xs');
+                const hargaFormat = activeChip.getAttribute('data-varian-harga-format');
+                if (displayHarga && hargaFormat) {
+                    displayHarga.textContent = hargaFormat;
+                }
+            }
+        }
     }
 });

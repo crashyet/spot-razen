@@ -12,8 +12,8 @@
             <h2 class="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">
                 Dashboard Staf CS & Sales
             </h2>
-            <p class="mt-1 text-xs sm:text-sm text-slate-500 max-w-2xl leading-normal">
-                Pusat penanganan cepat prospek masuk, kepatuhan batas waktu SLA respons pertama, dan pengawalan proposal penjualan aktif.
+            <p class="mt-1 text-xs sm:text-sm text-slate-500 max-w-none leading-normal">
+                Penanganan cepat prospek masuk, kepatuhan SLA respons, dan pengawalan proposal.
             </p>
         </div>
         <div class="flex items-center gap-2">

@@ -19,6 +19,14 @@
         </div>
     @endif
 
+    {{-- Notifikasi Error Login Dinamis (AJAX) --}}
+    <div id="login-ajax-error" class="hidden mt-6 rounded-xl border border-rose-200 bg-rose-50 p-4 text-xs sm:text-sm text-rose-800 flex items-start gap-3" role="alert">
+        <svg class="h-5 w-5 shrink-0 text-rose-600 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+        </svg>
+        <span id="login-ajax-error-message"></span>
+    </div>
+
     {{-- Formulir Autentikasi --}}
     <form id="login-form" class="mt-8 space-y-5" method="POST" action="{{ route('login') }}">
         @csrf
@@ -112,9 +120,16 @@
         <div class="pt-2">
             <button
                 type="submit"
-                class="inline-flex w-full items-center justify-center rounded-xl bg-[#1D2F8C] px-6 py-3.5 text-sm sm:text-base font-semibold text-white transition-colors hover:bg-[#17266F] focus:outline-none focus:ring-2 focus:ring-[#1D2F8C] focus:ring-offset-2 shadow-xs cursor-pointer"
+                id="login-submit-btn"
+                class="inline-flex w-full items-center justify-center rounded-xl bg-[#1D2F8C] px-6 py-3.5 text-sm sm:text-base font-semibold text-white transition-colors hover:bg-[#17266F] focus:outline-none focus:ring-2 focus:ring-[#1D2F8C] focus:ring-offset-2 shadow-xs cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
             >
-                Masuk
+                <span id="login-spinner" class="hidden mr-2">
+                    <svg class="animate-spin h-5 w-5 text-white" fill="none" viewBox="0 0 24 24">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+                    </svg>
+                </span>
+                <span id="login-btn-text">Masuk</span>
             </button>
         </div>
 

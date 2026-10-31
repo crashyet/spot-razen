@@ -10,28 +10,40 @@
                 Spesifikasi & Ketentuan Teknis Layanan
             </h2>
             <div class="divide-y divide-slate-100 text-xs sm:text-sm">
+                @php
+                    $customValues = (array) ($product->nilai_bidang_kustom ?? $product->custom_field_values ?? []);
+                @endphp
                 @foreach($product->productType->fields as $field)
                     @php
                         $namaField = $field->name ?? $field->nama ?? 'Atribut Layanan';
+                        $kunci = $field->kunci_bidang ?? $field->field_key ?? (string) $field->id;
                         $tipeInput = $field->inputType ?? $field->tipe_input ?? 'text';
-                        $isWajib = $field->isRequired ?? $field->apakah_wajib ?? false;
-                        $pilihan = $field->options ?? $field->pilihan ?? null;
+                        
+                        $rawValue = $customValues[$kunci] ?? $customValues[$field->id] ?? null;
+                        
+                        if ($rawValue === null || (is_string($rawValue) && trim($rawValue) === '')) {
+                            $displayVal = '-';
+                        } elseif ($tipeInput === 'number' && is_numeric($rawValue)) {
+                            $displayVal = number_format((float) $rawValue, 0, ',', '.');
+                        } elseif ($tipeInput === 'date' && !empty($rawValue)) {
+                            try {
+                                $displayVal = \Carbon\Carbon::parse($rawValue)->translatedFormat('d F Y');
+                            } catch (\Throwable) {
+                                $displayVal = (string) $rawValue;
+                            }
+                        } elseif (is_array($rawValue)) {
+                            $displayVal = implode(', ', $rawValue);
+                        } else {
+                            $displayVal = (string) $rawValue;
+                        }
                     @endphp
                     <div class="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-1.5">
                         <div>
                             <span class="text-slate-800 font-semibold block">{{ $namaField }}</span>
-                            <span class="text-[11px] text-slate-400 font-mono">Format: {{ strtoupper($tipeInput) }}</span>
                         </div>
                         <div class="text-left sm:text-right">
-                            @if(!empty($pilihan) && is_array($pilihan))
-                                <span class="text-slate-700 font-medium block">{{ implode(', ', $pilihan) }}</span>
-                            @else
-                                <span class="text-slate-700 font-medium block">
-                                    {{ $isWajib ? 'Parameter Wajib Kontrak' : 'Parameter Fleksibel Mitra' }}
-                                </span>
-                            @endif
-                            <span class="text-[10px] uppercase font-bold {{ $isWajib ? 'text-amber-700' : 'text-slate-400' }}">
-                                {{ $isWajib ? 'Wajib Dilengkapi' : 'Kondisional' }}
+                            <span class="text-slate-700 font-medium block">
+                                {{ $displayVal }}
                             </span>
                         </div>
                     </div>

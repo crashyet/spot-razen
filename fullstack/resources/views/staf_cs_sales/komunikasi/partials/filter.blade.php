@@ -81,13 +81,12 @@
             >
                 Terapkan
             </button>
-            <a
-                href="{{ route('staf_cs_sales.komunikasi.index') }}"
-                class="py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-[#64748B] text-xs sm:text-sm font-semibold transition-colors text-center"
+            <x-button-reset
+                :href="route('staf_cs_sales.komunikasi.index')"
                 title="Reset Filter"
-            >
-                Reset
-            </a>
+                label="Reset filter komunikasi prospek"
+                class="rounded-xl"
+            />
         </div>
     </form>
 </div>

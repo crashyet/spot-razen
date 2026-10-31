@@ -7,16 +7,29 @@ use App\Http\Controllers\Api\WhatsAppWebhookController;
 use App\Http\Controllers\Api\DuitkuCallbackController;
 use Illuminate\Support\Facades\Route;
 
-// Halaman Publik & Transaksi Produk (LP-04, OP-01)
+// Halaman Publik & Transaksi Produk (LP-04, OP-01, R02, R05)
 Route::get('/', [LandingController::class, 'index'])->name('landing');
 Route::get('/produk', [LandingController::class, 'allProducts'])->name('landing.produk.index');
 Route::get('/produk/{product:slug}', [LandingController::class, 'show'])->name('landing.produk.show');
-Route::post('/produk/{product:slug}/pesan', [CheckoutController::class, 'store'])->name('landing.produk.checkout');
+Route::post('/produk/{product:slug}/pesan', [CheckoutController::class, 'store'])
+    ->middleware('throttle:60,1')
+    ->name('landing.produk.checkout');
 Route::get('/hubungi-kami', [LandingController::class, 'contact'])->name('landing.kontak');
 Route::post('/hubungi-kami', [LandingController::class, 'storeContact'])->name('landing.kontak.store');
-Route::get('/pesanan/{order:nomor_pesanan}/bayar', [CheckoutController::class, 'paymentPage'])->name('pesanan.bayar');
-Route::post('/pesanan/{order:nomor_pesanan}/simulasi-lunas', [CheckoutController::class, 'simulateSuccessPayment'])->name('pesanan.simulasi_lunas');
-Route::get('/pesanan/selesai', [CheckoutController::class, 'success'])->name('pesanan.selesai');
+Route::get('/kampanye-publik/{slug}', [\App\Http\Controllers\Landing\LandingCampaignController::class, 'show'])->name('kampanye.publik');
+Route::get('/pesanan/{order:nomor_pesanan}/bayar', [CheckoutController::class, 'paymentPage'])
+    ->middleware('throttle:60,1')
+    ->name('pesanan.bayar');
+Route::get('/pesanan/selesai', [CheckoutController::class, 'success'])
+    ->middleware('throttle:60,1')
+    ->name('pesanan.selesai');
+
+// Simulasi Pembayaran Khusus Pengujian Otomatis (Hanya Lingkungan Testing Terdaftar & Super Admin)
+if (app()->environment('testing')) {
+    Route::post('/pesanan/{order:nomor_pesanan}/simulasi-lunas', [CheckoutController::class, 'simulateSuccessPayment'])
+        ->middleware(['auth', 'role:super_admin'])
+        ->name('pesanan.simulasi_lunas');
+}
 
 // Webhook Eksternal (WhatsApp Baileys & Duitku Payment Gateway)
 Route::prefix('api')->name('api.')->group(function () {
@@ -24,8 +37,21 @@ Route::prefix('api')->name('api.')->group(function () {
     Route::post('/payment/duitku/callback', [DuitkuCallbackController::class, 'handle'])->name('payment.duitku.callback');
 });
 
-// Autentikasi Pengguna Internal
+// Autentikasi Pengguna Internal & Tantangan 2FA (S17)
 Route::get('/login', [LoginController::class, 'showLoginForm'])->name('login');
+Route::get('/dashboard', function () {
+    if (! \Illuminate\Support\Facades\Auth::check()) {
+        return redirect()->route('login');
+    }
+
+    return app(LoginController::class)->redirectBasedOnRole(\Illuminate\Support\Facades\Auth::user());
+})->name('dashboard');
+
+Route::get('/two-factor-challenge', [\App\Http\Controllers\Auth\TwoFactorChallengeController::class, 'show'])->name('two_factor.challenge');
+Route::post('/two-factor-challenge', [\App\Http\Controllers\Auth\TwoFactorChallengeController::class, 'verify'])->name('two_factor.verify');
+Route::post('/two-factor-challenge/cancel', [LoginController::class, 'cancelTwoFactor'])->name('two_factor.cancel');
+Route::post('/keamanan/two-factor/confirm', [\App\Http\Controllers\Auth\TwoFactorSetupController::class, 'confirm'])->name('two_factor.confirm');
+Route::post('/keamanan/two-factor/reset-pending', [\App\Http\Controllers\Auth\TwoFactorSetupController::class, 'resetPending'])->name('two_factor.reset_pending');
 
 Route::middleware('guest')->group(function () {
     Route::post('/login', [LoginController::class, 'login'])->name('login.store');
@@ -35,29 +61,37 @@ Route::middleware('guest')->group(function () {
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
 
-    // Rute Khusus Super Admin
-    Route::middleware('role:super_admin')
-        ->prefix('super-admin')
-        ->name('super_admin.')
-        ->group(base_path('routes/web/super-admin.php'));
+    // Pengaturan Keamanan 2FA (S17)
+    Route::get('/keamanan/two-factor', [\App\Http\Controllers\Auth\TwoFactorSetupController::class, 'index'])->name('two_factor.setup');
+    Route::post('/keamanan/two-factor/recovery-codes', [\App\Http\Controllers\Auth\TwoFactorSetupController::class, 'regenerateRecoveryCodes'])->name('two_factor.regenerate_recovery');
+    Route::post('/keamanan/two-factor/disable', [\App\Http\Controllers\Auth\TwoFactorSetupController::class, 'disable'])->name('two_factor.disable');
 
-    // Rute Manajer Pemasaran
-    Route::prefix('manajer-pemasaran')
-        ->name('manajer_pemasaran.')
-        ->group(base_path('routes/web/manajer-pemasaran.php'));
+    // Dashboard Internal terlindungi verifikasi 2FA (S17)
+    Route::middleware('two_factor.verified')->group(function () {
+        // Rute Khusus Super Admin
+        Route::middleware('role:super_admin')
+            ->prefix('super-admin')
+            ->name('super_admin.')
+            ->group(base_path('routes/web/super-admin.php'));
 
-    // Rute Staf Riset dan Data
-    Route::prefix('staf-riset-data')
-        ->name('staf_riset_data.')
-        ->group(base_path('routes/web/staf-riset-data.php'));
+        // Rute Manajer Pemasaran
+        Route::prefix('manajer-pemasaran')
+            ->name('manajer_pemasaran.')
+            ->group(base_path('routes/web/manajer-pemasaran.php'));
 
-    // Rute Staf CS / Sales
-    Route::prefix('staf-cs-sales')
-        ->name('staf_cs_sales.')
-        ->group(base_path('routes/web/staf-cs-sales.php'));
+        // Rute Staf Riset dan Data
+        Route::prefix('staf-riset-data')
+            ->name('staf_riset_data.')
+            ->group(base_path('routes/web/staf-riset-data.php'));
 
-    // Rute Desainer / Konten
-    Route::prefix('desainer-konten')
-        ->name('desainer_konten.')
-        ->group(base_path('routes/web/desainer-konten.php'));
+        // Rute Staf CS / Sales
+        Route::prefix('staf-cs-sales')
+            ->name('staf_cs_sales.')
+            ->group(base_path('routes/web/staf-cs-sales.php'));
+
+        // Rute Desainer / Konten
+        Route::prefix('desainer-konten')
+            ->name('desainer_konten.')
+            ->group(base_path('routes/web/desainer-konten.php'));
+    });
 });

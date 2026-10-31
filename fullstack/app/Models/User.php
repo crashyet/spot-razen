@@ -11,7 +11,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
 #[Fillable(['name', 'email', 'password'])]
-#[Hidden(['password', 'remember_token'])]
+#[Hidden(['password', 'remember_token', 'two_factor_secret', 'two_factor_recovery_codes'])]
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
@@ -29,6 +29,9 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'is_active' => 'boolean',
+            'two_factor_secret' => 'encrypted',
+            'two_factor_recovery_codes' => 'array',
+            'two_factor_confirmed_at' => 'datetime',
         ];
     }
 
@@ -60,6 +63,40 @@ class User extends Authenticatable
         return static::where('role', \App\Enums\Role::SUPER_ADMIN->value)
             ->where('is_active', true)
             ->count() <= 1;
+    }
+
+    /** Memeriksa apakah pengguna telah mengaktifkan 2FA (S17). */
+    public function hasTwoFactorEnabled(): bool
+    {
+        return $this->two_factor_confirmed_at !== null && ! empty($this->two_factor_secret);
+    }
+
+    /** Memeriksa apakah role pengguna mewajibkan proteksi 2FA (S17: Super Admin wajib). */
+    public function isTwoFactorRequired(): bool
+    {
+        return $this->isSuperAdmin();
+    }
+
+    /** Memeriksa apakah pengguna telah terautentikasi penuh pada sesi saat ini termasuk 2FA (S17). */
+    public function isFullyAuthenticated(): bool
+    {
+        if (! $this->isActive()) {
+            return false;
+        }
+
+        if ($this->isTwoFactorRequired()) {
+            if (! $this->hasTwoFactorEnabled()) {
+                return false;
+            }
+
+            if (! session()->has('two_factor_verified_at')) {
+                return false;
+            }
+        } elseif ($this->hasTwoFactorEnabled() && ! session()->has('two_factor_verified_at')) {
+            return false;
+        }
+
+        return true;
     }
 
     /** Memeriksa izin akses pengguna ke brand tertentu. */
@@ -103,12 +140,14 @@ class User extends Authenticatable
             return false;
         }
 
+        $userRoleValue = $this->role instanceof \App\Enums\Role ? $this->role->value : (string) $this->role;
+
         if ($roles instanceof \App\Enums\Role) {
-            return $this->role === $roles->value;
+            return $userRoleValue === $roles->value;
         }
 
         if (is_string($roles)) {
-            return $this->role === $roles;
+            return $userRoleValue === $roles;
         }
 
         $roleValues = array_map(
@@ -116,7 +155,7 @@ class User extends Authenticatable
             (array) $roles
         );
 
-        return in_array($this->role, $roleValues, true);
+        return in_array($userRoleValue, $roleValues, true);
     }
 
     /** Alias untuk hasRole yang mendukung multi-role. */

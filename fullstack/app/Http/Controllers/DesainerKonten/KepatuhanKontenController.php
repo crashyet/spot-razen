@@ -108,6 +108,11 @@ class KepatuhanKontenController extends Controller
                 'catatan_peninjauan' => $validated['catatan_peninjauan'],
                 'apakah_pengecualian' => true,
                 'kategori_alasan_pengecualian' => $validated['kategori_alasan_pengecualian'],
+                'hasil_checklist' => [
+                    'nomor_versi' => $template->versi,
+                    'hash_konten' => $template->hitungHashKonten(),
+                    'produk_id' => $template->produk_id,
+                ],
             ]);
 
             return back()->with('pesan_sukses', 'Pengecualian kepatuhan klaim berhasil diberikan dan dicatat secara resmi.');

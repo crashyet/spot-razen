@@ -9,6 +9,16 @@
 <main class="min-h-screen pt-28 sm:pt-32 pb-16 bg-slate-50">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
+        {{-- Navigasi Kembali ke Katalog Layanan --}}
+        <div class="mb-5">
+            <a href="{{ route('landing.produk.index') }}" class="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1D2F8C] hover:text-[#17266F] transition-colors">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+                </svg>
+                <span>Kembali ke Katalog Layanan</span>
+            </a>
+        </div>
+
         {{-- Section Utama Detail Produk Bergaya Shopee (Kiri: Galeri Gambar, Kanan: Info & Varian) --}}
         <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden p-6 sm:p-8 lg:p-10 mb-10">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">

@@ -67,7 +67,7 @@ class HttpRoleVerificationTest extends TestCase
         }
     }
 
-    /** Uji login HTTP session untuk kelima role. */
+    /** Uji login HTTP session untuk kelima role dengan kontrak keamanan 2FA Super Admin (S17). */
     public function test_lima_role_dapat_login_via_http_session(): void
     {
         foreach ($this->users as $role => $data) {
@@ -77,7 +77,30 @@ class HttpRoleVerificationTest extends TestCase
                 'password' => 'password',
             ]);
 
-            $response->assertRedirect($data['dashboard']);
+            if ($role === 'super_admin') {
+                // Super Admin wajib melalui challenge/setup 2FA (S17)
+                $response->assertRedirect(route('two_factor.setup'));
+
+                // Akses dashboard ditolak sebelum 2FA
+                $denied = $this->get($data['dashboard']);
+                $denied->assertRedirect(route('two_factor.setup'));
+
+                // Verifikasi dashboard hanya dapat diakses setelah enrollment & sesi 2FA terverifikasi
+                $user->two_factor_secret = 'JBSWY3DPEHPK3PXP';
+                $user->two_factor_confirmed_at = now();
+                $user->save();
+
+                $this->actingAs($user->fresh())
+                    ->withSession([
+                        'two_factor_verified_at' => now()->timestamp,
+                        'two_factor_setup_required' => false,
+                    ]);
+                $verified = $this->get($data['dashboard']);
+                $verified->assertStatus(200);
+            } else {
+                $response->assertRedirect($data['dashboard']);
+            }
+
             $this->assertAuthenticatedAs($user);
 
             $this->post('/logout');

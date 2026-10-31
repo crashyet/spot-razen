@@ -5,7 +5,7 @@
             Manajemen Kampanye
         </h2>
         <p class="mt-1 text-xs sm:text-sm text-[#64748B]">
-            Kelola perencanaan kampanye pemasaran inbound dan outbound terisolasi per brand binaan.
+            Kelola kampanye pemasaran inbound dan outbound per brand.
         </p>
     </div>
     <button

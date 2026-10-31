@@ -4,6 +4,9 @@ namespace App\Http\Controllers\StafCSSales\Proposal;
 
 use App\Http\Controllers\Controller;
 use App\Models\AuditLog;
+use App\Models\ProductPipelineItem;
+use App\Models\ProductPipelineStage;
+use App\Models\ProspectInteraction;
 use App\Models\SolutionProposal;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -63,7 +66,7 @@ class StatusProposalController extends Controller
             ->with('status', "Status proposal {$proposal->proposal_number} telah diperbarui menjadi telah dipresentasikan.");
     }
 
-    /** Mencatat keputusan penawaran prospek (deal won / lost). */
+    /** Mencatat keputusan penawaran prospek dan mensinkronisasi tahapan pipeline serta histori (C10). */
     public function markResult(Request $request, SolutionProposal $proposal): RedirectResponse
     {
         $this->authorize('markResult', $proposal);
@@ -72,8 +75,61 @@ class StatusProposalController extends Controller
         $result = $request->result;
         $statusText = $result === 'accepted' ? 'diterima (Deal Won)' : 'ditolak (Deal Lost)';
 
-        DB::transaction(function () use ($proposal, $result, $statusText) {
+        DB::transaction(function () use ($proposal, $result, $statusText, $request) {
             $proposal->update(['status' => $result]);
+
+            $lead = $proposal->lead;
+            if ($lead) {
+                $productIds = $proposal->items()->pluck('produk_id')->filter()->unique();
+
+                // Hanya memindahkan kartu pipeline produk yang terkait dengan proposal ini (C10)
+                foreach ($productIds as $pId) {
+                    $targetStageType = ($result === 'accepted') ? 'menang' : 'kalah';
+                    $targetStage = ProductPipelineStage::where('produk_id', $pId)
+                        ->where('jenis_tahap', $targetStageType)
+                        ->first();
+
+                    if ($targetStage) {
+                        ProductPipelineItem::where('prospek_id', $lead->id)
+                            ->where('produk_id', $pId)
+                            ->update([
+                                'tahapan_id' => $targetStage->id,
+                                'waktu_pindah_tahap' => now(),
+                                'diperbarui_oleh_id' => $request->user()->id,
+                            ]);
+                    }
+                }
+
+                // Sinkronisasi status ringkas lead secara adil tanpa merusak peluang produk lain (C10)
+                if ($result === 'accepted') {
+                    $lead->update(['status' => 'won']);
+                } else {
+                    $otherItems = ProductPipelineItem::with('stage')
+                        ->where('prospek_id', $lead->id)
+                        ->whereNotIn('produk_id', $productIds)
+                        ->get();
+
+                    $hasWonOther = $otherItems->contains(fn ($it) => $it->stage?->isWon());
+                    $hasActiveOther = $otherItems->contains(fn ($it) => ! $it->stage?->isLost() && ! $it->stage?->isWon());
+
+                    if (! $hasWonOther && ! $hasActiveOther) {
+                        $lead->update(['status' => 'lost']);
+                    }
+                }
+
+                // Catat histori interaksi atas keputusan proposal dan pemindahan tahapan (CS-08)
+                ProspectInteraction::create([
+                    'prospek_id' => $lead->id,
+                    'merek_id' => $proposal->brand_id,
+                    'user_id' => $request->user()->id,
+                    'proposal_id' => $proposal->id,
+                    'tipe_interaksi' => 'keputusan_proposal',
+                    'ringkasan' => "Proposal {$proposal->proposal_number} dicatat {$statusText}",
+                    'catatan' => "Sinkronisasi tahapan pipeline produk: " . ($productIds->isNotEmpty() ? $productIds->implode(', ') : '-'),
+                    'waktu_interaksi' => now(),
+                    'apakah_selesai' => true,
+                ]);
+            }
 
             AuditLog::record(
                 action: 'proposal_result_' . $result,

@@ -11,8 +11,8 @@
             <h2 class="text-xl sm:text-2xl font-bold tracking-tight text-[#0F172A]">
                 Ruang Kerja Desainer & Konten
             </h2>
-            <p class="mt-1 text-xs sm:text-sm text-[#64748B] max-w-2xl leading-normal">
-                Kelola identitas visual brand, template landing page, materi proposal, serta audit kepatuhan materi pemasaran.
+            <p class="mt-1 text-xs sm:text-sm text-[#64748B] max-w-none leading-normal">
+                Kelola aset visual brand, template promosi, dan audit kepatuhan konten.
             </p>
         </div>
 

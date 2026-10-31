@@ -5,7 +5,7 @@
             Tahapan Penjualan
         </h1>
         <p class="text-xs sm:text-sm text-slate-500 mt-1">
-            Visualisasi dan pengelolaan pergerakan prospek berdasarkan tahapan per produk.
+            Visualisasi pergerakan prospek per tahapan produk.
         </p>
     </div>
 
@@ -55,7 +55,7 @@
         </div>
 
         {{-- Pilihan Produk --}}
-        <div class="lg:col-span-5 space-y-1.5">
+        <div class="lg:col-span-4 xl:col-span-5 space-y-1.5">
             <label class="block text-xs font-semibold text-slate-700">
                 Pilih Produk
             </label>
@@ -75,12 +75,12 @@
         </div>
 
         {{-- Tombol Tampilkan --}}
-        <div class="lg:col-span-3">
+        <div class="sm:col-span-2 lg:col-span-4 xl:col-span-3">
             <button
                 type="submit"
-                class="w-full inline-flex items-center justify-center gap-2 px-4 py-2 bg-[#1D2F8C] hover:bg-blue-900 text-white rounded-xl text-xs sm:text-sm font-semibold shadow-2xs transition-all cursor-pointer"
+                class="w-full inline-flex items-center justify-center gap-2 px-3 sm:px-4 py-2 bg-[#1D2F8C] hover:bg-blue-900 text-white rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0 shadow-2xs transition-all cursor-pointer"
             >
-                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
                 </svg>
                 <span>Tampilkan Tahapan</span>

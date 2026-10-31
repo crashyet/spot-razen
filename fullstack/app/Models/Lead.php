@@ -93,9 +93,7 @@ class Lead extends Model
         });
 
         static::saving(function (Lead $lead) {
-            if ($lead->telepon) {
-                $lead->telepon_ternormalisasi = ContactNormalizer::normalizePhone($lead->telepon);
-            }
+            $lead->telepon_ternormalisasi = $lead->telepon ? ContactNormalizer::normalizePhone($lead->telepon) : null;
             if ($lead->email) {
                 $lead->email = ContactNormalizer::normalizeEmail($lead->email);
             }
@@ -202,6 +200,12 @@ class Lead extends Model
     public function pipelineItems(): HasMany
     {
         return $this->hasMany(ProductPipelineItem::class, 'prospek_id');
+    }
+
+    /** Relasi ke daftar pesanan yang terhubung ke prospek (S05). */
+    public function orders(): HasMany
+    {
+        return $this->hasMany(Order::class, 'prospek_id');
     }
 
     /** Memeriksa apakah prospek memenuhi syarat sah untuk dihubungi via WhatsApp. */

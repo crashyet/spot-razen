@@ -34,11 +34,14 @@ Route::middleware('role:staf_riset_data,super_admin')->group(function () {
         Route::get('/create', [LeadController::class, 'create'])->name('create');
         Route::post('/', [LeadController::class, 'store'])->name('store');
 
-        // Impor Prospek Batch CSV & XLSX (LD-02)
+        // Impor Prospek Batch CSV & XLSX (LD-02, R11)
         Route::get('/import', [LeadImportController::class, 'create'])->name('import.create');
         Route::post('/import/parse', [LeadImportController::class, 'parse'])->name('import.parse');
         Route::post('/import/process', [LeadImportController::class, 'store'])->name('import.store');
+        Route::get('/import/batch/{uuid}', [LeadImportController::class, 'status'])->name('import.status');
+        Route::post('/import/batch/{uuid}/resume', [LeadImportController::class, 'resume'])->name('import.resume');
         Route::get('/import/failed-report', [LeadImportController::class, 'downloadFailed'])->name('import.download_failed');
+        Route::get('/import/batch/{uuid}/failed-report', [LeadImportController::class, 'downloadFailedBatch'])->name('import.download_failed_batch');
 
         Route::get('/{lead:id_publik}', [LeadController::class, 'show'])->name('show');
         Route::get('/{lead:id_publik}/edit', [LeadController::class, 'edit'])->name('edit');

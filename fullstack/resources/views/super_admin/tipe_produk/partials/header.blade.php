@@ -5,7 +5,7 @@
             Kategori & Tipe Produk
         </h2>
         <p class="text-xs text-[#64748B] mt-0.5">
-            Kelola kategori induk produk untuk standarisasi penawaran layanan di seluruh brand.
+            Kelola kategori dan standarisasi penawaran layanan di seluruh brand.
         </p>
     </div>
     <div class="shrink-0">

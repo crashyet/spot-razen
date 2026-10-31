@@ -34,6 +34,10 @@ class Order extends Model
     public function setOrderNumberAttribute($value): void { $this->attributes['nomor_pesanan'] = $value; }
     public function getOrderNumberAttribute(): ?string { return $this->attributes['nomor_pesanan'] ?? null; }
 
+    /** Mutator dwibahasa untuk kunci idempotensi transaksi (R06). */
+    public function setIdempotencyKeyAttribute($value): void { $this->attributes['kunci_idempotensi'] = $value; }
+    public function getIdempotencyKeyAttribute(): ?string { return $this->attributes['kunci_idempotensi'] ?? null; }
+
     /** Mutator dwibahasa untuk total harga. */
     public function setTotalAmountAttribute($value): void { $this->attributes['total_harga'] = $value; }
     public function getTotalAmountAttribute(): ?float { return isset($this->attributes['total_harga']) ? (float) $this->attributes['total_harga'] : null; }
@@ -86,6 +90,63 @@ class Order extends Model
         $prefix = 'ORD-' . date('Ymd');
         $random = strtoupper(bin2hex(random_bytes(3)));
         return "{$prefix}-{$random}";
+    }
+
+    /** Mendapatkan token akses berentropi tinggi untuk proteksi akses publik (R05). */
+    public function getAccessToken(): ?string
+    {
+        return $this->metadata['token_akses'] ?? null;
+    }
+
+    /** Memeriksa apakah masa berlaku token akses telah kedaluwarsa (R05). */
+    public function isTokenExpired(): bool
+    {
+        $expiry = $this->metadata['token_kedaluwarsa'] ?? null;
+        return $expiry ? now()->gt(\Carbon\Carbon::parse($expiry)) : false;
+    }
+
+    /** Memverifikasi kesesuaian token akses publik dengan aman dari timing attack (R05). */
+    public function hasValidAccessToken(?string $providedToken): bool
+    {
+        $stored = $this->getAccessToken();
+        if (!$stored || !$providedToken || $this->isTokenExpired()) {
+            return false;
+        }
+        return hash_equals($stored, $providedToken);
+    }
+
+    /** Menyamarkan nama pemesan untuk meminimalkan data pribadi di halaman publik (R05). */
+    public function maskedCustomerName(): string
+    {
+        $name = trim((string) ($this->metadata['pemesan_snapshot']['nama'] ?? $this->lead?->nama ?? '-'));
+        if ($name === '-' || empty($name)) {
+            return '-';
+        }
+
+        $parts = explode(' ', $name);
+        $maskedParts = [];
+        foreach ($parts as $idx => $part) {
+            $len = mb_strlen($part);
+            if ($len <= 2) {
+                $maskedParts[] = $part;
+            } elseif ($idx === 0) {
+                $maskedParts[] = mb_substr($part, 0, 3) . str_repeat('*', max(1, $len - 3));
+            } else {
+                $maskedParts[] = mb_substr($part, 0, 1) . str_repeat('*', max(2, $len - 1));
+            }
+        }
+        return implode(' ', $maskedParts);
+    }
+
+    /** Menyamarkan nomor telepon pemesan untuk perlindungan privasi publik (R05). */
+    public function maskedCustomerPhone(): string
+    {
+        $phone = trim((string) ($this->metadata['pemesan_snapshot']['telepon'] ?? $this->lead?->telepon ?? '-'));
+        $len = strlen($phone);
+        if ($len < 8) {
+            return $phone;
+        }
+        return substr($phone, 0, 4) . '****' . substr($phone, -4);
     }
 
     /** Scope pesanan yang sudah dibayar lunas. */

@@ -39,12 +39,11 @@
                 Filter
             </button>
             @if (request()->hasAny(['search', 'brand_id']))
-                <a
-                    href="{{ route('staf_riset_data.perusahaan.index') }}"
-                    class="h-10 px-3 rounded-lg bg-[#EAF0FF] text-[#1D2F8C] hover:bg-[#d5e2ff] transition-colors flex items-center justify-center text-xs font-medium"
-                >
-                    Reset
-                </a>
+                <x-button-reset
+                    :href="route('staf_riset_data.perusahaan.index')"
+                    title="Reset Filter"
+                    label="Reset filter perusahaan"
+                />
             @endif
         </div>
     </form>

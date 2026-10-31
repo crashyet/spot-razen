@@ -65,6 +65,53 @@ class MarketingTemplatePolicy
         return $this->update($user, $template);
     }
 
+    /** Menentukan apakah pengguna berwenang meninjau atau menyetujui template (U08: Pisahkan edit vs review). */
+    public function review(User $user, MarketingTemplate $template): bool
+    {
+        if (! $user->isActive() || ! $user->canAccessBrand($template->merek_id)) {
+            return false;
+        }
+
+        if ($user->isSuperAdmin()) {
+            return true;
+        }
+
+        // U08: Manajer Pemasaran berwenang meninjau, namun dilarang self-approval jika pembuat sama
+        if ($user->hasRole(Role::MANAJER_PEMASARAN)) {
+            return (int) $user->id !== (int) $template->dibuat_oleh_id;
+        }
+
+        return false;
+    }
+
+    /** Menentukan apakah pengguna berwenang menyetujui template pemasaran (U08). */
+    public function approve(User $user, MarketingTemplate $template): bool
+    {
+        return $this->review($user, $template);
+    }
+
+    /** Menentukan apakah pengguna berwenang menolak template pemasaran (U08). */
+    public function reject(User $user, MarketingTemplate $template): bool
+    {
+        return $this->review($user, $template);
+    }
+
+    /** Menentukan apakah pengguna berwenang mempublikasikan template ke landing page (R07). */
+    public function publish(User $user, MarketingTemplate $template): bool
+    {
+        if (! $user->isActive() || ! $user->canAccessBrand($template->merek_id)) {
+            return false;
+        }
+
+        return $user->isSuperAdmin() || $user->hasRole(Role::MANAJER_PEMASARAN);
+    }
+
+    /** Menentukan apakah pengguna berwenang menarik publikasi template (R07). */
+    public function unpublish(User $user, MarketingTemplate $template): bool
+    {
+        return $this->publish($user, $template);
+    }
+
     /** Menentukan apakah pengguna dapat memulihkan versi historis template. */
     public function restoreVersion(User $user, MarketingTemplate $template): bool
     {

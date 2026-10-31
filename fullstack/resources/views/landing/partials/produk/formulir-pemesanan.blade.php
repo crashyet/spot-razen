@@ -1,12 +1,21 @@
-{{-- Modal Formulir Checkout Pesanan Mandiri --}}
+{{-- Modal Formulir Checkout Pesanan Mandiri (R06, R09) --}}
 <x-modal
     id="modal-checkout-produk"
     title="Formulir Pemesanan Layanan"
     description="Lengkapi identitas Anda untuk penerbitan tautan pembayaran resmi dan faktur pesanan."
     size="lg"
+    :auto-open="$errors->any()"
 >
     <form action="{{ route('landing.produk.checkout', $product->slug) }}" method="POST" class="space-y-4">
         @csrf
+        <input type="hidden" name="idempotency_key" value="{{ old('idempotency_key', (string) Str::uuid()) }}">
+
+        @if($errors->has('produk') || $errors->has('harga'))
+            <div class="p-3.5 rounded-xl bg-red-50 border border-red-200 text-xs text-red-800 space-y-1">
+                @error('produk') <p class="font-medium">{{ $message }}</p> @enderror
+                @error('harga') <p class="font-medium">{{ $message }}</p> @enderror
+            </div>
+        @endif
 
         <div>
             <label for="nama" class="block text-xs font-semibold text-slate-700">Nama Lengkap *</label>
@@ -15,9 +24,13 @@
                 id="nama"
                 name="nama"
                 required
+                value="{{ old('nama') }}"
                 placeholder="Contoh: Budi Santoso"
-                class="mt-1.5 w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm text-slate-800 placeholder-slate-400 focus:border-[#1D2F8C] focus:outline-none focus:ring-1 focus:ring-[#1D2F8C]"
+                class="mt-1.5 w-full rounded-xl border {{ $errors->has('nama') ? 'border-red-400 bg-red-50/30' : 'border-slate-200' }} px-3.5 py-2.5 text-sm text-slate-800 placeholder-slate-400 focus:border-[#1D2F8C] focus:outline-none focus:ring-1 focus:ring-[#1D2F8C]"
             />
+            @error('nama')
+                <p class="text-xs text-red-600 mt-1 font-medium">{{ $message }}</p>
+            @enderror
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -28,9 +41,13 @@
                     id="telepon"
                     name="telepon"
                     required
+                    value="{{ old('telepon') }}"
                     placeholder="Contoh: 081234567890"
-                    class="mt-1.5 w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm text-slate-800 placeholder-slate-400 focus:border-[#1D2F8C] focus:outline-none focus:ring-1 focus:ring-[#1D2F8C]"
+                    class="mt-1.5 w-full rounded-xl border {{ $errors->has('telepon') ? 'border-red-400 bg-red-50/30' : 'border-slate-200' }} px-3.5 py-2.5 text-sm text-slate-800 placeholder-slate-400 focus:border-[#1D2F8C] focus:outline-none focus:ring-1 focus:ring-[#1D2F8C]"
                 />
+                @error('telepon')
+                    <p class="text-xs text-red-600 mt-1 font-medium">{{ $message }}</p>
+                @enderror
             </div>
             <div>
                 <label for="email" class="block text-xs font-semibold text-slate-700">Alamat Email *</label>
@@ -39,9 +56,13 @@
                     id="email"
                     name="email"
                     required
+                    value="{{ old('email') }}"
                     placeholder="Contoh: budi@gmail.com"
-                    class="mt-1.5 w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm text-slate-800 placeholder-slate-400 focus:border-[#1D2F8C] focus:outline-none focus:ring-1 focus:ring-[#1D2F8C]"
+                    class="mt-1.5 w-full rounded-xl border {{ $errors->has('email') ? 'border-red-400 bg-red-50/30' : 'border-slate-200' }} px-3.5 py-2.5 text-sm text-slate-800 placeholder-slate-400 focus:border-[#1D2F8C] focus:outline-none focus:ring-1 focus:ring-[#1D2F8C]"
                 />
+                @error('email')
+                    <p class="text-xs text-red-600 mt-1 font-medium">{{ $message }}</p>
+                @enderror
             </div>
         </div>
 
@@ -51,14 +72,17 @@
                 <select
                     id="varian_produk_id"
                     name="varian_produk_id"
-                    class="mt-1.5 w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm text-slate-800 focus:border-[#1D2F8C] focus:outline-none focus:ring-1 focus:ring-[#1D2F8C]"
+                    class="mt-1.5 w-full rounded-xl border {{ $errors->has('varian_produk_id') ? 'border-red-400 bg-red-50/30' : 'border-slate-200' }} px-3.5 py-2.5 text-sm text-slate-800 focus:border-[#1D2F8C] focus:outline-none focus:ring-1 focus:ring-[#1D2F8C]"
                 >
                     @foreach ($product->variants as $variant)
-                        <option value="{{ $variant->id }}">
+                        <option value="{{ $variant->id }}" {{ old('varian_produk_id') == $variant->id ? 'selected' : '' }}>
                             {{ $variant->nama }} - Rp {{ number_format((float) $variant->harga, 0, ',', '.') }}
                         </option>
                     @endforeach
                 </select>
+                @error('varian_produk_id')
+                    <p class="text-xs text-red-600 mt-1 font-medium">{{ $message }}</p>
+                @enderror
             </div>
         @endif
 
@@ -69,12 +93,12 @@
                 name="metode_pembayaran"
                 class="mt-1.5 w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm text-slate-800 focus:border-[#1D2F8C] focus:outline-none focus:ring-1 focus:ring-[#1D2F8C]"
             >
-                <option value="" selected>Semua Metode Pembayaran (Pilih di Portal Duitku)</option>
-                <option value="BC">BCA Virtual Account</option>
-                <option value="M2">Mandiri Virtual Account</option>
-                <option value="BR">BRI Virtual Account</option>
-                <option value="I1">BNI Virtual Account</option>
-                <option value="SP">QRIS / ShopeePay</option>
+                <option value="" {{ old('metode_pembayaran') == '' ? 'selected' : '' }}>Semua Metode Pembayaran (Pilih di Portal Duitku)</option>
+                <option value="BC" {{ old('metode_pembayaran') == 'BC' ? 'selected' : '' }}>BCA Virtual Account</option>
+                <option value="M2" {{ old('metode_pembayaran') == 'M2' ? 'selected' : '' }}>Mandiri Virtual Account</option>
+                <option value="BR" {{ old('metode_pembayaran') == 'BR' ? 'selected' : '' }}>BRI Virtual Account</option>
+                <option value="I1" {{ old('metode_pembayaran') == 'I1' ? 'selected' : '' }}>BNI Virtual Account</option>
+                <option value="SP" {{ old('metode_pembayaran') == 'SP' ? 'selected' : '' }}>QRIS / ShopeePay</option>
             </select>
         </div>
 
@@ -86,7 +110,7 @@
                 rows="2"
                 placeholder="Rincian kebutuhan spesifik Anda..."
                 class="mt-1.5 w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm text-slate-800 placeholder-slate-400 focus:border-[#1D2F8C] focus:outline-none focus:ring-1 focus:ring-[#1D2F8C]"
-            ></textarea>
+            >{{ old('catatan') }}</textarea>
         </div>
 
         <div class="pt-2 flex justify-end gap-2.5">

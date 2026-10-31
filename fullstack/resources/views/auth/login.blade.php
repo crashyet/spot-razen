@@ -27,5 +27,8 @@
 
     </div>
 
+    {{-- Modal Autentikasi 2FA Super Admin (S17) --}}
+    @include('auth.partials.two-factor-modal')
+
 </main>
 @endsection

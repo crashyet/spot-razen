@@ -14,7 +14,7 @@ return new class extends Migration
                 $table->id();
                 $table->string('nomor_pesanan', 50)->unique();
                 $table->foreignId('merek_id')->constrained('merek')->cascadeOnDelete();
-                $table->foreignId('prospek_id')->constrained('prospek')->cascadeOnDelete();
+                $table->foreignId('prospek_id')->nullable()->constrained('prospek')->nullOnDelete();
                 $table->foreignId('produk_id')->constrained('produk')->cascadeOnDelete();
                 $table->foreignId('varian_produk_id')->nullable()->constrained('varian_produk')->nullOnDelete();
                 $table->foreignId('kampanye_id')->nullable()->constrained('kampanye')->nullOnDelete();

@@ -5,7 +5,7 @@
             {{ $title ?? 'Template Pemasaran' }}
         </h1>
         <p class="mt-1 text-xs sm:text-sm text-[#64748B]">
-            {{ $subtitle ?? 'Kelola template landing page, seksi proposal, dan naskah komunikasi multi-brand.' }}
+            {{ $subtitle ?? 'Kelola template landing page, seksi proposal, dan naskah komunikasi.' }}
         </p>
     </div>
     @if(isset($modalTarget))

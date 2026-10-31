@@ -4,7 +4,7 @@
 @section('header-title', 'Pratinjau Layar Template')
 
 @section('content')
-<div class="space-y-4 max-w-7xl mx-auto" x-data="{ mode: 'desktop' }">
+<div class="space-y-4 max-w-7xl mx-auto" id="preview-page-container">
     {{-- Header Kontrol Pratinjau --}}
     <div class="bg-white rounded-xl border border-[#E2E8F0] p-4 flex flex-wrap items-center justify-between gap-3 shadow-xs">
         <div>
@@ -12,23 +12,21 @@
             <p class="text-xs text-[#64748B]">Merek: {{ $template->brand->nama }} | Versi Aktif: v{{ $template->versi }}</p>
         </div>
 
-        {{-- Toggle Mode Desktop vs Ponsel --}}
+        {{-- Toggle Mode Desktop vs Ponsel (U11: Interaktivitas Nyata Vanilla JS) --}}
         <div class="flex items-center gap-2">
             <span class="text-xs font-semibold text-[#64748B]">Mode Layar:</span>
-            <div class="inline-flex rounded-lg border border-[#E2E8F0] bg-slate-50 p-0.5">
+            <div class="inline-flex rounded-lg border border-[#E2E8F0] bg-slate-50 p-0.5" id="preview-mode-switch">
                 <button
                     type="button"
-                    @click="mode = 'desktop'"
-                    :class="mode === 'desktop' ? 'bg-white text-[#1D2F8C] shadow-xs font-bold' : 'text-[#64748B] hover:text-[#0F172A] font-medium'"
-                    class="px-3 py-1.5 rounded-md text-xs transition-colors cursor-pointer"
+                    id="btn-preview-desktop"
+                    class="px-3 py-1.5 rounded-md text-xs transition-colors cursor-pointer bg-white text-[#1D2F8C] shadow-xs font-bold"
                 >
                     Desktop
                 </button>
                 <button
                     type="button"
-                    @click="mode = 'mobile'"
-                    :class="mode === 'mobile' ? 'bg-white text-[#1D2F8C] shadow-xs font-bold' : 'text-[#64748B] hover:text-[#0F172A] font-medium'"
-                    class="px-3 py-1.5 rounded-md text-xs transition-colors cursor-pointer"
+                    id="btn-preview-mobile"
+                    class="px-3 py-1.5 rounded-md text-xs transition-colors cursor-pointer text-[#64748B] hover:text-[#0F172A] font-medium"
                 >
                     Ponsel (Mobile)
                 </button>
@@ -46,8 +44,8 @@
     {{-- Kanvas Pratinjau --}}
     <div class="p-6 bg-slate-200/70 rounded-2xl border border-slate-300 flex justify-center min-h-[550px] transition-all overflow-x-auto">
         <div
-            :class="mode === 'desktop' ? 'w-full max-w-4xl' : 'w-[375px] shadow-2xl rounded-3xl border-8 border-slate-800'"
-            class="bg-white min-h-[500px] overflow-hidden transition-all duration-300 flex flex-col justify-between"
+            id="preview-frame"
+            class="bg-white min-h-[500px] overflow-hidden transition-all duration-300 flex flex-col justify-between w-full max-w-4xl"
         >
             {{-- Navigasi Mockup --}}
             <div class="px-6 py-4 border-b border-[#E2E8F0] flex items-center justify-between" style="border-top: 3px solid {{ $template->brand->warna_utama ?? '#1D2F8C' }};">

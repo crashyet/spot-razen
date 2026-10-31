@@ -86,7 +86,7 @@
                     <p class="text-xs text-blue-100 leading-relaxed mb-3">
                         Tim kami siap membantu menjawab pertanyaan Anda seputar layanan Smart Service.
                     </p>
-                    <a href="#kontak"
+                    <a href="{{ route('landing.kontak') }}"
                        class="inline-block bg-white text-[#1D2F8C] font-semibold py-1.5 px-4 text-xs rounded-full hover:bg-slate-100 transition-colors shadow-xs">
                         Hubungi Kami
                     </a>

@@ -19,6 +19,7 @@ class MarketingTemplateVersion extends Model
         'nomor_versi',
         'judul',
         'tajuk_utama',
+        'ajakan_bertindak',
         'isi_konten',
         'susunan_blok',
         'item_faq',

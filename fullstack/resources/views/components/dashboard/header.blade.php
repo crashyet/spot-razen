@@ -1,4 +1,16 @@
 {{-- Header Dashboard Bersama Smart Service --}}
+@php
+    $currentUserRole = auth()->user()?->role;
+    $roleVal = is_object($currentUserRole) ? ($currentUserRole->value ?? (string) $currentUserRole) : (string) $currentUserRole;
+    $dashboardRoute = match($roleVal) {
+        'super_admin' => route('super_admin.dashboard'),
+        'manajer_pemasaran' => route('manajer_pemasaran.dashboard'),
+        'staf_riset_data' => route('staf_riset_data.dashboard'),
+        'staf_cs_sales' => route('staf_cs_sales.dashboard'),
+        'desainer_konten' => route('desainer_konten.dashboard'),
+        default => url('/'),
+    };
+@endphp
 <header class="bg-white border-b border-[#E2E8F0] sticky top-0 z-20">
     <div class="h-14 sm:h-16 px-4 sm:px-6 flex items-center justify-between gap-4">
 
@@ -21,7 +33,7 @@
             </button>
 
             {{-- Logo RazenFlow di Navbar Header Dashboard Mobile --}}
-            <a href="#" class="lg:hidden flex items-center shrink-0 focus:outline-none group" aria-label="RazenFlow Beranda">
+            <a href="{{ $dashboardRoute }}" class="lg:hidden flex items-center shrink-0 focus:outline-none group" aria-label="RazenFlow Beranda">
                 <img src="{{ asset('images/branding/RazenFlow_logo_background_removed.png') }}"
                      alt="RazenFlow"
                      class="h-7 w-auto object-contain transition-transform group-hover:scale-102">

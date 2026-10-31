@@ -64,6 +64,15 @@ class LaporanKinerjaCSController extends Controller
     public function export(Request $request): StreamedResponse
     {
         $user = $request->user();
+
+        if (! $user->isActive() || (! $user->isSuperAdmin() && ! $user->hasRole(\App\Enums\Role::MANAJER_PEMASARAN))) {
+            abort(403, 'Anda tidak memiliki hak akses untuk mengekspor laporan kinerja.');
+        }
+
+        if ($request->filled('merek_id') && ! $user->canAccessBrand((int) $request->merek_id)) {
+            abort(403, 'Anda tidak memiliki hak akses ekspor untuk brand ini.');
+        }
+
         $accessibleBrands = $this->analitikService->getAccessibleBrandIds($user);
 
         $filters = [

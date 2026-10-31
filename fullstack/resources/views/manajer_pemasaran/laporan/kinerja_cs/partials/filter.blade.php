@@ -92,13 +92,12 @@
 
             {{-- Reset Filter jika ada filter yang aktif --}}
             @if($hasActiveFilter)
-                <a
-                    href="{{ route('manajer_pemasaran.laporan.kinerja_cs.index') }}"
-                    class="h-9 px-2.5 text-xs font-medium text-rose-600 hover:text-rose-700 hover:bg-rose-50 rounded-lg flex items-center justify-center shrink-0 transition-colors"
+                <x-button-reset
+                    :href="route('manajer_pemasaran.laporan.kinerja_cs.index')"
                     title="Reset semua filter laporan"
-                >
-                    Reset
-                </a>
+                    label="Reset filter laporan kinerja"
+                    class="h-9 w-9"
+                />
             @endif
         </div>
 

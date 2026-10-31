@@ -131,4 +131,16 @@ class LeadDuplicate extends Model
     {
         return $this->belongsTo(User::class, 'ditinjau_oleh_id');
     }
+
+    /** Label deskriptif untuk alasan kecocokan duplikat prospek. */
+    public function similarityReasonLabel(): string
+    {
+        $reason = $this->alasan_kecocokan ?? $this->similarity_reason ?? '';
+        return match ($reason) {
+            'same_whatsapp', 'whatsapp_sama', 'telepon_sama' => 'Nomor WhatsApp Sama',
+            'same_email', 'email_sama' => 'Alamat Email Sama',
+            'same_name_company', 'nama_perusahaan_sama' => 'Nama & Perusahaan Sama',
+            default => !empty($reason) ? ucwords(str_replace('_', ' ', (string)$reason)) : 'Kandidat Duplikat',
+        };
+    }
 }

@@ -68,13 +68,11 @@
                     Cari
                 </button>
                 @if(request()->anyFilled(['merek_id', 'tipe_aset', 'status', 'pencarian']))
-                    <a
-                        href="{{ route('desainer_konten.aset_merek.index') }}"
-                        class="px-3 py-2 rounded-lg text-xs font-semibold text-[#1D2F8C] bg-[#EAF0FF] hover:bg-[#D5E2FF] transition-colors flex items-center justify-center shrink-0"
+                    <x-button-reset
+                        :href="route('desainer_konten.aset_merek.index')"
                         title="Reset Filter"
-                    >
-                        Reset
-                    </a>
+                        label="Reset filter aset merek"
+                    />
                 @endif
             </div>
         </div>

@@ -54,19 +54,13 @@ class DaftarBlokirController extends Controller
             ]);
         }
 
-        $block = GlobalBlock::create([
-            'tipe_blokir' => $type,
-            'nilai_pengenal' => $identifier,
-            'alasan' => $validated['reason'] ?? $validated['alasan'] ?? null,
-            'sumber' => $validated['source'] ?? $validated['sumber'] ?? 'admin_input',
-            'dibuat_oleh_id' => $user->id,
-        ]);
-
-        AuditLog::record(
-            action: 'create_global_block',
-            auditable: $block,
-            description: 'Penambahan entri daftar blokir global',
-            newValues: ['type' => $block->type, 'identifier' => $block->identifier]
+        // S14: Catat pemblokiran global dan revokasi izin prospek secara atomik lintas brand
+        $block = GlobalBlock::recordGlobalUnsubscribe(
+            type: $type,
+            rawIdentifier: $identifier,
+            reason: $validated['reason'] ?? $validated['alasan'] ?? null,
+            source: $validated['source'] ?? $validated['sumber'] ?? 'admin_input',
+            actor: $user
         );
 
         return redirect()->route('super_admin.daftar_blokir.index')

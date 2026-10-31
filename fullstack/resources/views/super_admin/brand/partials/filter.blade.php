@@ -34,12 +34,11 @@
                 Filter
             </button>
             @if (request()->hasAny(['search', 'status']))
-                <a
-                    href="{{ route('super_admin.brand.index') }}"
-                    class="h-10 px-3 rounded-lg bg-[#EAF0FF] text-[#1D2F8C] hover:bg-[#d5e2ff] transition-colors flex items-center justify-center text-xs font-medium"
-                >
-                    Reset
-                </a>
+                <x-button-reset
+                    :href="route('super_admin.brand.index')"
+                    title="Reset Filter"
+                    label="Reset filter brand"
+                />
             @endif
         </div>
     </form>

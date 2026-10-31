@@ -5,7 +5,7 @@
             {{ $title ?? 'Manajemen Aset Merek' }}
         </h1>
         <p class="mt-1 text-xs sm:text-sm text-[#64748B]">
-            {{ $subtitle ?? 'Kelola identitas visual, logo, palet warna, tipografi, dan aturan klaim konten promosi.' }}
+            {{ $subtitle ?? 'Kelola identitas visual, logo, palet warna, tipografi, dan panduan merek.' }}
         </p>
     </div>
     @if(isset($actionRoute) || isset($modalTarget))

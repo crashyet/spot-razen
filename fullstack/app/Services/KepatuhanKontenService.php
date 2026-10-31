@@ -7,13 +7,34 @@ use App\Models\MarketingTemplate;
 
 class KepatuhanKontenService
 {
-    /** Menjalankan pemeriksaan kepatuhan konten pemasaran berdasarkan aturan MP-08. */
+    /** Menjalankan pemeriksaan kepatuhan konten pemasaran berdasarkan aturan MP-08 & U09. */
     public function periksa(MarketingTemplate $template): array
     {
-        // 1. Ambil seluruh aset aturan klaim aktif milik merek terkait
+        // 1. U09: Filter cakupan aturan klaim (produk spesifik, tipe produk, atau aturan umum brand)
+        $product = $template->product ?? ($template->produk_id ? \App\Models\Product::find($template->produk_id) : null);
+        $tipeProdukId = $product?->tipe_produk_id;
+
         $aturanAset = BrandAsset::where('merek_id', $template->merek_id)
             ->where('tipe_aset', 'aturan_klaim')
             ->where('apakah_aktif', true)
+            ->where(function ($query) use ($template, $tipeProdukId) {
+                // Aturan umum brand (berlaku ke seluruh produk brand jika tidak dibatasi)
+                $query->where(function ($q) {
+                    $q->whereNull('produk_id')->whereNull('tipe_produk_id');
+                });
+
+                // Aturan spesifik produk yang sama persis
+                if ($template->produk_id) {
+                    $query->orWhere('produk_id', $template->produk_id);
+                }
+
+                // Aturan tipe produk yang sama
+                if ($tipeProdukId) {
+                    $query->orWhere(function ($q) use ($tipeProdukId) {
+                        $q->whereNull('produk_id')->where('tipe_produk_id', $tipeProdukId);
+                    });
+                }
+            })
             ->get();
 
         // 2. Gabungkan seluruh teks konten dari judul, tajuk, isi, dan susunan blok
@@ -68,8 +89,26 @@ class KepatuhanKontenService
             'waktu_pemeriksaan' => now()->toIso8601String(),
         ];
 
-        // Perbarui status kepatuhan pada template kecuali jika telah diberikan dispensasi khusus
-        if ($template->status_kepatuhan !== 'exception_granted') {
+        // Periksa validitas dispensasi: wajib terikat nomor versi dan hash konten aktif (U07)
+        $dispensasiMasihBerlaku = false;
+        if ($template->status_kepatuhan === 'exception_granted') {
+            $lastException = $template->complianceReviews()
+                ->where('tindakan', 'grant_exception')
+                ->latest('id')
+                ->first();
+
+            if ($lastException && is_array($lastException->hasil_checklist)) {
+                $revVersi = $lastException->hasil_checklist['nomor_versi'] ?? null;
+                $revHash = $lastException->hasil_checklist['hash_konten'] ?? null;
+                $revProduk = $lastException->hasil_checklist['produk_id'] ?? null;
+
+                if ($revVersi === $template->versi && $revHash === $template->hitungHashKonten() && $revProduk === $template->produk_id) {
+                    $dispensasiMasihBerlaku = true;
+                }
+            }
+        }
+
+        if (! $dispensasiMasihBerlaku) {
             $statusKepatuhan = $apakahLolos ? 'passed' : 'flagged';
             $catatanRingkas = $apakahLolos
                 ? 'Lolos pemeriksaan kepatuhan konten.'

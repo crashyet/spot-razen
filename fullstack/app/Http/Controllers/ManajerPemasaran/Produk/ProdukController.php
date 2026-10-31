@@ -36,7 +36,7 @@ class ProdukController extends Controller
         }
 
         if ($request->filled('product_type_id')) {
-            $query->where('product_type_id', $request->input('product_type_id'));
+            $query->where('tipe_produk_id', $request->input('product_type_id'));
         }
 
         if ($request->filled('status')) {
@@ -46,9 +46,9 @@ class ProdukController extends Controller
         if ($request->filled('search')) {
             $search = trim((string) $request->input('search'));
             $query->where(function ($q) use ($search) {
-                $q->where('name', 'like', "%{$search}%")
-                  ->orWhere('description', 'like', "%{$search}%")
-                  ->orWhere('target_market', 'like', "%{$search}%");
+                $q->where('nama', 'like', "%{$search}%")
+                  ->orWhere('deskripsi', 'like', "%{$search}%")
+                  ->orWhere('target_pasar', 'like', "%{$search}%");
             });
         }
 
@@ -99,9 +99,10 @@ class ProdukController extends Controller
             }
 
             // Normalisasi FAQ jika diisi
+            $rawFaq = $validated['faq'] ?? $request->input('faq') ?? $request->input('faqs');
             $faq = null;
-            if (! empty($validated['faq'])) {
-                $faq = array_values(array_filter($validated['faq'], fn ($item) => ! empty($item['question']) && ! empty($item['answer'])));
+            if (! empty($rawFaq) && is_array($rawFaq)) {
+                $faq = array_values(array_filter($rawFaq, fn ($item) => ! empty($item['question']) && ! empty($item['answer'])));
             }
 
             $brandId = (int) ($validated['merek_id'] ?? $validated['brand_id']);
@@ -173,10 +174,13 @@ class ProdukController extends Controller
         $validated = $request->validated();
         $oldValues = $produk->toArray();
 
-        DB::transaction(function () use ($validated, $produk, $oldValues) {
-            $faq = null;
-            if (! empty($validated['faq'])) {
-                $faq = array_values(array_filter($validated['faq'], fn ($item) => ! empty($item['question']) && ! empty($item['answer'])));
+        DB::transaction(function () use ($validated, $produk, $oldValues, $request) {
+            $faq = $produk->faq;
+            if ($request->has('faq') || $request->has('faqs')) {
+                $rawFaq = $validated['faq'] ?? $request->input('faq') ?? $request->input('faqs');
+                $faq = (! empty($rawFaq) && is_array($rawFaq))
+                    ? array_values(array_filter($rawFaq, fn ($item) => ! empty($item['question']) && ! empty($item['answer'])))
+                    : null;
             }
 
             $produk->update([
