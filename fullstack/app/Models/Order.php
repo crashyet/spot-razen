@@ -27,6 +27,9 @@ class Order extends Model
             'total_harga' => 'decimal:2',
             'metadata' => 'array',
             'dibayar_pada' => 'datetime',
+            'jatuh_tempo_pada' => 'datetime',
+            'pengingat_terakhir_pada' => 'datetime',
+            'jumlah_pengingat' => 'integer',
         ];
     }
 
@@ -72,6 +75,12 @@ class Order extends Model
         return $this->belongsTo(Campaign::class, 'kampanye_id');
     }
 
+    /** Relasi ke dokumen proposal solusi jika transaksi berasal dari penawaran B2B. */
+    public function proposal(): BelongsTo
+    {
+        return $this->belongsTo(SolutionProposal::class, 'proposal_solusi_id');
+    }
+
     /** Relasi riwayat pembayaran pesanan. */
     public function payments(): HasMany
     {
@@ -90,6 +99,17 @@ class Order extends Model
         $prefix = 'ORD-' . date('Ymd');
         $random = strtoupper(bin2hex(random_bytes(3)));
         return "{$prefix}-{$random}";
+    }
+
+    /** Helper tautan portal pembayaran pesanan. */
+    public function getPaymentUrlAttribute(): string
+    {
+        $latestPayment = $this->latestPayment;
+        if ($latestPayment && !empty($latestPayment->tautan_pembayaran)) {
+            return $latestPayment->tautan_pembayaran;
+        }
+
+        return url("/pesanan/{$this->nomor_pesanan}/bayar");
     }
 
     /** Mendapatkan token akses berentropi tinggi untuk proteksi akses publik (R05). */
@@ -153,5 +173,11 @@ class Order extends Model
     public function scopePaid(Builder $query): Builder
     {
         return $query->where('status', 'dibayar');
+    }
+
+    /** Scope pesanan yang menunggu pembayaran. */
+    public function scopePending(Builder $query): Builder
+    {
+        return $query->where('status', 'menunggu_pembayaran');
     }
 }

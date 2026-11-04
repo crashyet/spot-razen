@@ -66,6 +66,63 @@ class StatusProposalController extends Controller
             ->with('status', "Status proposal {$proposal->proposal_number} telah diperbarui menjadi telah dipresentasikan.");
     }
 
+    /** Mengirimkan tautan proposal interaktif langsung ke WhatsApp prospek melalui OutboundGateway (PR-06, BC-01). */
+    public function sendWhatsApp(Request $request, SolutionProposal $proposal, \App\Services\OutboundGateway $gateway): RedirectResponse
+    {
+        $proposal->load(['brand', 'lead']);
+        $lead = $proposal->lead;
+
+        if (!$lead || empty($lead->telepon)) {
+            return back()->with('error', 'Prospek tidak memiliki nomor telepon valid untuk dikirimkan WhatsApp.');
+        }
+
+        $brandName = $proposal->brand ? $proposal->brand->nama : 'Razen Solusi';
+        $publicUrl = $proposal->getPublicUrl();
+        $totalFormatted = number_format($proposal->total_harga, 0, ',', '.');
+        $dpFormatted = number_format($proposal->hitungNominalDp(), 0, ',', '.');
+        $user = $request->user();
+
+        $message = "Halo Kak *{$lead->nama}*,\n\n" .
+            "Berikut kami lampirkan dokumen penawaran resmi dari *{$brandName}*:\n\n" .
+            "📄 *{$proposal->judul}*\n" .
+            "• Nomor Penawaran: *{$proposal->nomor_proposal}*\n" .
+            "• Total Nilai Solusi: *Rp {$totalFormatted}*\n" .
+            "• Opsi Uang Muka (DP): *Rp {$dpFormatted}*\n\n" .
+            "Bapak/Ibu dapat meninjau rincian solusi dan menyetujui penawaran secara langsung melalui tautan resmi berikut:\n" .
+            "👉 {$publicUrl}\n\n" .
+            "Jika ada bagian yang ingin disesuaikan, silakan balas pesan ini. Terima kasih!";
+
+        $result = $gateway->kirimPesan($lead, 'whatsapp', $message, [
+            'is_reply' => true,
+            'sender_name' => "CS: {$user->name}",
+        ]);
+
+        if (!$result['success']) {
+            return back()->with('error', "Gagal mengirimkan proposal ke WhatsApp: {$result['message']}");
+        }
+
+        // Otomatis ubah status proposal ke presented jika sebelumnya masih approved
+        if ($proposal->status === 'approved') {
+            $proposal->update([
+                'status' => 'presented',
+                'dipresentasikan_pada' => now(),
+            ]);
+        }
+
+        // Daftarkan prospek ke urutan pesan drip tindak lanjut otomatis (BC-05)
+        if (class_exists(\App\Services\DripService::class)) {
+            app(\App\Services\DripService::class)->daftarkanProspek($lead, 'proposal_sent', $proposal);
+        }
+
+        AuditLog::record(
+            action: 'send_proposal_whatsapp',
+            auditable: $proposal,
+            description: "Staf CS {$user->name} mengirimkan tautan proposal {$proposal->nomor_proposal} ke WhatsApp prospek {$lead->nama}."
+        );
+
+        return back()->with('status', "Tautan penawaran resmi berhasil dikirim ke WhatsApp prospek ({$lead->telepon}).");
+    }
+
     /** Mencatat keputusan penawaran prospek dan mensinkronisasi tahapan pipeline serta histori (C10). */
     public function markResult(Request $request, SolutionProposal $proposal): RedirectResponse
     {

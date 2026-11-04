@@ -34,6 +34,11 @@ class SolutionProposal extends Model
             'jumlah_diskon' => 'decimal:2',
             'jumlah_pajak' => 'decimal:2',
             'total_harga' => 'decimal:2',
+            'persentase_dp' => 'decimal:2',
+            'jumlah_dilihat' => 'integer',
+            'dibuka_pertama_kali_pada' => 'datetime',
+            'dibuka_terakhir_pada' => 'datetime',
+            'disetujui_klien_pada' => 'datetime',
             'snapshot_riset' => 'array',
             'muatan_seksi' => 'array',
         ];
@@ -335,6 +340,26 @@ class SolutionProposal extends Model
     public function interactions(): HasMany
     {
         return $this->hasMany(ProspectInteraction::class, 'proposal_solusi_id');
+    }
+
+    /** Relasi ke pesanan / invoice pembayaran proposal. */
+    public function orders(): HasMany
+    {
+        return $this->hasMany(Order::class, 'proposal_solusi_id');
+    }
+
+    /** Mendapatkan nominal uang muka (DP) berdasarkan persentase yang ditentukan. */
+    public function hitungNominalDp(): float
+    {
+        $pct = (float) ($this->persentase_dp ?: 30.00);
+        $total = (float) $this->total_harga;
+        return round(($total * $pct) / 100);
+    }
+
+    /** Mendapatkan tautan publik resmi untuk dilihat klien (/p/{token}). */
+    public function getPublicUrl(): string
+    {
+        return url("/p/{$this->id_publik}");
     }
 
     /** Scope penyaring proposal berdasarkan brand. */

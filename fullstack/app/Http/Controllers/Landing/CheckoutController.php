@@ -29,6 +29,28 @@ class CheckoutController extends Controller
         $validated = $result['validated'];
         $lead = $result['lead'];
 
+        // Tangkap data atribusi iklan (AD-03)
+        $attribution = array_filter([
+            'gclid' => $request->input('gclid'),
+            'fbclid' => $request->input('fbclid'),
+            'ttclid' => $request->input('ttclid'),
+            'utm_source' => $request->input('utm_source'),
+            'utm_medium' => $request->input('utm_medium'),
+            'utm_campaign' => $request->input('utm_campaign'),
+            'utm_content' => $request->input('utm_content'),
+            'utm_term' => $request->input('utm_term'),
+            'halaman_mendarat' => $request->input('halaman_mendarat'),
+        ]);
+
+        if ($request->filled('first_touch_atribusi')) {
+            $firstTouch = $request->input('first_touch_atribusi');
+            $attribution['first_touch_atribusi'] = is_array($firstTouch) ? $firstTouch : json_decode($firstTouch, true);
+        }
+
+        if (!empty($attribution) && $lead) {
+            $lead->update($attribution);
+        }
+
         // Berikan hak akses sesi untuk pelanggan pada browser saat ini (R05)
         $request->session()->put("order_access_{$order->nomor_pesanan}", $token);
 

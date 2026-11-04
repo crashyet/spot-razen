@@ -103,6 +103,49 @@
         </div>
     </div>
 
+    {{-- Kartu Tautan Publik Interaktif & Pengiriman WhatsApp (PR-04, PR-06) --}}
+    <div class="bg-gradient-to-r from-slate-900 to-indigo-950 text-white rounded-2xl p-5 shadow-sm border border-slate-800 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div class="space-y-1">
+            <div class="flex items-center gap-2">
+                <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-teal-500/20 text-teal-300 border border-teal-500/30 uppercase tracking-wider">
+                    Portal Klien (PR-06)
+                </span>
+                @if ($proposal->jumlah_dilihat > 0)
+                    <span class="text-xs text-emerald-400 font-semibold flex items-center gap-1">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                        Dilihat {{ $proposal->jumlah_dilihat }}x (Terakhir: {{ $proposal->dibuka_terakhir_pada?->diffForHumans() }})
+                    </span>
+                @else
+                    <span class="text-xs text-slate-400">Belum dibuka oleh klien</span>
+                @endif
+            </div>
+            <p class="text-xs text-slate-300">Tautan publik untuk klien menyetujui penawaran & membayar DP via Duitku:</p>
+            <div class="flex items-center gap-2">
+                <code class="px-2.5 py-1 bg-black/40 rounded-lg text-xs text-teal-300 font-mono select-all">
+                    {{ $proposal->getPublicUrl() }}
+                </code>
+            </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+            <a href="{{ route('public.proposal.show', $proposal->id_publik) }}" target="_blank" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-semibold transition-colors flex items-center gap-1.5 border border-white/10">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+                Buka Portal
+            </a>
+            <a href="{{ route('public.proposal.print', $proposal->id_publik) }}" target="_blank" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-semibold transition-colors flex items-center gap-1.5 border border-white/10">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+                Format PDF
+            </a>
+            <form method="POST" action="{{ route('staf_cs_sales.proposal.send_whatsapp', $proposal) }}" class="inline" data-confirm="Kirimkan tautan resmi proposal ini langsung ke nomor WhatsApp prospek ({{ $proposal->lead?->telepon }})?">
+                @csrf
+                <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition-all flex items-center gap-1.5 shadow-sm">
+                    <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.711 2.598 2.669-.699c.969.587 1.93.931 3.238.931 3.181 0 5.767-2.586 5.768-5.766 0-3.18-2.586-5.767-5.768-5.767zm0-2c4.288 0 7.768 3.48 7.768 7.767 0 4.288-3.48 7.768-7.768 7.768-1.378 0-2.671-.362-3.791-1.002l-4.24 1.11 1.13-4.129c-.718-1.168-1.137-2.529-1.137-3.979 0-4.288 3.48-7.767 7.768-7.767z"/></svg>
+                    Kirim via WhatsApp
+                </button>
+            </form>
+        </div>
+    </div>
+
     {{-- Ringkasan Identitas Dokumen --}}
     <div class="bg-white border border-[#E2E8F0] rounded-2xl p-5 shadow-xs grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs">
         <div>
