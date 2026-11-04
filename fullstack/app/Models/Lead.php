@@ -27,6 +27,7 @@ class Lead extends Model
         return [
             'skor' => 'integer',
             'atribut_khusus' => 'array',
+            'first_touch_atribusi' => 'array',
             'apakah_digabung' => 'boolean',
             'waktu_ditugaskan' => 'datetime',
             'waktu_respons_pertama' => 'datetime',
@@ -202,6 +203,12 @@ class Lead extends Model
         return $this->hasMany(ProductPipelineItem::class, 'prospek_id');
     }
 
+    /** Relasi ke log konversi iklan server-side (AD-02). */
+    public function conversionLogs(): HasMany
+    {
+        return $this->hasMany(AdConversionLog::class, 'prospek_id');
+    }
+
     /** Relasi ke daftar pesanan yang terhubung ke prospek (S05). */
     public function orders(): HasMany
     {
@@ -226,5 +233,17 @@ class Lead extends Model
         }
 
         return ! GlobalBlock::isBlocked('email', $this->email);
+    }
+
+    /** Menghasilkan token berhenti berlangganan (unsubscribe) 1-klik yang aman dan terverifikasi (BC-04). */
+    public function getUnsubscribeToken(): string
+    {
+        return substr(hash_hmac('sha256', "unsubscribe:{$this->id}:{$this->email}", (string) config('app.key')), 0, 32);
+    }
+
+    /** Menghasilkan URL berhenti berlangganan 1-klik publik (RFC 8058, BC-04). */
+    public function getUnsubscribeUrlAttribute(): string
+    {
+        return route('email.unsubscribe.show', ['lead' => $this->id_publik ?: $this->id, 'token' => $this->getUnsubscribeToken()]);
     }
 }

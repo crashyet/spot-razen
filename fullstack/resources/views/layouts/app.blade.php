@@ -14,6 +14,8 @@
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @stack('styles')
+    {{-- SPOT Tracker untuk Pelacakan Atribusi Iklan & UTM (AD-03) --}}
+    <script src="{{ asset('js/spot-tracker.js') }}" defer></script>
 </head>
 <body class="min-h-full flex flex-col bg-white text-[#0F172A] antialiased selection:bg-[#1D2F8C] selection:text-white">
     @hasSection('layout')
@@ -21,5 +23,8 @@
     @else
         @yield('content')
     @endif
+
+    {{-- Banner Persetujuan Cookie & Pelacakan (AD-07) --}}
+    <x-cookie-consent />
 </body>
 </html>

@@ -22,5 +22,8 @@ class AppServiceProvider extends ServiceProvider
         \Illuminate\Support\Facades\Gate::policy(\App\Models\ProductPipelineItem::class, \App\Policies\PipelinePolicy::class);
         \Illuminate\Support\Facades\Gate::policy(\App\Models\ProductPipelineStage::class, \App\Policies\PipelinePolicy::class);
         \App\Models\SolutionProposal::resolveRelationUsing('assignedSales', fn ($model) => $model->belongsTo(\App\Models\User::class, 'staf_sales_id'));
+
+        // Registrasi Observer Atribusi & Konversi Iklan (AD-02, AD-08)
+        \App\Models\Lead::observe(\App\Observers\LeadObserver::class);
     }
 }

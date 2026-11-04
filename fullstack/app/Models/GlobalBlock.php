@@ -21,8 +21,10 @@ class GlobalBlock extends Model
     /** Mutator dan Accessor kompatibilitas. */
     public function setTypeAttribute($value): void { $this->attributes['tipe_blokir'] = $value; }
     public function getTypeAttribute(): ?string { return $this->attributes['tipe_blokir'] ?? null; }
-    public function setIdentifierAttribute($value): void { $this->attributes['nilai_pengenal'] = $value; }
+    public function setIdentifierAttribute($value): void { $this->attributes['nilai_pengenal'] = ContactNormalizer::normalizePhone($value) ?: (ContactNormalizer::normalizeEmail($value) ?: $value); }
     public function getIdentifierAttribute(): ?string { return $this->attributes['nilai_pengenal'] ?? null; }
+    public function setNilaiPengenalAttribute($value): void { $this->attributes['nilai_pengenal'] = ContactNormalizer::normalizePhone($value) ?: (ContactNormalizer::normalizeEmail($value) ?: $value); }
+    public function getNilaiPengenalAttribute(): ?string { return $this->attributes['nilai_pengenal'] ?? null; }
     public function setReasonAttribute($value): void { $this->attributes['alasan'] = $value; }
     public function getReasonAttribute(): ?string { return $this->attributes['alasan'] ?? null; }
     public function setSourceAttribute($value): void { $this->attributes['sumber'] = $value; }
