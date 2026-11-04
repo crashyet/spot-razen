@@ -57,6 +57,8 @@
                     :items="[
                         ['label' => 'Daftar Kampanye', 'route' => 'manajer_pemasaran.kampanye.index', 'activePatterns' => ['manajer_pemasaran.kampanye.*']],
                         ['label' => 'Kampanye Berjalan', 'url' => route('manajer_pemasaran.kampanye.index', ['status' => 'active'])],
+                        ['label' => 'Broadcast WA', 'route' => 'manajer_pemasaran.broadcast.index', 'activePatterns' => ['manajer_pemasaran.broadcast.*']],
+                        ['label' => 'Integrasi Iklan', 'route' => 'manajer_pemasaran.iklan.index', 'activePatterns' => ['manajer_pemasaran.iklan.*']],
                     ]"
                 >
                     <svg class="h-4.5 w-4.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">

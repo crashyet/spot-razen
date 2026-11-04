@@ -8,6 +8,7 @@ use App\Http\Controllers\ManajerPemasaran\Produk\StatusProdukController;
 use App\Http\Controllers\ManajerPemasaran\Produk\VarianProdukController;
 use App\Http\Controllers\ManajerPemasaran\Proposal\PeninjauanProposalController;
 use App\Http\Controllers\ManajerPemasaran\Riset\PeninjauanRisetController;
+use App\Http\Controllers\ManajerPemasaran\Broadcast\BroadcastController;
 use App\Http\Controllers\StafRisetData\Segmen\SegmenController;
 use Illuminate\Support\Facades\Route;
 
@@ -57,6 +58,16 @@ Route::middleware('role:manajer_pemasaran,super_admin')->group(function () {
         Route::patch('/{kampanye:slug}/toggle-status', [StatusKampanyeController::class, 'toggleStatus'])->name('toggle-status');
     });
 
+    // Kampanye Broadcast Berpemanas (Warmup Engine - BC-03, BC-08)
+    Route::prefix('broadcast')->name('broadcast.')->group(function () {
+        Route::get('/', [BroadcastController::class, 'index'])->name('index');
+        Route::get('/create', [BroadcastController::class, 'create'])->name('create');
+        Route::post('/', [BroadcastController::class, 'store'])->name('store');
+        Route::get('/{broadcast}', [BroadcastController::class, 'show'])->name('show');
+        Route::post('/{broadcast}/launch', [BroadcastController::class, 'launch'])->name('launch');
+        Route::post('/{broadcast}/toggle-pause', [BroadcastController::class, 'togglePause'])->name('toggle-pause');
+    });
+
     // Akses Segmentasi Prospek untuk Manajer Pemasaran (SG-04)
     Route::prefix('segmen')->name('segmen.')->group(function () {
         Route::get('/', [SegmenController::class, 'index'])->name('index');
@@ -97,6 +108,14 @@ Route::middleware('role:manajer_pemasaran,super_admin')->group(function () {
         Route::put('/tahap/{stage}', [\App\Http\Controllers\TahapanPenjualan\TahapanPenjualanController::class, 'updateStage'])->name('stage.update');
         Route::delete('/tahap/{stage}', [\App\Http\Controllers\TahapanPenjualan\TahapanPenjualanController::class, 'deleteStage'])->name('stage.destroy');
         Route::post('/produk/{product}/tahap/reorder', [\App\Http\Controllers\TahapanPenjualan\TahapanPenjualanController::class, 'reorderStages'])->name('stage.reorder');
+    });
+
+    // Integrasi Iklan & Diagnostik Pelacakan (AD-01, AD-05, AD-06)
+    Route::prefix('iklan')->name('iklan.')->group(function () {
+        Route::get('/', [\App\Http\Controllers\ManajerPemasaran\Iklan\IklanController::class, 'index'])->name('index');
+        Route::get('/diagnostik', [\App\Http\Controllers\ManajerPemasaran\Iklan\IklanController::class, 'diagnostik'])->name('diagnostik');
+        Route::post('/diagnostik/test-event', [\App\Http\Controllers\ManajerPemasaran\Iklan\IklanController::class, 'testConversionEvent'])->name('diagnostik.test_event');
+        Route::post('/sync-biaya', [\App\Http\Controllers\ManajerPemasaran\Iklan\IklanController::class, 'syncBiaya'])->name('sync_biaya');
     });
 });
 

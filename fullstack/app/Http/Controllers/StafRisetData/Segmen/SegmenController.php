@@ -118,13 +118,13 @@ class SegmenController extends Controller
 
         // Hitung prospek yang sah dihubungi WhatsApp (izin granted & nomor ada)
         $whatsappEligible = (clone $leadsQuery)
-            ->where('status_persetujuan_whatsapp', 'granted')
+            ->whereIn('status_persetujuan_whatsapp', ['granted', 'diberikan'])
             ->whereNotNull('telepon_ternormalisasi')
             ->count();
 
         // Hitung prospek yang sah dihubungi Email (izin granted & email ada)
         $emailEligible = (clone $leadsQuery)
-            ->where('status_persetujuan_email', 'granted')
+            ->whereIn('status_persetujuan_email', ['granted', 'diberikan'])
             ->whereNotNull('email')
             ->count();
 

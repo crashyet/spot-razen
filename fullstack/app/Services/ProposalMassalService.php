@@ -44,6 +44,7 @@ class ProposalMassalService
         $kegagalan = [];
 
         foreach ($leads as $lead) {
+            // Hindari duplikasi: lewati prospek yang sudah memiliki proposal aktif
             $hasActiveProposal = SolutionProposal::where('prospek_id', $lead->id)
                 ->whereIn('status', ['draft', 'submitted', 'approved', 'presented', 'accepted', 'revised'])
                 ->exists();
