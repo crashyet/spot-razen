@@ -9,7 +9,9 @@ use App\Models\Order;
 use App\Models\Product;
 use App\Models\ProspectInteraction;
 use App\Services\AIService;
+use App\Services\DistribusiProspekService;
 use App\Services\DuitkuService;
+use App\Services\OutboundGateway;
 use App\Services\WhatsAppService;
 use App\Support\ContactNormalizer;
 use Illuminate\Http\JsonResponse;
@@ -19,7 +21,14 @@ use Illuminate\Support\Facades\Log;
 class WhatsAppWebhookController extends Controller
 {
     /** Menangani pesan WhatsApp masuk dari wa-service Baileys Gateway (CS-01, LP-05). */
-    public function handle(Request $request, WhatsAppService $wa, AIService $ai, DuitkuService $duitku): JsonResponse
+    public function handle(
+        Request $request,
+        WhatsAppService $wa,
+        AIService $ai,
+        DuitkuService $duitku,
+        DistribusiProspekService $distribusiService,
+        OutboundGateway $outboundGateway
+    ): JsonResponse
     {
         $payload = $request->all();
         $event = $payload['event'] ?? '';
@@ -70,6 +79,10 @@ class WhatsAppWebhookController extends Controller
             ]);
         }
 
+        // Auto-Stop Drip Sequence saat ada interaksi pesan masuk dari pelanggan (BC-05)
+        $isOptOut = in_array(strtoupper(trim($text)), ['STOP', 'BERHENTI', 'UNSUBSCRIBE', 'BLOKIR']);
+        app(\App\Services\DripService::class)->hentikanDrip($lead, $isOptOut ? 'stopped_opt_out' : 'stopped_replied');
+
         // Cek referensi produk dari teks pesan (misal Ref: PRD-XXX atau Ref: slug)
         $detectedProduct = null;
         if (preg_match('/Ref:\s*([a-zA-Z0-9\-_]+)/i', $text, $matches)) {
@@ -80,17 +93,59 @@ class WhatsAppWebhookController extends Controller
             }
         }
 
-        // Deteksi produk secara dinamis jika pelanggan menyebut kata kunci tertentu di pesan
+        // Deteksi produk secara dinamis jika pelanggan menyebut kata kunci atau nama produk/varian
         if (!$detectedProduct) {
-            if (preg_match('/\b(alat berat|excavator|komatsu|bulldozer|d65p|konstruksi)\b/i', $text)) {
-                $detectedProduct = Product::where('slug', 'sewa-rental-alat-berat')->first();
-            } elseif (preg_match('/\b(mobil|avanza|hiace|premio|kendaraan|transportasi|sewa mobil|rental mobil)\b/i', $text)) {
-                $detectedProduct = Product::where('slug', 'rental-transportasi-kendaraan')->first();
-            } elseif (preg_match('/\b(umroh|haji|ibadah|mekkah|madinah)\b/i', $text)) {
-                $detectedProduct = Product::where('slug', 'layanan-umroh-haji')->first();
+            $activeProducts = Product::where('merek_id', $brand->id)
+                ->where('status', 'active')
+                ->with(['variants' => fn ($q) => $q->where('status', 'available')])
+                ->get();
+
+            $lowerText = strtolower($text);
+            $bestMatch = null;
+            $bestScore = 0;
+
+            foreach ($activeProducts as $product) {
+                $score = 0;
+                $productName = strtolower($product->nama);
+                if (str_contains($lowerText, $productName)) {
+                    $score += 10;
+                }
+
+                $productSlug = str_replace('-', ' ', strtolower($product->slug));
+                if (str_contains($lowerText, $productSlug)) {
+                    $score += 8;
+                }
+
+                // Cek kata-kata pada nama produk (>= 4 huruf)
+                foreach (explode(' ', $productName) as $word) {
+                    $cleanWord = trim($word, " \t\n\r\0\x0B.,()-");
+                    if (strlen($cleanWord) >= 4 && str_contains($lowerText, $cleanWord)) {
+                        $score += 3;
+                    }
+                }
+
+                // Cek nama varian
+                foreach ($product->variants as $variant) {
+                    $variantName = strtolower($variant->nama);
+                    if (str_contains($lowerText, $variantName)) {
+                        $score += 5;
+                    }
+                    foreach (explode(' ', $variantName) as $word) {
+                        $cleanWord = trim($word, " \t\n\r\0\x0B.,()-");
+                        if (strlen($cleanWord) >= 4 && str_contains($lowerText, $cleanWord)) {
+                            $score += 2;
+                        }
+                    }
+                }
+
+                if ($score > $bestScore) {
+                    $bestScore = $score;
+                    $bestMatch = $product;
+                }
             }
 
-            if ($detectedProduct) {
+            if ($bestMatch && $bestScore >= 3) {
+                $detectedProduct = $bestMatch;
                 $lead->update(['produk_id' => $detectedProduct->id]);
             }
         }
@@ -219,21 +274,60 @@ class WhatsAppWebhookController extends Controller
             'custom_context' => $contextText,
         ]);
 
-        $replyText = $aiResponse['data']['reply_text'] ?? "Halo Kak {$lead->nama}, terima kasih telah menghubungi Razen Smart Service. Ada yang bisa kami bantu seputar layanan kami?";
+        $aiData = $aiResponse['data'] ?? [];
+        $isHandover = !empty($aiData['trigger_handover']) || !empty($aiData['should_handover']);
+        $handoverReason = $aiData['handover_reason'] ?? 'Permintaan penanganan langsung staf CS atau keluhan';
+        $replyText = $aiData['reply_text'] ?? "Halo Kak {$lead->nama}, terima kasih telah menghubungi " . config('smartservice.company.name', 'PT. Razen Smart Service') . ". Ada yang bisa kami bantu seputar layanan kami?";
 
-        // Kirimkan balasan otomatis kembali ke WhatsApp pengguna
-        $wa->sendTextMessage($senderJid, $replyText, $instance);
+        // Jika AI mendeteksi eskalasi / handover ke staf CS manusia (CB-04)
+        if ($isHandover) {
+            // Ubah status lead jika belum ditangani/selesai
+            if (!in_array($lead->status, ['won', 'lost'])) {
+                $lead->update([
+                    'status' => 'need_followup',
+                    'catatan' => trim(($lead->catatan ? $lead->catatan . "\n" : '') . "[AI Handover: {$handoverReason}]"),
+                ]);
+            }
 
-        // Catat balasan bot ke interaksi prospek
-        ProspectInteraction::create([
-            'merek_id' => $brand->id,
-            'prospek_id' => $lead->id,
-            'tipe_interaksi' => 'whatsapp',
-            'nama_kontak' => 'Razen AI Bot',
-            'waktu_interaksi' => now(),
-            'ringkasan' => "Balasan Bot: {$replyText}",
-            'sentimen_prospek' => 'positive',
-            'apakah_selesai' => true,
+            // Distribusikan ke staf CS/Sales via Round-Robin jika belum ada penugasan
+            $assignedStaff = $distribusiService->distribusikanOtomatis($lead);
+
+            // Buat catatan interaksi khusus eskalasi handover
+            ProspectInteraction::create([
+                'merek_id' => $brand->id,
+                'prospek_id' => $lead->id,
+                'tipe_interaksi' => 'whatsapp',
+                'nama_kontak' => 'Razen AI Bot (Eskalasi)',
+                'waktu_interaksi' => now(),
+                'ringkasan' => "Eskalasi ke Staf CS: {$handoverReason}. " . ($assignedStaff ? "Ditugaskan ke: {$assignedStaff->name}" : "Menunggu penugasan CS"),
+                'sentimen_prospek' => 'neutral',
+                'apakah_selesai' => false,
+            ]);
+
+            // Kirim pesan transisi ramah kepada pelanggan via OutboundGateway (Aturan Emas #2)
+            $handoverMessage = "Baik Kak {$lead->nama}, pesan Anda telah kami teruskan ke staf konsultan kami" .
+                ($assignedStaff ? " ({$assignedStaff->name})" : "") .
+                " agar dapat dibantu secara langsung. Mohon ditunggu sebentar ya Kak 🙏";
+
+            $outboundGateway->kirimPesan($lead, 'whatsapp', $handoverMessage, [
+                'is_reply' => true,
+                'instance' => $instance,
+                'sender_name' => 'Razen AI Bot (Eskalasi)',
+            ]);
+
+            return response()->json([
+                'status' => 'handed_over',
+                'reason' => $handoverReason,
+                'assigned_to' => $assignedStaff?->name,
+                'reply' => $handoverMessage,
+            ]);
+        }
+
+        // Kirimkan balasan otomatis bot via OutboundGateway (Aturan Emas #2)
+        $outboundGateway->kirimPesan($lead, 'whatsapp', $replyText, [
+            'is_reply' => true,
+            'instance' => $instance,
+            'sender_name' => 'Razen AI Bot',
         ]);
 
         return response()->json([

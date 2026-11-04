@@ -1,0 +1,248 @@
+<?php
+
+namespace App\Http\Controllers\StafCSSales\Inbox;
+
+use App\Http\Controllers\Controller;
+use App\Models\AuditLog;
+use App\Models\BalasanCepat;
+use App\Models\Brand;
+use App\Models\Lead;
+use App\Models\ProspectInteraction;
+use App\Services\DistribusiProspekService;
+use App\Services\OutboundGateway;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\View\View;
+
+class ChatInboxController extends Controller
+{
+    /** Menampilkan antarmuka Live Chat CS Inbox Terpadu (CS-01, CS-02, CS-08). */
+    public function index(Request $request, ?Lead $selectedLead = null): View
+    {
+        $user = $request->user();
+        $tab = $request->input('tab', 'all'); // 'all', 'need_followup', 'my_leads'
+        $search = $request->input('search');
+
+        // Brand yang dapat diakses oleh user
+        $brandIds = $user->isSuperAdmin()
+            ? Brand::pluck('id')
+            : $user->accessibleBrands()->pluck('merek.id');
+
+        // Query daftar kontak prospek yang memiliki riwayat komunikasi
+        $leadsQuery = Lead::whereIn('merek_id', $brandIds)
+            ->where('status', '!=', 'archived')
+            ->with(['brand', 'product', 'assignedTo'])
+            ->withCount(['interactions as unread_count' => function ($q) {
+                $q->where('apakah_selesai', false);
+            }]);
+
+        // Filter tab
+        if ($tab === 'need_followup') {
+            $leadsQuery->where(function ($q) {
+                $q->where('status', 'need_followup')
+                  ->orWhere('status_sla', 'terlewat')
+                  ->orWhereHas('interactions', fn ($iq) => $iq->where('apakah_selesai', false));
+            });
+        } elseif ($tab === 'my_leads') {
+            $leadsQuery->where('ditugaskan_ke_id', $user->id);
+        }
+
+        // Filter pencarian
+        if (!empty($search)) {
+            $leadsQuery->where(function ($q) use ($search) {
+                $q->where('nama', 'like', "%{$search}%")
+                  ->orWhere('telepon', 'like', "%{$search}%")
+                  ->orWhere('telepon_ternormalisasi', 'like', "%{$search}%");
+            });
+        }
+
+        // Urutkan berdasarkan interaksi terbaru
+        $leads = $leadsQuery->orderByDesc(
+            ProspectInteraction::select('waktu_interaksi')
+                ->whereColumn('interaksi_prospek.prospek_id', 'prospek.id')
+                ->latest('waktu_interaksi')
+                ->limit(1)
+        )->paginate(30)->withQueryString();
+
+        // Tentukan lead aktif yang sedang dibuka thread-nya
+        $activeLead = $selectedLead;
+        if (!$activeLead && $request->filled('lead_id')) {
+            $activeLead = Lead::find($request->input('lead_id'));
+        }
+        if (!$activeLead && $leads->isNotEmpty()) {
+            $activeLead = $leads->first();
+        }
+
+        // Jika ada activeLead, load detail & riwayat obrolan
+        $messages = collect();
+        $orders = collect();
+        if ($activeLead) {
+            $activeLead->load(['brand', 'product.variants', 'business', 'campaign', 'assignedTo']);
+
+            $messages = ProspectInteraction::where('prospek_id', $activeLead->id)
+                ->orderBy('waktu_interaksi', 'asc')
+                ->orderBy('id', 'asc')
+                ->get();
+
+            $orders = \App\Models\Order::where('prospek_id', $activeLead->id)
+                ->with('variant')
+                ->latest()
+                ->get();
+        }
+
+        // Pustaka balasan cepat
+        $quickReplies = BalasanCepat::accessibleBy($user)->get();
+
+        // Counter statistik inbox
+        $totalNeedFollowup = Lead::whereIn('merek_id', $brandIds)
+            ->where(function ($q) {
+                $q->where('status', 'need_followup')
+                  ->orWhereHas('interactions', fn ($iq) => $iq->where('apakah_selesai', false));
+            })->count();
+
+        $myLeadsCount = Lead::whereIn('merek_id', $brandIds)
+            ->where('ditugaskan_ke_id', $user->id)
+            ->count();
+
+        return view('staf_cs_sales.inbox.index', compact(
+            'leads',
+            'activeLead',
+            'messages',
+            'orders',
+            'quickReplies',
+            'tab',
+            'search',
+            'totalNeedFollowup',
+            'myLeadsCount'
+        ));
+    }
+
+    /** Menampilkan thread chat untuk prospek tertentu (CS-01). */
+    public function show(Request $request, Lead $lead): View
+    {
+        return $this->index($request, $lead);
+    }
+
+    /** Mengambil thread obrolan via JSON untuk auto-refresh / real-time polling (CS-01). */
+    public function getMessages(Lead $lead): JsonResponse
+    {
+        $messages = ProspectInteraction::where('prospek_id', $lead->id)
+            ->orderBy('waktu_interaksi', 'asc')
+            ->orderBy('id', 'asc')
+            ->get()
+            ->map(function ($msg) {
+                return [
+                    'id' => $msg->id,
+                    'tipe' => $msg->tipe_interaksi,
+                    'nama_kontak' => $msg->nama_kontak,
+                    'ringkasan' => $msg->ringkasan,
+                    'waktu' => $msg->waktu_interaksi ? $msg->waktu_interaksi->format('H:i') : '',
+                    'tanggal' => $msg->waktu_interaksi ? $msg->waktu_interaksi->translatedFormat('d M Y') : '',
+                    'is_incoming' => str_starts_with(strtolower((string)$msg->ringkasan), 'pesan masuk'),
+                    'is_bot' => str_contains(strtolower((string)$msg->nama_kontak), 'bot'),
+                    'is_escalation' => str_contains(strtolower((string)$msg->nama_kontak), 'eskalasi'),
+                ];
+            });
+
+        return response()->json([
+            'success' => true,
+            'lead_id' => $lead->id,
+            'messages' => $messages,
+        ]);
+    }
+
+    /** Mengirim balasan chat ke prospek terlindungi melalui OutboundGateway (CS-01, BC-01, AK-03). */
+    public function send(Request $request, Lead $lead, OutboundGateway $gateway, DistribusiProspekService $slaService): JsonResponse|RedirectResponse
+    {
+        $validated = $request->validate([
+            'message' => ['required', 'string', 'max:2000'],
+        ]);
+
+        $user = $request->user();
+
+        // Kirim via OutboundGateway (Aturan Emas #2)
+        $result = $gateway->kirimPesan($lead, 'whatsapp', $validated['message'], [
+            'is_reply' => true,
+            'sender_name' => "CS: {$user->name}",
+        ]);
+
+        if (!$result['success']) {
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'success' => false,
+                    'error' => $result['message'],
+                    'code' => $result['code'],
+                ], 422);
+            }
+
+            return back()->with('error', "Gagal mengirim balasan: {$result['message']}");
+        }
+
+        // Tandai interaksi belum selesai menjadi selesai
+        ProspectInteraction::where('prospek_id', $lead->id)
+            ->where('apakah_selesai', false)
+            ->update(['apakah_selesai' => true]);
+
+        // Catat SLA Respons Pertama jika belum pernah direspons
+        $slaService->catatResponsPertama($lead, $user);
+
+        // Jika status prospek masih need_followup, ubah menjadi qualified
+        if ($lead->status === 'need_followup' || $lead->status === 'new') {
+            $lead->update(['status' => 'qualified']);
+        }
+
+        AuditLog::record(
+            action: 'send_cs_chat',
+            auditable: $lead,
+            description: "Staf CS {$user->name} mengirim balasan WhatsApp ke prospek {$lead->nama}.",
+            newValues: ['pesan_snippet' => mb_substr($validated['message'], 0, 100)]
+        );
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Pesan balasan berhasil dikirim.',
+            ]);
+        }
+
+        return redirect()->route('staf_cs_sales.inbox.show', $lead->id_publik)
+            ->with('status', 'Pesan balasan berhasil dikirim.');
+    }
+
+    /** Memperbarui status prospek langsung dari header chat CS (CS-04). */
+    public function updateStatus(Request $request, Lead $lead): RedirectResponse
+    {
+        $validated = $request->validate([
+            'status' => ['required', 'in:new,need_followup,qualified,proposal,negotiation,won,lost'],
+            'catatan' => ['nullable', 'string', 'max:500'],
+        ]);
+
+        $oldStatus = $lead->status;
+        $lead->update([
+            'status' => $validated['status'],
+            'catatan' => $validated['catatan'] ? trim(($lead->catatan ? $lead->catatan . "\n" : '') . $validated['catatan']) : $lead->catatan,
+        ]);
+
+        AuditLog::record(
+            action: 'update_lead_status_from_inbox',
+            auditable: $lead,
+            description: "Mengubah status prospek {$lead->nama} dari {$oldStatus} menjadi {$validated['status']}.",
+            newValues: ['status' => $validated['status']]
+        );
+
+        return back()->with('status', "Status prospek berhasil diperbarui menjadi " . strtoupper($validated['status']) . ".");
+    }
+
+    /** Mengirimkan pengingat jatuh tempo pembayaran manual via WhatsApp dari inbox CS (OP-05). */
+    public function remindOrder(Request $request, Lead $lead, \App\Models\Order $order, \App\Services\PengingatTagihanService $reminderService): RedirectResponse
+    {
+        $result = $reminderService->kirimPengingatManual($order, $request->user());
+
+        if (!$result['success']) {
+            return back()->with('error', "Gagal mengirim pengingat: {$result['message']}");
+        }
+
+        return back()->with('status', "Pengingat pembayaran untuk pesanan {$order->nomor_pesanan} berhasil dikirim ke WhatsApp prospek.");
+    }
+}

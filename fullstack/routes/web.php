@@ -31,6 +31,15 @@ if (app()->environment('testing')) {
         ->name('pesanan.simulasi_lunas');
 }
 
+// Halaman Publik Dokumen Penawaran & Pembayaran DP (PR-04, PR-06, OP-04)
+Route::get('/p/{token}', [\App\Http\Controllers\Landing\ProposalPublicController::class, 'show'])->name('public.proposal.show');
+Route::post('/p/{token}/accept', [\App\Http\Controllers\Landing\ProposalPublicController::class, 'accept'])->name('public.proposal.accept');
+Route::get('/p/{token}/cetak', [\App\Http\Controllers\Landing\ProposalPublicController::class, 'print'])->name('public.proposal.print');
+
+// Halaman Publik Berhenti Berlangganan Email 1-Klik (RFC 8058, BC-04)
+Route::get('/unsubscribe/{lead}/{token}', [\App\Http\Controllers\Landing\EmailUnsubscribeController::class, 'show'])->name('email.unsubscribe.show');
+Route::post('/unsubscribe/{lead}/{token}', [\App\Http\Controllers\Landing\EmailUnsubscribeController::class, 'unsubscribe'])->name('email.unsubscribe.submit');
+
 // Webhook Eksternal (WhatsApp Baileys & Duitku Payment Gateway)
 Route::prefix('api')->name('api.')->group(function () {
     Route::post('/webhook/whatsapp', [WhatsAppWebhookController::class, 'handle'])->name('webhook.whatsapp');

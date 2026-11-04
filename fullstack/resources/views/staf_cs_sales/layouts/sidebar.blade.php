@@ -36,6 +36,24 @@
             </span>
             <div class="sidebar-section-divider hidden my-2 border-t border-[#E2E8F0]"></div>
             <div class="space-y-1">
+                {{-- Navigasi Live Chat Inbox (CS-01) --}}
+                <a
+                    href="{{ route('staf_cs_sales.inbox.index') }}"
+                    class="sidebar-nav-item has-tooltip flex items-center justify-between px-3 py-2 rounded-xl text-xs sm:text-sm transition-colors {{ request()->routeIs('staf_cs_sales.inbox.*') ? 'bg-[#1D2F8C] text-white font-semibold shadow-xs' : 'text-[#1D2F8C] bg-[#EAF0FF]/60 hover:bg-[#EAF0FF] font-medium' }}"
+                    data-tooltip="Live Chat Inbox"
+                    title="Live Chat Inbox"
+                >
+                    <div class="flex items-center gap-3 truncate">
+                        <svg class="h-4.5 w-4.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+                        </svg>
+                        <span class="sidebar-text truncate">Live Chat Inbox</span>
+                    </div>
+                    <span class="inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-bold {{ request()->routeIs('staf_cs_sales.inbox.*') ? 'bg-white/20 text-white' : 'bg-[#1D2F8C] text-white' }}">
+                        CS-01
+                    </span>
+                </a>
+
                 {{-- Menu Accordion: Komunikasi --}}
                 <x-dashboard.sidebar-accordion-item
                     id="komunikasi"

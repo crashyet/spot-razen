@@ -23,8 +23,19 @@ Route::middleware('role:staf_cs_sales,super_admin')->group(function () {
         Route::put('/{proposal}', [ProposalController::class, 'update'])->name('update');
         Route::post('/{proposal}/submit', [StatusProposalController::class, 'submit'])->name('submit');
         Route::post('/{proposal}/present', [StatusProposalController::class, 'present'])->name('present');
+        Route::post('/{proposal}/send-whatsapp', [StatusProposalController::class, 'sendWhatsApp'])->name('send_whatsapp');
         Route::post('/{proposal}/result', [StatusProposalController::class, 'markResult'])->name('result');
         Route::post('/massal', [\App\Http\Controllers\StafCSSales\Proposal\ProposalMassalController::class, 'store'])->name('bulk.store');
+    });
+
+    // Live Chat CS Inbox Terpadu (CS-01, CS-02, CS-08)
+    Route::prefix('inbox')->name('inbox.')->group(function () {
+        Route::get('/', [\App\Http\Controllers\StafCSSales\Inbox\ChatInboxController::class, 'index'])->name('index');
+        Route::get('/{lead:id_publik}', [\App\Http\Controllers\StafCSSales\Inbox\ChatInboxController::class, 'show'])->name('show');
+        Route::get('/{lead:id_publik}/messages', [\App\Http\Controllers\StafCSSales\Inbox\ChatInboxController::class, 'getMessages'])->name('messages');
+        Route::post('/{lead:id_publik}/send', [\App\Http\Controllers\StafCSSales\Inbox\ChatInboxController::class, 'send'])->name('send');
+        Route::match(['post', 'patch'], '/{lead:id_publik}/status', [\App\Http\Controllers\StafCSSales\Inbox\ChatInboxController::class, 'updateStatus'])->name('status');
+        Route::post('/{lead:id_publik}/orders/{order}/remind', [\App\Http\Controllers\StafCSSales\Inbox\ChatInboxController::class, 'remindOrder'])->name('remind_order');
     });
 
     // Manajemen Komunikasi Manual dan Tindak Lanjut

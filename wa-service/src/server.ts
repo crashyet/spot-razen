@@ -14,6 +14,7 @@ import makeWASocket, {
   WAMessage,
   WASocket,
   ConnectionState,
+  Browsers,
 } from 'baileys';
 
 dotenv.config();
@@ -82,8 +83,17 @@ async function createOrConnectSocket(
   }
 
   const { state, saveCreds } = await useMultiFileAuthState(instanceDir);
-  const { version, isLatest } = await fetchLatestBaileysVersion();
-  logger.info(`[${instanceName}] Starting Baileys v${version.join('.')} (Latest: ${isLatest})`);
+  let version = [2, 3000, 1027934701] as [number, number, number];
+  try {
+    const v = await Promise.race([
+      fetchLatestBaileysVersion(),
+      new Promise<any>((_, reject) => setTimeout(() => reject(new Error('timeout')), 2000)),
+    ]);
+    if (v && v.version) {
+      version = v.version;
+    }
+  } catch (_) {}
+  logger.info(`[${instanceName}] Starting Baileys v${version.join('.')}`);
 
   let instanceObj = instances.get(instanceName);
   if (!instanceObj) {
@@ -97,6 +107,15 @@ async function createOrConnectSocket(
       reconnectAttempts: 0,
     };
     instances.set(instanceName, instanceObj);
+  } else {
+    instanceObj.state = 'connecting';
+    instanceObj.qrCode = null;
+    instanceObj.pairingCode = null;
+    if (instanceObj.sock) {
+      try {
+        instanceObj.sock.end(undefined);
+      } catch (_) {}
+    }
   }
 
   // Silent logger for internal Baileys noise (e.g. group message decryption warnings)
@@ -112,7 +131,9 @@ async function createOrConnectSocket(
     printQRInTerminal: false,
     generateHighQualityLinkPreview: true,
     syncFullHistory: false, // Prevents loading giant historical group logs that cause decryption crashes
-    browser: ['Razen Smart Gateway', 'Chrome', '124.0.0.0'],
+    fireInitQueries: false, // Prevents Baileys crash on fetchPrivacySettings (Cannot destructure content)
+    markOnlineOnConnect: false,
+    browser: Browsers.ubuntu('Chrome'),
     defaultQueryTimeoutMs: 60000,
     connectTimeoutMs: 60000,
     keepAliveIntervalMs: 25000,
@@ -131,6 +152,11 @@ async function createOrConnectSocket(
       instanceObj!.state = 'connecting';
       try {
         instanceObj!.qrCode = await QRCode.toDataURL(qr);
+        const terminalQR = await QRCode.toString(qr, { type: 'terminal', small: true });
+        console.log(`\n======================================================`);
+        console.log(`[${instanceName}] SCAN QR CODE DI TERMINAL / BROWSER:`);
+        console.log(`======================================================\n`);
+        console.log(terminalQR);
         logger.info(`[${instanceName}] New QR Code generated.`);
       } catch (err) {
         logger.error(`[${instanceName}] Error generating QR Code: ${err}`);
@@ -165,19 +191,23 @@ async function createOrConnectSocket(
       });
 
       if (shouldReconnect) {
-        const delay = Math.min(5000 * Math.pow(1.5, instanceObj!.reconnectAttempts), 60000);
-        instanceObj!.reconnectAttempts += 1;
-        logger.info(`[${instanceName}] Reconnecting in ${(delay / 1000).toFixed(1)}s (Attempt ${instanceObj!.reconnectAttempts})...`);
-        setTimeout(() => {
-          createOrConnectSocket(instanceName, options).catch((err) =>
-            logger.error(`[${instanceName}] Reconnect failed: ${err.message}`)
-          );
-        }, delay);
+        if (state.creds.registered || instanceObj!.reconnectAttempts < 3) {
+          const delay = Math.min(5000 * Math.pow(1.5, instanceObj!.reconnectAttempts), 60000);
+          instanceObj!.reconnectAttempts += 1;
+          logger.info(`[${instanceName}] Reconnecting in ${(delay / 1000).toFixed(1)}s (Attempt ${instanceObj!.reconnectAttempts})...`);
+          setTimeout(() => {
+            createOrConnectSocket(instanceName).catch((err) =>
+              logger.error(`[${instanceName}] Reconnect failed: ${err.message}`)
+            );
+          }, delay);
+        } else {
+          logger.info(`[${instanceName}] Sesi belum terhubung. Menunggu aksi scan / connect dari pengguna.`);
+        }
       } else {
         logger.warn(`[${instanceName}] Logged out. Clearing credentials.`);
         try {
           fs.rmSync(instanceDir, { recursive: true, force: true });
-        } catch (_) {}
+        } catch (_) { }
       }
     }
   });
@@ -231,20 +261,6 @@ async function createOrConnectSocket(
     }
   });
 
-  // Request pairing code if phone number is provided and not already linked
-  if (options.phoneNumber && !state.creds.registered) {
-    setTimeout(async () => {
-      try {
-        const cleanedNumber = options.phoneNumber!.replace(/\D/g, '');
-        const code = await sock.requestPairingCode(cleanedNumber);
-        instanceObj!.pairingCode = code;
-        logger.info(`[${instanceName}] 8-Digit Pairing Code: ${code}`);
-      } catch (err: any) {
-        logger.error(`[${instanceName}] Failed to get pairing code: ${err.message}`);
-      }
-    }, 3000);
-  }
-
   return instanceObj;
 }
 
@@ -286,6 +302,108 @@ app.get('/', (_req: Request, res: Response) => {
   });
 });
 
+// Web UI for live QR Code Scan
+app.get('/scan-data/:instance?', async (req: Request, res: Response) => {
+  const instanceName = req.params.instance || 'razen-cs';
+  let instance = instances.get(instanceName);
+  if (!instance || !instance.sock || instance.state === 'close') {
+    instance = await createOrConnectSocket(instanceName);
+  }
+  res.json({
+    instance: instance.name,
+    state: instance.state,
+    qrCode: instance.qrCode,
+    pairingCode: instance.pairingCode,
+  });
+});
+
+app.get('/scan/:instance?', async (req: Request, res: Response) => {
+  const instanceName = req.params.instance || 'razen-cs';
+  let instance = instances.get(instanceName);
+  if (!instance || !instance.sock || instance.state === 'close') {
+    instance = await createOrConnectSocket(instanceName);
+  }
+  res.setHeader('Content-Type', 'text/html; charset=utf-8');
+  res.send(`<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tautkan WhatsApp SPOT - ` + instanceName + `</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: #0f172a; color: #f8fafc; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
+    .card { background: #1e293b; border: 1px solid #334155; border-radius: 20px; padding: 32px; max-width: 440px; width: 100%; text-align: center; box-shadow: 0 20px 40px rgba(0,0,0,0.5); }
+    h1 { font-size: 20px; font-weight: 700; margin-bottom: 8px; color: #fff; }
+    p.desc { font-size: 13px; color: #94a3b8; margin-bottom: 20px; }
+    .qr-container { background: #fff; padding: 16px; border-radius: 16px; display: inline-block; margin-bottom: 16px; }
+    .qr-container img { width: 250px; height: 250px; display: block; border-radius: 8px; }
+    .status { display: inline-block; padding: 6px 14px; border-radius: 999px; font-size: 12px; font-weight: 600; margin-bottom: 16px; }
+    .status.connecting { background: rgba(245, 158, 11, 0.15); color: #fbbf24; }
+    .status.open { background: rgba(34, 197, 94, 0.15); color: #4ade80; }
+    .steps { background: #0f172a; border-radius: 12px; padding: 14px; text-align: left; font-size: 12px; color: #cbd5e1; line-height: 1.6; }
+    .steps ol { padding-left: 18px; }
+    .btn { margin-top: 16px; background: transparent; border: 1px solid #475569; color: #94a3b8; padding: 8px 14px; border-radius: 8px; font-size: 12px; cursor: pointer; }
+    .btn:hover { background: #334155; color: #fff; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div id="statusBadge" class="status connecting">Memuat QR Code...</div>
+    <h1 id="title">Hubungkan WhatsApp SPOT</h1>
+    <p class="desc" id="subtitle">Pindai QR Code di bawah menggunakan WhatsApp di ponsel Anda.</p>
+    <div id="qrBox" class="qr-container">
+      <img id="qrImg" src="" alt="WhatsApp QR Code" style="display:none;">
+      <div id="qrLoading" style="width:250px; height:250px; display:flex; align-items:center; justify-content:center; color:#64748b; font-size:13px;">Sedang menyiapkan QR...</div>
+    </div>
+    <div id="stepsBox" class="steps">
+      <ol>
+        <li>Buka WhatsApp di ponsel Anda.</li>
+        <li>Buka <b>Pengaturan / Titik Tiga</b> &gt; <b>Perangkat Tertaut</b>.</li>
+        <li>Ketuk <b>Tautkan Perangkat</b> dan arahkan kamera ke QR di atas.</li>
+      </ol>
+    </div>
+    <div>
+      <button class="btn" onclick="resetAndReload()">Reset / Buat QR Baru</button>
+    </div>
+  </div>
+  <script>
+    const inst = "` + instanceName + `";
+    async function check() {
+      try {
+        const res = await fetch('/scan-data/' + inst);
+        const data = await res.json();
+        const badge = document.getElementById('statusBadge');
+        const img = document.getElementById('qrImg');
+        const load = document.getElementById('qrLoading');
+        if (data.state === 'open') {
+          badge.className = 'status open';
+          badge.textContent = 'WhatsApp Terhubung';
+          document.getElementById('title').textContent = 'WhatsApp Berhasil Terhubung!';
+          document.getElementById('subtitle').textContent = 'Sesi tersimpan permanen di server SPOT.';
+          document.getElementById('qrBox').style.display = 'none';
+          document.getElementById('stepsBox').innerHTML = '<p style="color:#4ade80; text-align:center; font-weight:600;">Semua layanan WhatsApp SPOT siap digunakan.</p>';
+          return;
+        }
+        if (data.qrCode) {
+          img.src = data.qrCode;
+          img.style.display = 'block';
+          load.style.display = 'none';
+          badge.textContent = 'Menunggu Scan...';
+        }
+      } catch (e) {}
+    }
+    async function resetAndReload() {
+      await fetch('/instance/delete/' + inst, { method: 'DELETE', headers: { apikey: '429683C4C977415CAAFCCE10F7D57E11' } });
+      window.location.reload();
+    }
+    check();
+    setInterval(check, 2500);
+  </script>
+</body>
+</html>`);
+});
+
 // ==========================================
 // INSTANCE ROUTES (EVOLUTION API COMPATIBLE)
 // ==========================================
@@ -321,7 +439,7 @@ app.get('/instance/connect/:instance', authMiddleware, async (req: Request, res:
     const phoneNumber = req.query.number as string;
 
     let instance = instances.get(instanceName);
-    if (!instance || !instance.sock) {
+    if (!instance || !instance.sock || instance.state === 'close') {
       instance = await createOrConnectSocket(instanceName, { phoneNumber });
     }
 
@@ -337,6 +455,9 @@ app.get('/instance/connect/:instance', authMiddleware, async (req: Request, res:
     // If phone number is requested for 8-digit pairing code
     if (phoneNumber && instance.sock) {
       const cleaned = phoneNumber.replace(/\D/g, '');
+      if (!instance.sock.authState.creds.registered) {
+        await instance.sock.waitForConnectionUpdate(async (u) => Boolean(u.qr), 10000).catch(() => {});
+      }
       const code = await instance.sock.requestPairingCode(cleaned);
       instance.pairingCode = code;
       res.json({
@@ -370,11 +491,15 @@ app.post('/instance/pairing-code/:instance', authMiddleware, async (req: Request
     }
 
     let instance = instances.get(instanceName);
-    if (!instance || !instance.sock) {
+    if (!instance || !instance.sock || instance.state === 'close') {
       instance = await createOrConnectSocket(instanceName, { phoneNumber });
     }
 
     const cleaned = phoneNumber.replace(/\D/g, '');
+    if (!instance.sock!.authState.creds.registered) {
+      await instance.sock!.waitForConnectionUpdate(async (u) => Boolean(u.qr), 10000).catch(() => {});
+    }
+
     const code = await instance.sock!.requestPairingCode(cleaned);
     instance.pairingCode = code;
 
@@ -430,12 +555,12 @@ app.delete('/instance/logout/:instance', authMiddleware, async (req: Request, re
     if (instance.sock) {
       await instance.sock.logout();
     }
-  } catch (_) {}
+  } catch (_) { }
 
   const instanceDir = path.join(SESSIONS_DIR, instance.name);
   try {
     fs.rmSync(instanceDir, { recursive: true, force: true });
-  } catch (_) {}
+  } catch (_) { }
 
   instances.delete(instance.name);
   res.json({ status: 'SUCCESS', message: `Instance ${instance.name} logged out and cleared.` });
@@ -447,13 +572,13 @@ app.delete('/instance/delete/:instance', authMiddleware, async (req: Request, re
   if (instance && instance.sock) {
     try {
       await instance.sock.end(new Error('Instance Deleted'));
-    } catch (_) {}
+    } catch (_) { }
   }
 
   const instanceDir = path.join(SESSIONS_DIR, req.params.instance);
   try {
     fs.rmSync(instanceDir, { recursive: true, force: true });
-  } catch (_) {}
+  } catch (_) { }
 
   instances.delete(req.params.instance);
   res.json({ status: 'SUCCESS', message: `Instance ${req.params.instance} deleted.` });
@@ -488,7 +613,7 @@ app.post('/message/sendText/:instance', authMiddleware, async (req: Request, res
       await instance.sock.sendPresenceUpdate('composing', jid);
       await new Promise((resolve) => setTimeout(resolve, delayMs));
       await instance.sock.sendPresenceUpdate('paused', jid);
-    } catch (_) {}
+    } catch (_) { }
 
     // Send the message
     const result = await instance.sock.sendMessage(jid, { text });
