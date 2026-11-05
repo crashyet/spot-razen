@@ -10,6 +10,12 @@
     </div>
     <div class="shrink-0 flex items-center gap-2">
         <a
+            href="{{ route('staf_riset_data.lead.pencarian.index') }}"
+            class="inline-flex items-center justify-center px-3.5 py-2 rounded-lg bg-indigo-50 text-indigo-700 text-xs sm:text-sm font-semibold hover:bg-indigo-100 transition-colors shadow-xs"
+        >
+            Pencarian Google Places
+        </a>
+        <a
             href="{{ route('staf_riset_data.lead.import.create') }}"
             class="inline-flex items-center justify-center px-3.5 py-2 rounded-lg bg-[#EAF0FF] text-[#1D2F8C] text-xs sm:text-sm font-semibold hover:bg-[#d5e2ff] transition-colors shadow-xs"
         >
