@@ -2,11 +2,18 @@
 
 namespace App\Services;
 
+use App\Contracts\WhatsAppGatewayInterface;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 
-class WhatsAppService
+/**
+ * Service WhatsApp Gateway — mengimplementasikan WhatsAppGatewayInterface.
+ * Mendukung delegasi ke driver aktif (Baileys/Meta Cloud API/Log).
+ */
+class WhatsAppService implements WhatsAppGatewayInterface
 {
+    protected ?WhatsAppGatewayInterface $driver = null;
+
     /** URL gateway layanan WhatsApp Baileys. */
     protected string $baseUrl;
 
@@ -16,17 +23,21 @@ class WhatsAppService
     /** Nama sesi instans WhatsApp bawaan. */
     protected string $defaultInstance;
 
-    /** Inisialisasi kredensial konfigurasi gateway. */
-    public function __construct()
+    public function __construct(?WhatsAppGatewayInterface $driver = null)
     {
+        $this->driver = $driver;
         $this->baseUrl = rtrim(config('services.wa_service.url', 'http://localhost:8080'), '/');
         $this->apiKey = config('services.wa_service.api_key', '429683C4C977415CAAFCCE10F7D57E11');
         $this->defaultInstance = config('services.wa_service.default_instance', 'razen_main');
     }
 
-    /** Mengirim pesan teks ke nomor tujuan dengan emulasi mengetik anti-ban. */
+    /** {@inheritdoc} */
     public function sendTextMessage(string $number, string $text, ?string $instance = null): array
     {
+        if ($this->driver) {
+            return $this->driver->sendTextMessage($number, $text, $instance);
+        }
+
         $targetInstance = $instance ?: $this->defaultInstance;
         $url = "{$this->baseUrl}/message/sendText/{$targetInstance}";
 
@@ -60,9 +71,19 @@ class WhatsAppService
         }
     }
 
-    /** Mengirim berkas media/dokumen invoice atau proposal ke WhatsApp. */
-    public function sendMediaMessage(string $number, string $media, string $caption = '', string $fileName = 'dokumen.pdf', string $mediaType = 'document', ?string $instance = null): array
-    {
+    /** {@inheritdoc} */
+    public function sendMediaMessage(
+        string $number,
+        string $media,
+        string $caption = '',
+        string $fileName = 'dokumen.pdf',
+        string $mediaType = 'document',
+        ?string $instance = null
+    ): array {
+        if ($this->driver) {
+            return $this->driver->sendMediaMessage($number, $media, $caption, $fileName, $mediaType, $instance);
+        }
+
         $targetInstance = $instance ?: $this->defaultInstance;
         $url = "{$this->baseUrl}/message/sendMedia/{$targetInstance}";
 
@@ -81,11 +102,100 @@ class WhatsAppService
             return [
                 'success' => $response->successful(),
                 'data' => $response->json(),
+                'error' => $response->successful() ? null : $response->body(),
             ];
         } catch (\Throwable $e) {
             Log::error("Gagal mengirim media WA ke {$number}: " . $e->getMessage());
             return [
                 'success' => false,
+                'error' => $e->getMessage(),
+            ];
+        }
+    }
+
+    /** {@inheritdoc} */
+    public function checkHealth(?string $instance = null): array
+    {
+        if ($this->driver) {
+            return $this->driver->checkHealth($instance);
+        }
+
+        $targetInstance = $instance ?: $this->defaultInstance;
+        $url = "{$this->baseUrl}/instance/connectionState/{$targetInstance}";
+
+        try {
+            $response = Http::withHeaders([
+                'apikey' => $this->apiKey,
+            ])->timeout(5)->get($url);
+
+            if ($response->successful()) {
+                $data = $response->json();
+                $state = $data['instance']['state'] ?? $data['state'] ?? 'open';
+                return [
+                    'connected' => in_array(strtolower($state), ['open', 'connected']),
+                    'status' => $state,
+                    'details' => $data,
+                ];
+            }
+
+            return ['connected' => false, 'status' => 'disconnected'];
+        } catch (\Throwable $e) {
+            return ['connected' => false, 'status' => 'unreachable'];
+        }
+    }
+
+    /** {@inheritdoc} */
+    public function verifyNumber(string $number, ?string $instance = null): array
+    {
+        if ($this->driver) {
+            return $this->driver->verifyNumber($number, $instance);
+        }
+
+        $targetInstance = $instance ?: $this->defaultInstance;
+        $normalized = \App\Support\ContactNormalizer::normalizePhone($number);
+
+        if (!$normalized) {
+            return [
+                'registered' => false,
+                'jid' => null,
+                'formatted_number' => $number,
+                'error' => 'Format nomor tidak valid',
+            ];
+        }
+
+        $url = "{$this->baseUrl}/chat/whatsappNumbers/{$targetInstance}";
+
+        try {
+            $response = Http::withHeaders([
+                'apikey' => $this->apiKey,
+                'Content-Type' => 'application/json',
+            ])->timeout(10)->post($url, [
+                'numbers' => [$normalized],
+            ]);
+
+            if ($response->successful()) {
+                $results = $response->json();
+                $first = is_array($results) && count($results) > 0 ? $results[0] : null;
+
+                return [
+                    'registered' => !empty($first['exists']),
+                    'jid' => $first['jid'] ?? null,
+                    'formatted_number' => $normalized,
+                    'error' => null,
+                ];
+            }
+
+            return [
+                'registered' => false,
+                'jid' => null,
+                'formatted_number' => $normalized,
+                'error' => $response->body(),
+            ];
+        } catch (\Throwable $e) {
+            return [
+                'registered' => false,
+                'jid' => null,
+                'formatted_number' => $normalized,
                 'error' => $e->getMessage(),
             ];
         }

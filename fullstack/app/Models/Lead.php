@@ -29,6 +29,8 @@ class Lead extends Model
             'atribut_khusus' => 'array',
             'first_touch_atribusi' => 'array',
             'apakah_digabung' => 'boolean',
+            'is_whatsapp_valid' => 'boolean',
+            'is_email_valid' => 'boolean',
             'waktu_ditugaskan' => 'datetime',
             'waktu_respons_pertama' => 'datetime',
         ];
@@ -222,6 +224,10 @@ class Lead extends Model
             return false;
         }
 
+        if ($this->is_whatsapp_valid === false) {
+            return false;
+        }
+
         return ! GlobalBlock::isBlocked('whatsapp', $this->normalized_phone);
     }
 
@@ -229,6 +235,10 @@ class Lead extends Model
     public function isEligibleForEmail(): bool
     {
         if ($this->is_merged || $this->email_consent_status !== 'granted' || empty($this->email)) {
+            return false;
+        }
+
+        if ($this->is_email_valid === false) {
             return false;
         }
 

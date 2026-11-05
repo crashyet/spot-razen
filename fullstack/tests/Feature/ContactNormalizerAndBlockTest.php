@@ -78,4 +78,41 @@ class ContactNormalizerAndBlockTest extends TestCase
 
         $this->assertFalse($lead->isEligibleForEmail());
     }
+
+    /** Uji validasi kontak SG-02: Format email RFC, MX domain, nomor telepon ID, dan penandaan invaliditas. */
+    public function test_contact_validation_and_ineligibility_when_marked_invalid(): void
+    {
+        // 1. Validasi format email RFC 5322
+        $this->assertTrue(ContactNormalizer::validateEmailFormat('user@example.com'));
+        $this->assertTrue(ContactNormalizer::validateEmailFormat('budi.santoso+test@razen.co.id'));
+        $this->assertFalse(ContactNormalizer::validateEmailFormat('invalid-email-format'));
+        $this->assertFalse(ContactNormalizer::validateEmailFormat('user@'));
+        $this->assertFalse(ContactNormalizer::validateEmailFormat('@example.com'));
+
+        // 2. Validasi nomor seluler Indonesia (628...)
+        $this->assertTrue(ContactNormalizer::validateIndonesianPhone('081234567890'));
+        $this->assertTrue(ContactNormalizer::validateIndonesianPhone('+6285183700720'));
+        $this->assertFalse(ContactNormalizer::validateIndonesianPhone('0215551234')); // Telepon rumah/kantor
+        $this->assertFalse(ContactNormalizer::validateIndonesianPhone('0800123456')); // Bebas pulsa
+        $this->assertFalse(ContactNormalizer::validateIndonesianPhone('12345')); // Terlalu pendek
+
+        // 3. Validasi DNS MX (mock / non-DNS check)
+        $this->assertTrue(ContactNormalizer::validateEmailMx('test@example.com', checkDns: false));
+        $this->assertFalse(ContactNormalizer::validateEmailMx('invalid-email', checkDns: false));
+
+        // 4. Penandaan status kontak tidak valid mencegah pengiriman
+        $lead = Lead::create([
+            'merek_id' => $this->brandA->id,
+            'name' => 'Prospek Uji Validitas',
+            'phone' => '081234567890',
+            'email' => 'valid@razen.co.id',
+            'whatsapp_consent_status' => 'granted',
+            'email_consent_status' => 'granted',
+            'is_whatsapp_valid' => false, // Nomor dinyatakan tidak valid oleh gateway
+            'is_email_valid' => false,    // Email dinyatakan tidak valid (bounce / MX gagal)
+        ]);
+
+        $this->assertFalse($lead->isEligibleForWhatsapp());
+        $this->assertFalse($lead->isEligibleForEmail());
+    }
 }

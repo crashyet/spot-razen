@@ -21,3 +21,6 @@ Artisan::command('inspire', function () {
 
 // Penjadwalan batch pacing pengiriman pesan broadcast (BC-03, BC-08)
 \Illuminate\Support\Facades\Schedule::command('broadcast:process')->everyFiveMinutes();
+
+// Penjadwalan berkala pencarian calon lead dari Google Places / Direktori B2B (LD-06)
+\Illuminate\Support\Facades\Schedule::command('lead:discover-scheduled')->hourly();

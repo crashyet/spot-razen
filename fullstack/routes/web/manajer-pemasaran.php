@@ -3,6 +3,7 @@
 use App\Http\Controllers\ManajerPemasaran\DashboardController as ManajerPemasaranDashboard;
 use App\Http\Controllers\ManajerPemasaran\Kampanye\KampanyeController;
 use App\Http\Controllers\ManajerPemasaran\Kampanye\StatusKampanyeController;
+use App\Http\Controllers\ManajerPemasaran\Produk\PengetahuanProdukController;
 use App\Http\Controllers\ManajerPemasaran\Produk\ProdukController;
 use App\Http\Controllers\ManajerPemasaran\Produk\StatusProdukController;
 use App\Http\Controllers\ManajerPemasaran\Produk\VarianProdukController;
@@ -45,6 +46,19 @@ Route::middleware('role:manajer_pemasaran,super_admin')->group(function () {
             Route::put('/{variant}', [VarianProdukController::class, 'update'])->name('update');
             Route::delete('/{variant}', [VarianProdukController::class, 'destroy'])->name('destroy');
         });
+
+        // Basis Pengetahuan Produk (Knowledge Base / RAG Qdrant) (MP-04, CB-01)
+        Route::prefix('{produk:slug}/pengetahuan')->name('pengetahuan.')->group(function () {
+            Route::get('/', [PengetahuanProdukController::class, 'index'])->name('index');
+            Route::post('/', [PengetahuanProdukController::class, 'store'])->name('store');
+            Route::post('/faq-sync', [PengetahuanProdukController::class, 'syncFaq'])->name('sync-faq');
+            Route::post('/{dokumen}/sync', [PengetahuanProdukController::class, 'sync'])->name('sync');
+            Route::delete('/{dokumen}', [PengetahuanProdukController::class, 'destroy'])->name('destroy');
+        });
+
+        // Pemetaan & Saran Segmen AI untuk Produk (SG-05)
+        Route::get('/{produk:slug}/saran-segmen', [\App\Http\Controllers\ManajerPemasaran\Produk\SaranSegmenController::class, 'index'])->name('saran-segmen.index');
+        Route::post('/{produk:slug}/saran-segmen/apply', [\App\Http\Controllers\ManajerPemasaran\Produk\SaranSegmenController::class, 'apply'])->name('saran-segmen.apply');
     });
 
     // Manajemen Kampanye
@@ -58,11 +72,20 @@ Route::middleware('role:manajer_pemasaran,super_admin')->group(function () {
         Route::patch('/{kampanye:slug}/toggle-status', [StatusKampanyeController::class, 'toggleStatus'])->name('toggle-status');
     });
 
+    // Jalur Undangan Komunitas & QR Code (LD-05)
+    Route::prefix('undangan-komunitas')->name('undangan_komunitas.')->group(function () {
+        Route::get('/', [\App\Http\Controllers\ManajerPemasaran\Kampanye\UndanganKomunitasController::class, 'index'])->name('index');
+        Route::post('/', [\App\Http\Controllers\ManajerPemasaran\Kampanye\UndanganKomunitasController::class, 'store'])->name('store');
+        Route::patch('/{invite}/toggle', [\App\Http\Controllers\ManajerPemasaran\Kampanye\UndanganKomunitasController::class, 'toggle'])->name('toggle');
+        Route::delete('/{invite}', [\App\Http\Controllers\ManajerPemasaran\Kampanye\UndanganKomunitasController::class, 'destroy'])->name('destroy');
+    });
+
     // Kampanye Broadcast Berpemanas (Warmup Engine - BC-03, BC-08)
     Route::prefix('broadcast')->name('broadcast.')->group(function () {
         Route::get('/', [BroadcastController::class, 'index'])->name('index');
         Route::get('/create', [BroadcastController::class, 'create'])->name('create');
         Route::post('/', [BroadcastController::class, 'store'])->name('store');
+        Route::post('/generate-ai-copy', [BroadcastController::class, 'generateAiCopy'])->name('generate-ai-copy');
         Route::get('/{broadcast}', [BroadcastController::class, 'show'])->name('show');
         Route::post('/{broadcast}/launch', [BroadcastController::class, 'launch'])->name('launch');
         Route::post('/{broadcast}/toggle-pause', [BroadcastController::class, 'togglePause'])->name('toggle-pause');

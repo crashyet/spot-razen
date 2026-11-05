@@ -140,7 +140,7 @@ class ProdukController extends Controller
     {
         $this->authorize('view', $produk);
 
-        $produk->load(['brand', 'productType.fields', 'owner', 'variants', 'campaigns']);
+        $produk->load(['brand', 'productType.fields', 'owner', 'variants', 'campaigns', 'knowledgeDocuments']);
         $missingFields = $produk->missingRequiredFields();
 
         return view('manajer_pemasaran.produk.show', compact('produk', 'missingFields'));

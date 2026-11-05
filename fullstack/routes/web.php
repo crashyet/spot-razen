@@ -36,6 +36,10 @@ Route::get('/p/{token}', [\App\Http\Controllers\Landing\ProposalPublicController
 Route::post('/p/{token}/accept', [\App\Http\Controllers\Landing\ProposalPublicController::class, 'accept'])->name('public.proposal.accept');
 Route::get('/p/{token}/cetak', [\App\Http\Controllers\Landing\ProposalPublicController::class, 'print'])->name('public.proposal.print');
 
+// Halaman Publik Jalur Masuk Undangan & QR Code Komunitas (LD-05)
+Route::get('/u/{code}', [\App\Http\Controllers\Landing\UndanganKomunitasPublicController::class, 'show'])->name('undangan.show');
+Route::post('/u/{code}', [\App\Http\Controllers\Landing\UndanganKomunitasPublicController::class, 'store'])->name('undangan.store');
+
 // Halaman Publik Berhenti Berlangganan Email 1-Klik (RFC 8058, BC-04)
 Route::get('/unsubscribe/{lead}/{token}', [\App\Http\Controllers\Landing\EmailUnsubscribeController::class, 'show'])->name('email.unsubscribe.show');
 Route::post('/unsubscribe/{lead}/{token}', [\App\Http\Controllers\Landing\EmailUnsubscribeController::class, 'unsubscribe'])->name('email.unsubscribe.submit');

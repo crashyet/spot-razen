@@ -48,6 +48,19 @@
                 Kelola Varian ({{ $produk->variants->count() }})
             </a>
             <a
+                href="{{ route('manajer_pemasaran.produk.pengetahuan.index', $produk) }}"
+                class="px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-[#EAF0FF] text-[#1D2F8C] hover:bg-[#dbe6fd] transition-colors flex items-center gap-1"
+            >
+                <span>🤖 Basis Pengetahuan AI</span>
+                <span class="px-1.5 py-0.2 rounded-full text-[10px] bg-[#1D2F8C] text-white">{{ $produk->knowledgeDocuments->count() }}</span>
+            </a>
+            <a
+                href="{{ route('manajer_pemasaran.produk.saran-segmen.index', $produk) }}"
+                class="px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 transition-colors flex items-center gap-1"
+            >
+                <span>🎯 Saran Segmen AI (SG-05)</span>
+            </a>
+            <a
                 href="{{ route('manajer_pemasaran.produk.edit', $produk) }}"
                 class="px-4 py-1.5 text-xs font-semibold rounded-lg bg-[#1D2F8C] text-white hover:bg-[#17266F] transition-colors"
             >
@@ -264,10 +277,51 @@
                 </div>
             </div>
 
-            {{-- Catatan Integrasi Batasan Cakupan --}}
-            <div class="p-3.5 rounded-xl bg-slate-100 border border-slate-200 text-xs text-[#64748B] leading-relaxed">
-                <strong class="text-[#0F172A] block mb-0.5">Catatan Integrasi:</strong>
-                Pengindeksan pengetahuan untuk chatbot dan penonaktifan otomatis landing page publik berada di luar cakupan internal tahap ini dan membutuhkan integrasi lanjutan dari modul terkait.
+            {{-- Basis Pengetahuan AI (RAG Qdrant) (MP-04, CB-01) --}}
+            <div class="bg-white rounded-xl border border-[#E2E8F0] p-4 shadow-xs space-y-3">
+                <div class="flex items-center justify-between border-b border-[#E2E8F0] pb-2">
+                    <h3 class="font-bold text-xs sm:text-sm text-[#0F172A] flex items-center gap-1.5">
+                        <span>🤖 Basis Pengetahuan AI</span>
+                    </h3>
+                    <a href="{{ route('manajer_pemasaran.produk.pengetahuan.index', $produk) }}" class="text-xs font-semibold text-[#1D2F8C] hover:underline">Kelola & Upload</a>
+                </div>
+
+                <div class="text-xs space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[#64748B]">Dokumen Terindeks:</span>
+                        <span class="font-bold text-emerald-600">{{ $produk->knowledgeDocuments->where('status_indeks', 'terindeks')->count() }} berkas</span>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <span class="text-[#64748B]">Total Potongan Vektor:</span>
+                        <span class="font-semibold text-[#0F172A]">{{ $produk->knowledgeDocuments->sum('vektor_chunk_count') }} chunk</span>
+                    </div>
+
+                    @if($produk->knowledgeDocuments->isNotEmpty())
+                        <div class="pt-2 border-t border-[#E2E8F0] space-y-1.5">
+                            @foreach($produk->knowledgeDocuments->take(3) as $kdoc)
+                                <div class="p-2 rounded bg-[#F8FAFC] border border-[#E2E8F0] text-[11px] flex items-center justify-between">
+                                    <span class="truncate max-w-[170px] text-[#0F172A]" title="{{ $kdoc->judul }}">{{ $kdoc->judul }}</span>
+                                    <span class="px-1.5 py-0.2 rounded text-[10px] {{ $kdoc->isIndexed() ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800' }}">
+                                        {{ $kdoc->isIndexed() ? 'AI Ready' : $kdoc->status_indeks }}
+                                    </span>
+                                </div>
+                            @endforeach
+                        </div>
+                    @else
+                        <p class="text-[11px] text-[#64748B] pt-1">
+                            Belum ada dokumen yang diunggah. Unggah brosur PDF atau sinkronkan FAQ agar Chatbot AI siap menjawab pertanyaan prospek.
+                        </p>
+                    @endif
+
+                    <div class="pt-2">
+                        <a
+                            href="{{ route('manajer_pemasaran.produk.pengetahuan.index', $produk) }}"
+                            class="w-full block text-center px-3 py-1.5 text-xs font-semibold rounded-lg bg-[#EAF0FF] text-[#1D2F8C] hover:bg-[#d5e2ff] transition-colors"
+                        >
+                            + Unggah Dokumen / Sinkron FAQ
+                        </a>
+                    </div>
+                </div>
             </div>
         </div>
     </div>

@@ -20,6 +20,8 @@ class Settings(BaseSettings):
     DEFAULT_FAST_MODEL: str = "gemini/gemini-1.5-flash"
     DEFAULT_REASONING_MODEL: str = "gemini/gemini-1.5-flash"
     FALLBACK_MODEL: str = "gpt-4o-mini"
+    DAILY_LLM_BUDGET_USD: float = Field(default=10.0, description="Daily limit in USD for all LLM calls (RS-07, DB-06)")
+    USD_TO_IDR_RATE: float = Field(default=16000.0, description="Conversion rate USD to IDR")
 
     # API Keys
     OPENAI_API_KEY: Optional[str] = None

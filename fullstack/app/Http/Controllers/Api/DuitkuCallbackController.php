@@ -79,23 +79,6 @@ class DuitkuCallbackController extends Controller
                 }
             }
 
-            // Kirim notifikasi konfirmasi lunas otomatis ke WhatsApp pembeli via OutboundGateway (OP-03, BC-01)
-            if (!$wasAlreadyPaid && $order->lead && $order->lead->telepon) {
-                $productName = $order->product ? $order->product->nama : ($order->proposal ? $order->proposal->judul : 'Layanan Pilihan');
-                $nominal = number_format((float) $order->total_harga, 0, ',', '.');
-                $tipeKet = ($order->tipe_tagihan ?? 'lunas') === 'dp' ? 'UANG MUKA (DP)' : 'LUNAS';
-
-                $message = "🎉 *PEMBAYARAN TERKONFIRMASI ({$tipeKet})*\n\n" .
-                    "Halo Kak *{$order->lead->nama}*,\n" .
-                    "Pembayaran untuk pesanan *{$order->nomor_pesanan}* ({$productName}) sebesar *Rp {$nominal}* telah berhasil diterima sistem.\n\n" .
-                    "Status pesanan Anda kini *DIPROSES*. Bukti transaksi dan dokumen resmi telah dicatat ke sistem kami. Terima kasih atas kepercayaan Anda bersama Razen Smart Service!";
-
-                $gateway->kirimPesan($order->lead, 'whatsapp', $message, [
-                    'is_reply' => true,
-                    'sender_name' => 'Finance Gateway',
-                ]);
-            }
-
             Log::info("Pesanan {$order->nomor_pesanan} sukses dibayar via Duitku.");
         } else {
             $statusService->markAsFailed(

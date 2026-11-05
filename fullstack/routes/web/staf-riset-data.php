@@ -5,6 +5,7 @@ use App\Http\Controllers\StafRisetData\Duplikat\DuplikatController;
 use App\Http\Controllers\StafRisetData\Lead\LeadConsentController;
 use App\Http\Controllers\StafRisetData\Lead\LeadController;
 use App\Http\Controllers\StafRisetData\Lead\LeadImportController;
+use App\Http\Controllers\StafRisetData\Lead\PencarianLeadController;
 use App\Http\Controllers\StafRisetData\Perusahaan\PerusahaanController;
 use App\Http\Controllers\StafRisetData\Riset\PengajuanRisetController;
 use App\Http\Controllers\StafRisetData\Riset\RisetController;
@@ -26,6 +27,7 @@ Route::middleware('role:staf_riset_data,super_admin')->group(function () {
         Route::get('/{perusahaan:slug}', [PerusahaanController::class, 'show'])->name('show');
         Route::get('/{perusahaan:slug}/edit', [PerusahaanController::class, 'edit'])->name('edit');
         Route::put('/{perusahaan:slug}', [PerusahaanController::class, 'update'])->name('update');
+        Route::post('/{perusahaan:slug}/enrich', [PerusahaanController::class, 'enrich'])->name('enrich');
     });
 
     // Manajemen Prospek / Lead (LD-02, SG-01, SG-06)
@@ -42,6 +44,16 @@ Route::middleware('role:staf_riset_data,super_admin')->group(function () {
         Route::post('/import/batch/{uuid}/resume', [LeadImportController::class, 'resume'])->name('import.resume');
         Route::get('/import/failed-report', [LeadImportController::class, 'downloadFailed'])->name('import.download_failed');
         Route::get('/import/batch/{uuid}/failed-report', [LeadImportController::class, 'downloadFailedBatch'])->name('import.download_failed_batch');
+
+        // Pencarian Bisnis Google Places & Antrean Tinjau (LD-01, LD-03, LD-04)
+        Route::get('/pencarian', [PencarianLeadController::class, 'index'])->name('pencarian.index');
+        Route::post('/pencarian/cari', [PencarianLeadController::class, 'search'])->name('pencarian.search');
+        Route::post('/pencarian/scrape', [PencarianLeadController::class, 'scrapeUrl'])->name('pencarian.scrape');
+        Route::post('/pencarian/impor', [PencarianLeadController::class, 'importSelected'])->name('pencarian.import');
+        Route::post('/pencarian/{candidate}/abaikan', [PencarianLeadController::class, 'ignore'])->name('pencarian.ignore');
+
+        // OCR Ekstraksi Kartu Nama AI (LD-02)
+        Route::post('/scan-kartu', [LeadController::class, 'scanBusinessCard'])->name('scan_kartu');
 
         Route::get('/{lead:id_publik}', [LeadController::class, 'show'])->name('show');
         Route::get('/{lead:id_publik}/edit', [LeadController::class, 'edit'])->name('edit');
