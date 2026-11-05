@@ -54,6 +54,7 @@ Route::middleware('role:desainer_konten,manajer_pemasaran,super_admin')->group(f
     // 4. Peninjauan Kepatuhan Konten & Dispensasi Klaim (MP-08)
     Route::prefix('kepatuhan-konten')->name('kepatuhan_konten.')->group(function () {
         Route::get('/', [KepatuhanKontenController::class, 'index'])->name('index');
+        Route::post('/audit-realtime', [KepatuhanKontenController::class, 'auditRealtime'])->name('audit_realtime');
         Route::get('/{template}', [KepatuhanKontenController::class, 'show'])->name('show');
         Route::post('/{template}/check', [KepatuhanKontenController::class, 'check'])->name('check');
         Route::post('/{template}/review', [KepatuhanKontenController::class, 'recordReview'])->name('review');

@@ -87,6 +87,14 @@ class PublikasiTemplateController extends Controller
             ]);
         }
 
+        // LP-08: Pemeriksaan kepatuhan kebijakan periklanan & klaim sebelum terbit ke publik
+        $hasil = $this->kepatuhanService->periksa($template);
+        if (! $hasil['apakah_lolos'] && $template->status_kepatuhan !== 'exception_granted') {
+            return back()->withErrors([
+                'publikasi' => 'Materi tidak dapat dipublikasikan karena melanggar aturan klaim atau kebijakan periklanan tanpa dispensasi resmi.',
+            ]);
+        }
+
         // R07: Produk jeda dilarang dipublikasikan secara tidak sah
         if ($template->product && (bool) $template->product->apakah_dijeda) {
             return back()->withErrors([
