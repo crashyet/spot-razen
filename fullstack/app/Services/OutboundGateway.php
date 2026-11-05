@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Contracts\WhatsAppGatewayInterface;
 use App\Models\GlobalBlock;
 use App\Models\Lead;
 use App\Models\LeadConsent;
@@ -24,11 +25,24 @@ use Illuminate\Support\Facades\Log;
  */
 class OutboundGateway
 {
-    protected WhatsAppService $waService;
+    protected WhatsAppGatewayInterface $waGateway;
 
-    public function __construct(WhatsAppService $waService)
+    public function __construct(WhatsAppGatewayInterface $waGateway)
     {
-        $this->waService = $waService;
+        $this->waGateway = $waGateway;
+    }
+
+    /**
+     * Memeriksa apakah waktu saat ini berada di dalam jam operasional (08.00–20.00 WIB) (BC-01, BC-09).
+     */
+    public function isWithinOperatingHours(?string $channel = null): bool
+    {
+        $tz = config('smartservice.outbound.zona_waktu', 'Asia/Jakarta');
+        $now = Carbon::now($tz);
+        $startHour = (int) config('smartservice.outbound.jam_kerja_mulai', 8);
+        $endHour = (int) config('smartservice.outbound.jam_kerja_selesai', 20);
+
+        return ($now->hour >= $startHour && $now->hour < $endHour);
     }
 
     /**
@@ -65,6 +79,16 @@ class OutboundGateway
                 'code' => 'MISSING_PHONE',
                 'reason' => 'Prospek tidak memiliki nomor telepon atau format tidak valid.',
                 'details' => ['channel' => $channel],
+            ];
+        }
+
+        // 1b. Validasi Nomor Terdaftar di WhatsApp (SG-02)
+        if ($channel === 'whatsapp' && $lead->is_whatsapp_valid === false) {
+            return [
+                'allowed' => false,
+                'code' => 'INVALID_WHATSAPP_NUMBER',
+                'reason' => 'Nomor telepon teridentifikasi tidak terdaftar di WhatsApp.',
+                'details' => ['identifier' => $phone, 'channel' => 'whatsapp'],
             ];
         }
 
@@ -152,20 +176,18 @@ class OutboundGateway
         }
 
         // 4. Jam Kerja Operasional (08.00–20.00 WIB) (BC-01)
-        if (!$isReply) {
+        if (!$isReply && !$this->isWithinOperatingHours($channel)) {
             $tz = config('smartservice.outbound.zona_waktu', 'Asia/Jakarta');
             $now = Carbon::now($tz);
             $startHour = (int) config('smartservice.outbound.jam_kerja_mulai', 8);
             $endHour = (int) config('smartservice.outbound.jam_kerja_selesai', 20);
 
-            if ($now->hour < $startHour || $now->hour >= $endHour) {
-                return [
-                    'allowed' => false,
-                    'code' => 'OUTSIDE_OPERATING_HOURS',
-                    'reason' => "Pengiriman pesan di luar jam kerja yang diizinkan ({$startHour}.00–{$endHour}.00 {$tz}). Waktu saat ini: {$now->format('H:i')}.",
-                    'details' => ['current_hour' => $now->hour, 'start' => $startHour, 'end' => $endHour],
-                ];
-            }
+            return [
+                'allowed' => false,
+                'code' => 'OUTSIDE_OPERATING_HOURS',
+                'reason' => "Pengiriman pesan di luar jam kerja yang diizinkan ({$startHour}.00–{$endHour}.00 {$tz}). Waktu saat ini: {$now->format('H:i')}.",
+                'details' => ['current_hour' => $now->hour, 'start' => $startHour, 'end' => $endHour],
+            ];
         }
 
         // 5. Jendela 24 Jam WhatsApp (Customer Care Window)
@@ -264,7 +286,7 @@ class OutboundGateway
         if (!$validasi['allowed']) {
             Log::warning("Pesan keluar ditolak oleh OutboundGateway: [{$validasi['code']}] {$validasi['reason']} ke Lead #{$lead->id}");
 
-            // Catat log penolakan jika perlu
+            // Catat log penolakan
             ProspectInteraction::create([
                 'merek_id' => $lead->merek_id,
                 'prospek_id' => $lead->id,
@@ -289,7 +311,7 @@ class OutboundGateway
             $phone = $lead->telepon_ternormalisasi ?: ContactNormalizer::normalizePhone($lead->telepon);
             $instance = $options['instance'] ?? config('services.wa_service.default_instance', 'razen_main');
 
-            $result = $this->waService->sendTextMessage($phone, $content, $instance);
+            $result = $this->waGateway->sendTextMessage($phone, $content, $instance);
 
             if ($result['success'] ?? false) {
                 // Inkrementasi kuota harian
@@ -320,7 +342,7 @@ class OutboundGateway
             return [
                 'success' => false,
                 'code' => 'GATEWAY_ERROR',
-                'message' => $result['error'] ?? 'Gagal mengirim pesan melalui wa-service gateway.',
+                'message' => $result['error'] ?? 'Gagal mengirim pesan melalui WhatsApp gateway.',
                 'data' => $result,
             ];
         }
@@ -403,7 +425,7 @@ class OutboundGateway
             $fileName = $options['file_name'] ?? 'dokumen.pdf';
             $mediaType = $options['media_type'] ?? 'document';
 
-            $result = $this->waService->sendMediaMessage($phone, $mediaUrl, $caption, $fileName, $mediaType, $instance);
+            $result = $this->waGateway->sendMediaMessage($phone, $mediaUrl, $caption, $fileName, $mediaType, $instance);
 
             if ($result['success'] ?? false) {
                 $today = Carbon::today()->format('Y-m-d');
@@ -432,7 +454,7 @@ class OutboundGateway
             return [
                 'success' => false,
                 'code' => 'GATEWAY_ERROR',
-                'message' => $result['error'] ?? 'Gagal mengirim berkas media melalui wa-service.',
+                'message' => $result['error'] ?? 'Gagal mengirim berkas media melalui WhatsApp gateway.',
                 'data' => $result,
             ];
         }
@@ -443,5 +465,26 @@ class OutboundGateway
             'message' => "Saluran '{$channel}' belum didukung untuk media.",
             'data' => [],
         ];
+    }
+
+    /**
+     * Memvalidasi apakah nomor telepon target terdaftar di WhatsApp secara real-time (SG-02).
+     * Jika target adalah instance Model Lead, kolom is_whatsapp_valid akan diperbarui secara otomatis.
+     *
+     * @param Lead|string $target
+     * @param string|null $instance
+     * @return array ['registered' => bool, 'jid' => ?string, 'formatted_number' => string, 'error' => ?string]
+     */
+    public function validasiNomorWhatsApp(Lead|string $target, ?string $instance = null): array
+    {
+        $phone = $target instanceof Lead ? ($target->telepon_ternormalisasi ?: $target->telepon) : $target;
+        $result = $this->waGateway->verifyNumber($phone, $instance);
+
+        if ($target instanceof Lead && isset($result['registered'])) {
+            $target->is_whatsapp_valid = (bool) $result['registered'];
+            $target->saveQuietly();
+        }
+
+        return $result;
     }
 }

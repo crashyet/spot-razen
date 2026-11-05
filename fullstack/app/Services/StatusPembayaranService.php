@@ -36,13 +36,13 @@ class StatusPembayaranService
         'kedaluwarsa' => [],
     ];
 
-    /** Layanan pengiriman notifikasi WhatsApp opsional. */
-    protected ?WhatsAppService $waService;
+    /** Pintu gerbang pengiriman pesan keluar terpusat (Aturan Emas #2). */
+    protected ?OutboundGateway $outboundGateway;
 
     /** Inisialisasi dependensi layanan status pembayaran. */
-    public function __construct(?WhatsAppService $waService = null)
+    public function __construct(?OutboundGateway $outboundGateway = null)
     {
-        $this->waService = $waService;
+        $this->outboundGateway = $outboundGateway;
     }
 
     /** Memvalidasi apakah transisi status pesanan diizinkan. */
@@ -214,10 +214,10 @@ class StatusPembayaranService
         );
     }
 
-    /** Mengirim pesan notifikasi pelunasan WhatsApp jika nomor prospek tersedia. */
+    /** Mengirim pesan notifikasi pelunasan WhatsApp jika nomor prospek tersedia (Aturan Emas #2). */
     protected function sendWhatsAppNotification(Order $order): void
     {
-        if (!$this->waService || !$order->lead || empty($order->lead->telepon)) {
+        if (!$order->lead || empty($order->lead->telepon)) {
             return;
         }
 
@@ -228,7 +228,13 @@ class StatusPembayaranService
                 "Halo Kak *{$order->lead->nama}*,\n" .
                 "Pembayaran Anda untuk pesanan *{$order->nomor_pesanan}* ({$productName}) sebesar *Rp {$nominal}* telah BERHASIL dan LUNAS.\n\n" .
                 "Terima kasih atas pesanan Anda!";
-            $this->waService->sendTextMessage($order->lead->telepon, $msg);
+
+            $gateway = $this->outboundGateway ?: app(OutboundGateway::class);
+            $gateway->kirimPesan($order->lead, 'whatsapp', $msg, [
+                'is_reply' => true,
+                'is_template' => true,
+                'sender_name' => 'Notifikasi Pembayaran SPOT',
+            ]);
         } catch (\Throwable $e) {
             Log::warning("Pengiriman notifikasi WhatsApp pembayaran gagal: " . $e->getMessage());
         }

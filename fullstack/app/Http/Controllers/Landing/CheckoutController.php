@@ -7,8 +7,8 @@ use App\Models\Order;
 use App\Models\Product;
 use App\Services\CheckoutPesananService;
 use App\Services\DuitkuService;
+use App\Services\OutboundGateway;
 use App\Services\StatusPembayaranService;
-use App\Services\WhatsAppService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -21,7 +21,7 @@ class CheckoutController extends Controller
         Product $product,
         CheckoutPesananService $checkoutService,
         DuitkuService $duitku,
-        WhatsAppService $wa
+        OutboundGateway $outboundGateway
     ): RedirectResponse {
         $result = $checkoutService->validateAndProcessCheckout($request, $product);
         $order = $result['order'];
@@ -72,7 +72,7 @@ class CheckoutController extends Controller
             $paymentUrl .= (str_contains($paymentUrl, '?') ? '&' : '?') . 'token=' . urlencode($token);
         }
 
-        // Kirim notifikasi konfirmasi checkout via WhatsApp
+        // Kirim notifikasi konfirmasi checkout via OutboundGateway (Aturan Emas #2)
         $formattedPrice = number_format((float) $order->total_harga, 0, ',', '.');
         if (!empty($invoiceResult['qr_image_url'])) {
             $caption = "Halo Kak *{$lead->nama}*,\n" .
@@ -82,7 +82,13 @@ class CheckoutController extends Controller
                 "📲 *Pindai QRIS di atas* untuk pembayaran instan via GoPay, OVO, DANA, BCA, ShopeePay, atau m-Banking.\n\n" .
                 "Metode bayar lain / faktur:\n{$paymentUrl}\n\n" .
                 "Terima kasih!";
-            $wa->sendMediaMessage($validated['telepon'], $invoiceResult['qr_image_url'], $caption, 'qris.jpg', 'image');
+            $outboundGateway->kirimMedia($lead, 'whatsapp', $invoiceResult['qr_image_url'], $caption, [
+                'is_reply' => true,
+                'is_template' => true,
+                'file_name' => 'qris.jpg',
+                'media_type' => 'image',
+                'sender_name' => 'Konfirmasi Pesanan SPOT',
+            ]);
         } else {
             $vaInfo = !empty($invoiceResult['va_number']) ? "• Bank: *BCA Virtual Account*\n• No. VA: *{$invoiceResult['va_number']}*\n\n" : "";
             $msg = "Halo Kak *{$lead->nama}*,\n" .
@@ -92,7 +98,11 @@ class CheckoutController extends Controller
                 $vaInfo .
                 "Silakan selesaikan pembayaran melalui tautan berikut:\n{$paymentUrl}\n\n" .
                 "Terima kasih!";
-            $wa->sendTextMessage($validated['telepon'], $msg);
+            $outboundGateway->kirimPesan($lead, 'whatsapp', $msg, [
+                'is_reply' => true,
+                'is_template' => true,
+                'sender_name' => 'Konfirmasi Pesanan SPOT',
+            ]);
         }
 
         // Alihkan pembeli ke URL pembayaran resmi atau portal bayar aman

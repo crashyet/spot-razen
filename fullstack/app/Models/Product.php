@@ -222,6 +222,12 @@ class Product extends Model
         return $this->hasMany(ProductPipelineItem::class, 'produk_id');
     }
 
+    /** Relasi ke dokumen basis pengetahuan produk untuk RAG Chatbot (MP-04, CB-01). */
+    public function knowledgeDocuments(): HasMany
+    {
+        return $this->hasMany(ProductKnowledgeDocument::class, 'produk_id');
+    }
+
     /** Memastikan tahapan awal standar tersedia untuk produk ini. */
     public function ensureDefaultPipelineStages(): Collection
     {

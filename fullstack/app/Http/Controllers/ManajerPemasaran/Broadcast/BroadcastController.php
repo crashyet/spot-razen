@@ -8,8 +8,10 @@ use App\Models\Brand;
 use App\Models\BroadcastCampaign;
 use App\Models\MarketingTemplate;
 use App\Models\Segment;
+use App\Services\AIService;
 use App\Services\BroadcastWarmupService;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
@@ -164,5 +166,44 @@ class BroadcastController extends Controller
         }
 
         return back()->with('error', "Status kampanye saat ini ({$broadcast->status}) tidak dapat dijeda atau dilanjutkan.");
+    }
+
+    /**
+     * Menghasilkan saran variasi copy pesan broadcast menggunakan kecerdasan buatan (BC-06).
+     */
+    public function generateAiCopy(Request $request, AIService $aiService): JsonResponse
+    {
+        $validated = $request->validate([
+            'merek_id' => 'required|exists:merek,id',
+            'topik' => 'required|string|max:255',
+            'kanal' => 'nullable|in:whatsapp,email',
+            'nada' => 'nullable|string|in:persuasif,promo_terbatas,profesional,santai',
+            'cta' => 'nullable|string|max:255',
+        ]);
+
+        $brand = Brand::findOrFail($validated['merek_id']);
+
+        $payload = [
+            'brand_name' => $brand->nama,
+            'product_or_topic' => $validated['topik'],
+            'channel' => $validated['kanal'] ?? 'whatsapp',
+            'tone' => $validated['nada'] ?? 'persuasif',
+            'call_to_action' => $validated['cta'] ?? null,
+            'include_opt_out' => true,
+        ];
+
+        $result = $aiService->generateBroadcastCopy($payload);
+
+        if (!$result['success']) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Gagal memanggil asisten copywriting AI: ' . ($result['error'] ?? 'Terjadi kesalahan sistem.'),
+            ], 500);
+        }
+
+        return response()->json([
+            'success' => true,
+            'data' => $result['data'],
+        ]);
     }
 }

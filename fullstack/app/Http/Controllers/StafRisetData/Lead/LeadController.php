@@ -13,6 +13,7 @@ use App\Models\LeadBusiness;
 use App\Models\LeadConsent;
 use App\Models\LeadSource;
 use App\Models\Product;
+use App\Services\AIService;
 use App\Support\DuplicateDetector;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -245,5 +246,32 @@ class LeadController extends Controller
         );
 
         return redirect()->route('staf_riset_data.lead.index')->with('status', "Data prospek '{$name}' berhasil dihapus.");
+    }
+
+    /** Mengekstrak data kontak kartu nama via AI OCR (LD-02). */
+    public function scanBusinessCard(Request $request, AIService $aiService): \Illuminate\Http\JsonResponse
+    {
+        $request->validate([
+            'image' => ['required', 'file', 'image', 'max:5120'],
+        ]);
+
+        $file = $request->file('image');
+        $base64 = base64_encode(file_get_contents($file->getRealPath()));
+        $mime = $file->getMimeType() ?: 'image/jpeg';
+        $brandId = $request->user()->brands()->first()?->id ?: 1;
+
+        $result = $aiService->extractBusinessCard($base64, $mime, $brandId);
+
+        if (!$result['success']) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Gagal membaca kartu nama: ' . ($result['error'] ?? 'Terjadi kesalahan sistem'),
+            ], 422);
+        }
+
+        return response()->json([
+            'success' => true,
+            'data' => $result['data'],
+        ]);
     }
 }

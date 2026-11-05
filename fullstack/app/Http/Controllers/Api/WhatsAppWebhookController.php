@@ -222,7 +222,14 @@ class WhatsAppWebhookController extends Controller
                     "📲 *Pindai QRIS di atas* untuk pembayaran instan via GoPay, OVO, DANA, BCA, ShopeePay, atau m-Banking.\n\n" .
                     "Tautan pembayaran bank lain & faktur resmi:\n👉 {$paymentUrl}\n\n" .
                     "Pembayaran otomatis terverifikasi!";
-                $wa->sendMediaMessage($senderJid, $qrImageUrl, $caption, 'qris-pembayaran.jpg', 'image', $instance);
+                $outboundGateway->kirimMedia($lead, 'whatsapp', $qrImageUrl, $caption, [
+                    'is_reply' => true,
+                    'is_template' => true,
+                    'instance' => $instance,
+                    'file_name' => 'qris-pembayaran.jpg',
+                    'media_type' => 'image',
+                    'sender_name' => 'Sistem Pemesanan SPOT',
+                ]);
             } else {
                 $vaText = $vaNumber ? "• Bank: *BCA Virtual Account*\n• No. Rekening VA: *{$vaNumber}*\n\n💡 _Salin nomor VA di atas untuk bayar cepat via m-Banking/ATM BCA._\n\n" : "";
                 $orderReply = "Terima kasih Kak {$lead->nama}! Pesanan untuk *{$detailLayanan}* berhasil dibuat.\n\n" .
@@ -231,7 +238,12 @@ class WhatsAppWebhookController extends Controller
                     $vaText .
                     "Pilihan pembayaran bank lain & kartu kredit:\n👉 {$paymentUrl}\n\n" .
                     "Pembayaran otomatis terverifikasi!";
-                $wa->sendTextMessage($senderJid, $orderReply, $instance);
+                $outboundGateway->kirimPesan($lead, 'whatsapp', $orderReply, [
+                    'is_reply' => true,
+                    'is_template' => true,
+                    'instance' => $instance,
+                    'sender_name' => 'Sistem Pemesanan SPOT',
+                ]);
             }
 
             return response()->json([

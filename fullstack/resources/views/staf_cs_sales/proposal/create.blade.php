@@ -39,6 +39,7 @@
         'approvedResearches' => $approvedResearches,
         'availableProducts' => $availableProducts,
         'availableSales' => $availableSales,
+        'proposalTemplates' => $proposalTemplates ?? collect(),
     ])
 </div>
 @endsection

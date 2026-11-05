@@ -18,14 +18,25 @@
                             Ditemukan Pelanggaran Klaim
                         </span>
                     @endif
+
+                    @if(isset($hasilPemeriksaan['skor_risiko_ai']))
+                        @php
+                            $score = $hasilPemeriksaan['skor_risiko_ai'];
+                            $badgeClass = $score < 20 ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : ($score < 50 ? 'bg-amber-50 text-amber-700 border-amber-200' : 'bg-red-50 text-red-700 border-red-200');
+                        @endphp
+                        <span class="px-2.5 py-1 rounded-full text-xs font-bold border {{ $badgeClass }}">
+                            Skor Risiko AI: {{ $score }}/100
+                        </span>
+                    @endif
+
                     <span class="text-xs text-[#64748B]">
-                        {{ $hasilPemeriksaan['total_aturan_diperiksa'] }} dokumen aturan merek diperiksa
+                        {{ $hasilPemeriksaan['total_aturan_diperiksa'] ?? 0 }} aturan merek diperiksa
                     </span>
                 </div>
             </div>
 
             <div class="text-xs text-[#64748B]">
-                <div>Merek: <strong class="text-[#0F172A]">{{ $template->brand->nama_merek ?? '-' }}</strong></div>
+                <div>Merek: <strong class="text-[#0F172A]">{{ $template->brand->nama ?? $template->brand->nama_merek ?? '-' }}</strong></div>
                 <div>Status Template: <strong class="text-[#0F172A]">{{ ucfirst(str_replace('_', ' ', $template->status)) }}</strong></div>
             </div>
         </div>
@@ -33,10 +44,10 @@
 
     {{-- Rincian Hasil Pemindaian Otomatis --}}
     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-        {{-- Temuan Klaim Terlarang --}}
+        {{-- Temuan Klaim Terlarang & Pelanggaran Regulasi AI --}}
         <div class="bg-white border border-[#E2E8F0] rounded-xl p-5 shadow-xs">
             <h2 class="text-sm font-bold text-[#0F172A] mb-3 flex items-center justify-between">
-                <span>Temuan Klaim Terlarang</span>
+                <span>Temuan Klaim Terlarang (Merek & AI)</span>
                 <span class="px-2 py-0.5 rounded text-xs font-bold {{ empty($hasilPemeriksaan['frasa_terlarang_ditemukan']) ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700' }}">
                     {{ count($hasilPemeriksaan['frasa_terlarang_ditemukan']) }} Temuan
                 </span>
@@ -52,6 +63,11 @@
                         <div class="p-3 rounded-lg bg-rose-50 border border-rose-200 text-xs">
                             <div class="font-bold text-rose-900">"{{ $t['frasa'] }}"</div>
                             <div class="text-[11px] text-rose-700 mt-0.5">Sumber Aturan: {{ $t['sumber_aturan'] }}</div>
+                            @if(!empty($t['suggested_fix']))
+                                <div class="text-[11px] text-slate-700 mt-1 font-medium bg-white/70 p-1.5 rounded border border-rose-100">
+                                    💡 Saran Perbaikan: {{ $t['suggested_fix'] }}
+                                </div>
+                            @endif
                         </div>
                     @endforeach
                 </div>
@@ -83,4 +99,19 @@
             @endif
         </div>
     </div>
+
+    {{-- Rekomendasi Perbaikan Teks Otomatis dari AI --}}
+    @if(!empty($hasilPemeriksaan['saran_revisi_ai']))
+        <div class="bg-white border border-[#E2E8F0] rounded-xl p-5 shadow-xs space-y-2">
+            <h3 class="text-sm font-bold text-[#1D2F8C] flex items-center gap-1.5">
+                <span>🤖 Rekomendasi Revisi Konten Otomatis (AI Compliance Fix)</span>
+            </h3>
+            <p class="text-xs text-[#64748B]">
+                Berikut adalah draf teks yang telah disesuaikan agar lolos audit kepatuhan kebijakan periklanan Meta & regulasi perizinan:
+            </p>
+            <div class="p-3.5 rounded-lg bg-[#F8FAFC] border border-[#CBD5E1] font-mono text-xs text-[#0F172A] whitespace-pre-line leading-relaxed">
+                {{ $hasilPemeriksaan['saran_revisi_ai'] }}
+            </div>
+        </div>
+    @endif
 </div>

@@ -5,6 +5,7 @@ from typing import List, Dict, Any, Optional
 import httpx
 from app.core.config import settings
 from app.schemas.common import TokenUsage
+from app.services.budget_service import budget_service
 
 logger = logging.getLogger("razen.ai.llm")
 
@@ -53,20 +54,34 @@ class LLMService:
         model: Optional[str] = None,
         temperature: float = 0.2,
         max_tokens: int = 1500,
-        response_format: Optional[Dict[str, str]] = None
+        response_format: Optional[Dict[str, str]] = None,
+        service_name: str = "general",
+        brand_id: Optional[str] = None
     ) -> Dict[str, Any]:
         """
         Unified completion call supporting direct Google Gemini API,
-        OpenAI API, LiteLLM, or fallback simulation.
+        OpenAI API, LiteLLM, or fallback simulation with Daily Budget Guard (RS-07).
         """
         selected_model = model or settings.DEFAULT_FAST_MODEL
         clean_model = self._clean_model_name(selected_model)
+
+        # 0. Daily LLM Budget Protection Check (RS-07)
+        if budget_service.is_budget_exceeded():
+            logger.warning(
+                f"Panggilan LLM ditolak: Kuota anggaran harian (${budget_service.get_daily_budget_usd():.2f} USD) telah tercapai. "
+                "Beralih otomatis ke Fallback Heuristik."
+            )
+            sim_res = self._generate_simulated_response(messages, selected_model)
+            budget_service.record_usage(service_name=service_name, token_usage=sim_res["token_usage"], brand_id=brand_id, model_name=clean_model)
+            return sim_res
 
         # 1. Native Gemini API Call
         if settings.GEMINI_API_KEY and not self.is_placeholder_key(settings.GEMINI_API_KEY):
             try:
                 res = await self._call_gemini_api(clean_model, messages, temperature, max_tokens)
                 if res and res.get("content"):
+                    if "token_usage" in res and res["token_usage"]:
+                        budget_service.record_usage(service_name=service_name, token_usage=res["token_usage"], brand_id=brand_id, model_name=clean_model)
                     return res
             except Exception as e:
                 logger.error(f"Error calling Gemini API: {e}", exc_info=True)
@@ -76,6 +91,8 @@ class LLMService:
             try:
                 res = await self._call_openai_api(clean_model, messages, temperature, max_tokens)
                 if res and res.get("content"):
+                    if "token_usage" in res and res["token_usage"]:
+                        budget_service.record_usage(service_name=service_name, token_usage=res["token_usage"], brand_id=brand_id, model_name=clean_model)
                     return res
             except Exception as e:
                 logger.error(f"Error calling OpenAI API: {e}", exc_info=True)
@@ -97,20 +114,25 @@ class LLMService:
                 usage = res.usage
                 total_tokens = usage.total_tokens if usage else 150
                 cost_idr = round((total_tokens / 1_000_000.0) * 0.20 * USD_TO_IDR, 2)
+                t_usage = TokenUsage(
+                    prompt_tokens=usage.prompt_tokens if usage else 100,
+                    completion_tokens=usage.completion_tokens if usage else 50,
+                    total_tokens=total_tokens,
+                    estimated_cost_idr=cost_idr
+                )
+                budget_service.record_usage(service_name=service_name, token_usage=t_usage, brand_id=brand_id, model_name=clean_model)
+
                 return {
                     "content": content,
-                    "token_usage": TokenUsage(
-                        prompt_tokens=usage.prompt_tokens if usage else 100,
-                        completion_tokens=usage.completion_tokens if usage else 50,
-                        total_tokens=total_tokens,
-                        estimated_cost_idr=cost_idr
-                    )
+                    "token_usage": t_usage
                 }
             except Exception as e:
                 logger.warning(f"LiteLLM call failed: {e}")
 
         # 4. Simulation fallback if no real keys
-        return self._generate_simulated_response(messages, selected_model)
+        sim_res = self._generate_simulated_response(messages, selected_model)
+        budget_service.record_usage(service_name=service_name, token_usage=sim_res["token_usage"], brand_id=brand_id, model_name=clean_model)
+        return sim_res
 
     async def _call_gemini_api(
         self,

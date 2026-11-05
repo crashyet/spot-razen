@@ -9,7 +9,13 @@ class AppServiceProvider extends ServiceProvider
     /** Register any application services. */
     public function register(): void
     {
-        //
+        $this->app->singleton(\App\Contracts\WhatsAppGatewayInterface::class, function ($app) {
+            return $app->make(\App\Services\WhatsAppManager::class);
+        });
+
+        $this->app->singleton(\App\Services\LeadDiscovery\LeadDiscoveryManager::class, function ($app) {
+            return new \App\Services\LeadDiscovery\LeadDiscoveryManager();
+        });
     }
 
     /** Bootstrap any application services. */

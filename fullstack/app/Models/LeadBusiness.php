@@ -21,6 +21,8 @@ class LeadBusiness extends Model
     {
         return [
             'atribut_khusus' => 'array',
+            'data_pengayaan' => 'array',
+            'bidang_manual' => 'array',
         ];
     }
 
@@ -92,5 +94,22 @@ class LeadBusiness extends Model
             'besar', 'large', 'enterprise' => 'Besar / Korporasi',
             default => $this->skala ? ucfirst((string) $this->skala) : 'Belum Ditentukan',
         };
+    }
+
+    /** Memeriksa apakah suatu bidang telah diisi secara manual oleh staf (SG-03). */
+    public function isManuallyFilled(string $field): bool
+    {
+        $manualFields = (array) ($this->bidang_manual ?? []);
+        return in_array($field, $manualFields, true);
+    }
+
+    /** Menandai bidang sebagai diisi manual agar tidak tertimpa pengayaan otomatis (SG-03). */
+    public function markFieldAsManual(string $field): void
+    {
+        $manualFields = (array) ($this->bidang_manual ?? []);
+        if (!in_array($field, $manualFields, true)) {
+            $manualFields[] = $field;
+            $this->bidang_manual = $manualFields;
+        }
     }
 }

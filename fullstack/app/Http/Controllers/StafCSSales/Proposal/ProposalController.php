@@ -116,12 +116,20 @@ class ProposalController extends Controller
                 ->get()
             : collect();
 
+        $proposalTemplates = $brandId
+            ? \App\Models\MarketingTemplate::where('merek_id', $brandId)
+                ->whereIn('kategori', ['seksi_proposal', 'landing_page'])
+                ->whereIn('status', ['approved', 'aktif'])
+                ->get(['id', 'judul', 'kategori', 'isi_konten', 'tajuk_utama'])
+            : collect();
+
         return view('staf_cs_sales.proposal.create', compact(
             'selectedLead',
             'selectedResearch',
             'approvedResearches',
             'availableProducts',
-            'availableSales'
+            'availableSales',
+            'proposalTemplates'
         ));
     }
 
@@ -210,7 +218,12 @@ class ProposalController extends Controller
             ->whereHas('brands', fn ($q) => $q->where('merek.id', $proposal->brand_id))
             ->get();
 
-        return view('staf_cs_sales.proposal.edit', compact('proposal', 'availableProducts', 'availableSales'));
+        $proposalTemplates = \App\Models\MarketingTemplate::where('merek_id', $proposal->brand_id)
+            ->whereIn('kategori', ['seksi_proposal', 'landing_page'])
+            ->whereIn('status', ['approved', 'aktif'])
+            ->get(['id', 'judul', 'kategori', 'isi_konten', 'tajuk_utama']);
+
+        return view('staf_cs_sales.proposal.edit', compact('proposal', 'availableProducts', 'availableSales', 'proposalTemplates'));
     }
 
     /** Memperbarui draf proposal penawaran dan rincian item produk. */

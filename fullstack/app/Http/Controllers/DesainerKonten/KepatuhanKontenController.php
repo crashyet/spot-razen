@@ -70,6 +70,29 @@ class KepatuhanKontenController extends Controller
         return back()->with('pesan_sukses', $pesan);
     }
 
+    /** Menjalankan audit kepatuhan teks konten secara real-time via API/AJAX untuk editor draf (MP-08, LP-08). */
+    public function auditRealtime(Request $request): \Illuminate\Http\JsonResponse
+    {
+        $validated = $request->validate([
+            'content_text' => ['required', 'string', 'max:50000'],
+            'channel' => ['nullable', 'string', 'in:WHATSAPP_BROADCAST,LANDING_PAGE,META_ADS,PROPOSAL'],
+            'product_category' => ['nullable', 'string', 'max:100'],
+            'brand_id' => ['nullable', 'integer'],
+        ]);
+
+        $result = $this->kepatuhanService->auditText(
+            $validated['content_text'],
+            $validated['channel'] ?? 'WHATSAPP_BROADCAST',
+            $validated['product_category'] ?? null,
+            $validated['brand_id'] ?? null
+        );
+
+        return response()->json([
+            'status' => 'SUCCESS',
+            'data' => $result,
+        ]);
+    }
+
     /** Mencatat keputusan peninjauan resmi atau dispensasi pengecualian klaim (MP-08). */
     public function recordReview(Request $request, MarketingTemplate $template): RedirectResponse
     {

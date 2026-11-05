@@ -6,7 +6,11 @@ from app.api.v1.endpoints import (
     chat,
     proposal,
     compliance,
-    analytics
+    analytics,
+    budget,
+    ocr,
+    segment,
+    broadcast
 )
 
 api_router = APIRouter()
@@ -21,3 +25,7 @@ api_router.include_router(chat.router, prefix="/api/v1/ai/chat", tags=["AI Conve
 api_router.include_router(proposal.router, prefix="/api/v1/ai/proposal", tags=["AI Proposal Synthesis"])
 api_router.include_router(compliance.router, prefix="/api/v1/ai/compliance", tags=["AI Compliance Audit"])
 api_router.include_router(analytics.router, prefix="/api/v1/ai/analytics", tags=["AI Quality Analytics"])
+api_router.include_router(budget.router, prefix="/api/v1/ai/budget", tags=["AI Budget & Cost Control"])
+api_router.include_router(ocr.router, prefix="/api/v1/ai/lead", tags=["AI Lead OCR"])
+api_router.include_router(segment.router, prefix="/api/v1/ai/segment", tags=["AI Segment Suggestion"])
+api_router.include_router(broadcast.router, prefix="/api/v1/ai/broadcast", tags=["AI Broadcast Copywriting"])
