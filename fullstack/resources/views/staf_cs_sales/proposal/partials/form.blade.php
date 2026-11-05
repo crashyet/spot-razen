@@ -7,6 +7,7 @@
     $approvedResearches = $approvedResearches ?? collect();
     $availableProducts = $availableProducts ?? collect();
     $availableSales = $availableSales ?? collect();
+    $proposalTemplates = $proposalTemplates ?? collect();
 
     $targetLead = $isEdit ? $proposal->lead : $selectedLead;
     $targetResearch = $isEdit ? $proposal->research : $selectedResearch;
@@ -146,7 +147,20 @@
                 </div>
 
                 <div class="sm:col-span-2">
-                    <label for="executive_summary" class="block text-xs font-semibold text-[#0F172A] mb-1.5">Ringkasan Eksekutif Solusi</label>
+                    <div class="flex items-center justify-between mb-1.5">
+                        <label for="executive_summary" class="block text-xs font-semibold text-[#0F172A]">Ringkasan Eksekutif Solusi</label>
+                        @if($proposalTemplates->isNotEmpty())
+                            <div class="flex items-center gap-1.5">
+                                <span class="text-[10px] text-slate-400">Template (PR-01):</span>
+                                <select onchange="applySectionTemplate(this, 'executive_summary')" class="text-[11px] py-0.5 px-2 rounded-lg border border-slate-200 bg-slate-50 text-slate-700">
+                                    <option value="">Pilih Template Desainer...</option>
+                                    @foreach($proposalTemplates as $pt)
+                                        <option value="{{ $pt->isi_konten }}">{{ $pt->judul }} ({{ $pt->kategori }})</option>
+                                    @endforeach
+                                </select>
+                            </div>
+                        @endif
+                    </div>
                     <textarea
                         name="executive_summary"
                         id="executive_summary"
@@ -157,7 +171,20 @@
                 </div>
 
                 <div class="sm:col-span-2">
-                    <label for="terms_and_conditions" class="block text-xs font-semibold text-[#0F172A] mb-1.5">Syarat & Ketentuan Pembayaran</label>
+                    <div class="flex items-center justify-between mb-1.5">
+                        <label for="terms_and_conditions" class="block text-xs font-semibold text-[#0F172A]">Syarat & Ketentuan Pembayaran</label>
+                        @if($proposalTemplates->isNotEmpty())
+                            <div class="flex items-center gap-1.5">
+                                <span class="text-[10px] text-slate-400">Template (PR-01):</span>
+                                <select onchange="applySectionTemplate(this, 'terms_and_conditions')" class="text-[11px] py-0.5 px-2 rounded-lg border border-slate-200 bg-slate-50 text-slate-700">
+                                    <option value="">Pilih Template Desainer...</option>
+                                    @foreach($proposalTemplates as $pt)
+                                        <option value="{{ $pt->isi_konten }}">{{ $pt->judul }} ({{ $pt->kategori }})</option>
+                                    @endforeach
+                                </select>
+                            </div>
+                        @endif
+                    </div>
                     <textarea
                         name="terms_and_conditions"
                         id="terms_and_conditions"
@@ -265,4 +292,13 @@
             'targetResearch' => $targetResearch,
         ])
     </template>
+    <script>
+        function applySectionTemplate(selectEl, targetId) {
+            if (!selectEl || !selectEl.value) return;
+            const targetEl = document.getElementById(targetId);
+            if (targetEl) {
+                targetEl.value = selectEl.value;
+            }
+        }
+    </script>
 @endif
