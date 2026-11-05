@@ -123,7 +123,12 @@ class PerusahaanController extends Controller
         $user = $request->user();
         $before = $perusahaan->only(['name', 'industry_category', 'scale', 'phone', 'email', 'city']);
 
-        $perusahaan->update($request->validated());
+        $data = $request->validated();
+        foreach (array_keys($data) as $field) {
+            $perusahaan->markFieldAsManual($field);
+        }
+
+        $perusahaan->update($data);
 
         AuditLog::record(
             action: 'update_lead_business',
@@ -135,5 +140,22 @@ class PerusahaanController extends Controller
 
         return redirect()->route('staf_riset_data.perusahaan.index')
             ->with('status', "Data perusahaan '{$perusahaan->name}' berhasil diperbarui.");
+    }
+
+    /** Menjalankan pengayaan data otomatis dari sumber web publik dan direktori (SG-03). */
+    public function enrich(Request $request, LeadBusiness $perusahaan, \App\Services\PengayaanDataService $enrichmentService): RedirectResponse
+    {
+        $this->authorize('update', $perusahaan);
+
+        $result = $enrichmentService->enrichBusiness($perusahaan);
+
+        AuditLog::record(
+            action: 'enrich_lead_business',
+            auditable: $perusahaan,
+            description: "Pengayaan data otomatis entitas bisnis '{$perusahaan->nama}' (SG-03)",
+            newValues: $result['data_pengayaan'] ?? []
+        );
+
+        return back()->with('status', "Pengayaan data perusahaan '{$perusahaan->nama}' berhasil dijalankan.");
     }
 }
