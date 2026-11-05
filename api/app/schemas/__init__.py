@@ -17,6 +17,18 @@ from app.schemas.compliance import (
 from app.schemas.analytics import (
     ScoreChatRequest, ScoreChatResponse, DimensionScore
 )
+from app.schemas.budget import (
+    BudgetStatusResponse, SetBudgetRequest, SetBudgetResponse
+)
+from app.schemas.ocr import (
+    BusinessCardOCRRequest, BusinessCardOCRResponse
+)
+from app.schemas.segment_suggestion import (
+    ProductMarketFitRequest, SegmentSuggestionItem, ProductMarketFitResponse
+)
+from app.schemas.broadcast import (
+    BroadcastCopyRequest, BroadcastCopyOption, BroadcastCopyResponse
+)
 
 __all__ = [
     "TokenUsage",
@@ -45,4 +57,12 @@ __all__ = [
     "ScoreChatRequest",
     "ScoreChatResponse",
     "DimensionScore",
+    "BudgetStatusResponse",
+    "SetBudgetRequest",
+    "SetBudgetResponse",
+    "BusinessCardOCRRequest",
+    "BusinessCardOCRResponse",
+    "ProductMarketFitRequest",
+    "SegmentSuggestionItem",
+    "ProductMarketFitResponse",
 ]

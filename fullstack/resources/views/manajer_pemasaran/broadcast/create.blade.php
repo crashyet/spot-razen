@@ -100,11 +100,20 @@
 
         {{-- Pesan Broadcast --}}
         <div>
-            <div class="flex items-center justify-between mb-1.5">
-                <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider">
-                    Isi Pesan Siaran <span class="text-rose-500">*</span>
-                </label>
-                <div class="flex gap-1">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-1.5">
+                <div class="flex items-center gap-2">
+                    <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider">
+                        Isi Pesan Siaran <span class="text-rose-500">*</span>
+                    </label>
+                    <button
+                        type="button"
+                        onclick="openAiCopyModal()"
+                        class="px-2.5 py-0.5 text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 rounded-lg flex items-center gap-1 transition"
+                    >
+                        <span>✨ Saran AI (BC-06)</span>
+                    </button>
+                </div>
+                <div class="flex flex-wrap gap-1">
                     <button type="button" onclick="insertTag('{nama}')" class="px-2 py-0.5 text-[11px] bg-slate-100 hover:bg-slate-200 text-slate-700 rounded font-mono">+ {nama}</button>
                     <button type="button" onclick="insertTag('{merek}')" class="px-2 py-0.5 text-[11px] bg-slate-100 hover:bg-slate-200 text-slate-700 rounded font-mono">+ {merek}</button>
                     <button type="button" onclick="insertTag('{perusahaan}')" class="px-2 py-0.5 text-[11px] bg-slate-100 hover:bg-slate-200 text-slate-700 rounded font-mono">+ {perusahaan}</button>
@@ -185,6 +194,64 @@
         </div>
     </form>
 
+    {{-- Modal AI Copywriting Assistant (BC-06) --}}
+    <div id="aiCopyModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-xl rounded-2xl shadow-xl border border-slate-200 overflow-hidden flex flex-col max-h-[90vh]">
+            <div class="p-4 sm:p-5 border-b border-slate-100 flex items-center justify-between bg-slate-50">
+                <div class="flex items-center gap-2">
+                    <span class="p-2 rounded-lg bg-indigo-600 text-white">✨</span>
+                    <div>
+                        <h3 class="text-sm font-bold text-slate-900">Asisten Copywriting Siaran AI (BC-06)</h3>
+                        <p class="text-xs text-slate-500">Hasilkan variasi pesan persuasif dengan kepatuhan anti-spam.</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeAiCopyModal()" class="text-slate-400 hover:text-slate-600 p-1 text-lg leading-none">&times;</button>
+            </div>
+
+            <div class="p-5 space-y-4 overflow-y-auto">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Topik Pesan atau Produk Promosi <span class="text-rose-500">*</span></label>
+                        <input type="text" id="ai_topik" placeholder="Misal: Diskon Konsultasi Legalitas & ERP Akhir Tahun" class="w-full text-xs border border-slate-300 rounded-lg p-2 focus:ring-1 focus:ring-indigo-600">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Gaya Bahasa (Tone)</label>
+                        <select id="ai_nada" class="w-full text-xs border border-slate-300 rounded-lg p-2 focus:ring-1 focus:ring-indigo-600 bg-white">
+                            <option value="persuasif">Persuasif & Bersahabat</option>
+                            <option value="promo_terbatas">Penawaran Mendesak (Urgent Promo)</option>
+                            <option value="profesional">Formal & Profesional B2B</option>
+                            <option value="santai">Santai & Ringan</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Panggilan Aksi (CTA)</label>
+                        <input type="text" id="ai_cta" placeholder="Misal: Balas 'MINAT' untuk klaim voucher" class="w-full text-xs border border-slate-300 rounded-lg p-2 focus:ring-1 focus:ring-indigo-600">
+                    </div>
+                </div>
+
+                <div class="flex justify-end">
+                    <button type="button" onclick="requestAiVariations()" id="btnGenerateAi" class="px-4 py-2 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl shadow-xs transition flex items-center gap-1.5">
+                        <span>✨ Hasilkan Ide Variasi AI</span>
+                    </button>
+                </div>
+
+                <div id="aiLoadingIndicator" class="hidden py-6 text-center text-xs text-indigo-700 font-semibold">
+                    <div class="inline-block animate-spin w-5 h-5 border-2 border-indigo-600 border-t-transparent rounded-full mb-2"></div>
+                    <div>Sedang menyusun naskah pesan dengan AI Engine...</div>
+                </div>
+
+                <div id="aiVariationsList" class="hidden space-y-3 pt-2 border-t border-slate-100">
+                    <span class="text-xs font-bold text-slate-700 block">Pilih Salah Satu Variasi di Bawah:</span>
+                    <div id="variationsContainer" class="space-y-2.5"></div>
+                </div>
+            </div>
+
+            <div class="p-3 bg-slate-50 border-t border-slate-100 flex justify-end">
+                <button type="button" onclick="closeAiCopyModal()" class="px-3.5 py-1.5 text-xs text-slate-600 font-semibold hover:text-slate-900">Tutup</button>
+            </div>
+        </div>
+    </div>
+
 </div>
 
 <script>
@@ -204,6 +271,93 @@
         const content = selected.getAttribute('data-content');
         if (content) {
             document.getElementById('pesan_area').value = content;
+        }
+    }
+
+    function openAiCopyModal() {
+        document.getElementById('aiCopyModal').classList.remove('hidden');
+    }
+
+    function closeAiCopyModal() {
+        document.getElementById('aiCopyModal').classList.add('hidden');
+    }
+
+    async function requestAiVariations() {
+        const merekSelect = document.querySelector('select[name="merek_id"]');
+        const merekId = merekSelect ? merekSelect.value : null;
+        const kanalSelect = document.querySelector('select[name="kanal"]');
+        const kanal = kanalSelect ? kanalSelect.value : 'whatsapp';
+        const topik = document.getElementById('ai_topik').value.trim();
+        const nada = document.getElementById('ai_nada').value;
+        const cta = document.getElementById('ai_cta').value.trim();
+
+        if (!merekId) {
+            alert('Silakan pilih Merek / Brand terlebih dahulu pada form utama.');
+            closeAiCopyModal();
+            return;
+        }
+
+        if (!topik) {
+            alert('Harap isi topik pesan atau produk promosi.');
+            return;
+        }
+
+        const btn = document.getElementById('btnGenerateAi');
+        const loading = document.getElementById('aiLoadingIndicator');
+        const listDiv = document.getElementById('aiVariationsList');
+        const container = document.getElementById('variationsContainer');
+
+        btn.disabled = true;
+        loading.classList.remove('hidden');
+        listDiv.classList.add('hidden');
+        container.innerHTML = '';
+
+        try {
+            const resp = await fetch('{{ route('manajer_pemasaran.broadcast.generate-ai-copy') }}', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                    'Accept': 'application/json'
+                },
+                body: JSON.stringify({
+                    merek_id: merekId,
+                    topik: topik,
+                    kanal: kanal,
+                    nada: nada,
+                    cta: cta
+                })
+            });
+
+            const res = await resp.json();
+            if (res.success && res.data && res.data.variations) {
+                res.data.variations.forEach((variant, idx) => {
+                    const card = document.createElement('div');
+                    card.className = 'p-3 rounded-xl border border-slate-200 bg-slate-50 hover:bg-indigo-50/50 hover:border-indigo-200 transition text-xs space-y-1.5';
+                    card.innerHTML = `
+                        <div class="flex items-center justify-between">
+                            <strong class="font-bold text-slate-800">${variant.title}</strong>
+                            <button type="button" class="btn-use-var px-2.5 py-1 text-[11px] font-bold bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition">
+                                Gunakan Naskah Ini &rarr;
+                            </button>
+                        </div>
+                        <pre class="font-mono text-[11px] text-slate-600 whitespace-pre-wrap bg-white p-2.5 rounded-lg border border-slate-200">${variant.content}</pre>
+                    `;
+                    card.querySelector('.btn-use-var').addEventListener('click', () => {
+                        document.getElementById('pesan_area').value = variant.content;
+                        closeAiCopyModal();
+                    });
+                    container.appendChild(card);
+                });
+                listDiv.classList.remove('hidden');
+            } else {
+                alert('Gagal membuat variasi: ' + (res.message || 'Respons tidak valid'));
+            }
+        } catch (err) {
+            alert('Terjadi kesalahan jaringan atau server.');
+        } finally {
+            btn.disabled = false;
+            loading.classList.add('hidden');
         }
     }
 </script>
