@@ -36,6 +36,8 @@ Route::middleware('role:staf_cs_sales,super_admin')->group(function () {
         Route::post('/{lead:id_publik}/send', [\App\Http\Controllers\StafCSSales\Inbox\ChatInboxController::class, 'send'])->name('send');
         Route::match(['post', 'patch'], '/{lead:id_publik}/status', [\App\Http\Controllers\StafCSSales\Inbox\ChatInboxController::class, 'updateStatus'])->name('status');
         Route::post('/{lead:id_publik}/orders/{order}/remind', [\App\Http\Controllers\StafCSSales\Inbox\ChatInboxController::class, 'remindOrder'])->name('remind_order');
+        Route::post('/{lead:id_publik}/ai-draft', [\App\Http\Controllers\StafCSSales\Inbox\ChatInboxController::class, 'generateAiDraft'])->name('ai_draft');
+        Route::post('/{lead:id_publik}/correct-ai', [\App\Http\Controllers\StafCSSales\Inbox\ChatInboxController::class, 'correctAiAnswer'])->name('correct_ai');
     });
 
     // Manajemen Komunikasi Manual dan Tindak Lanjut
