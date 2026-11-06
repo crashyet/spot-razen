@@ -240,4 +240,44 @@ class ProductManagementTest extends TestCase
 
         $negativePriceResponse->assertSessionHasErrors(['price']);
     }
+
+    /** Menguji penyimpanan dan pembaruan konfigurasi bahasa aktif bot AI per produk (CB-09). */
+    public function test_product_stores_and_updates_active_languages_configuration(): void
+    {
+        $productType = ProductType::create([
+            'merek_id' => $this->brandA->id,
+            'nama' => 'Jasa Ekspor',
+            'slug' => 'jasa-ekspor',
+            'status' => 'active',
+        ]);
+
+        $payload = [
+            'brand_id' => $this->brandA->id,
+            'product_type_id' => $productType->id,
+            'owner_id' => $this->manajerPemasaran->id,
+            'name' => 'Konsultasi Ekspor Mancanegara',
+            'description' => 'Layanan pendampingan ekspor legal dan logistik internasional.',
+            'target_market' => 'Eksportir & Produsen Lokal',
+            'status' => 'draft',
+            'bahasa_aktif' => ['id', 'en', 'ar'],
+        ];
+
+        $createResponse = $this->actingAs($this->manajerPemasaran)
+            ->post(route('manajer_pemasaran.produk.store'), $payload);
+
+        $createResponse->assertRedirect();
+        $product = Product::where('slug', 'konsultasi-ekspor-mancanegara')->firstOrFail();
+        $this->assertEquals(['id', 'en', 'ar'], $product->bahasa_aktif);
+
+        // Update bahasa aktif
+        $updateResponse = $this->actingAs($this->manajerPemasaran)
+            ->put(route('manajer_pemasaran.produk.update', $product), array_merge($payload, [
+                'name' => 'Konsultasi Ekspor Mancanegara Updated',
+                'bahasa_aktif' => ['id', 'en'],
+            ]));
+
+        $updateResponse->assertRedirect();
+        $product->refresh();
+        $this->assertEquals(['id', 'en'], $product->bahasa_aktif);
+    }
 }

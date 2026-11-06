@@ -41,6 +41,8 @@ class StoreProductRequest extends FormRequest
             'service_area' => ['nullable', 'string', 'max:255'],
             'terms_conditions' => ['nullable', 'string'],
             'status' => ['required', Rule::in(['draft', 'active', 'paused', 'archived'])],
+            'bahasa_aktif' => ['nullable', 'array'],
+            'bahasa_aktif.*' => ['string', 'in:id,en,ar,zh,ja,ms'],
             'faq' => ['nullable', 'array'],
             'faq.*.question' => ['required_with:faq', 'string', 'max:255'],
             'faq.*.answer' => ['required_with:faq', 'string', 'max:1000'],
