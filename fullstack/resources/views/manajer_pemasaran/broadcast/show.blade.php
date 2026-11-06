@@ -138,6 +138,108 @@
         </div>
     </div>
 
+    {{-- Panel Hasil Analisis & Komparasi Uji A/B (BC-10) --}}
+    @if($abMetrics)
+        <div class="bg-gradient-to-r from-purple-50 via-indigo-50 to-blue-50 rounded-2xl border border-purple-200 p-6 shadow-sm space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                    <h3 class="text-sm font-bold text-purple-950 flex items-center gap-2">
+                        <span>🧪 Hasil Uji A/B Subjek & Isi Pesan (BC-10)</span>
+                        @if($abMetrics['pemenang'])
+                            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-600 text-white shadow-xs">
+                                🏆 Pemenang Unggul: Varian {{ $abMetrics['pemenang'] }}
+                            </span>
+                        @else
+                            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-purple-200 text-purple-900">
+                                ⏳ Pengujian Masih Berjalan
+                            </span>
+                        @endif
+                    </h3>
+                    <p class="text-xs text-purple-800 mt-0.5">
+                        Membandingkan tingkat respon balasan (reply rate) langsung dari calon pelanggan antara kedua varian.
+                    </p>
+                </div>
+                @if($abMetrics['pemenang'])
+                    <span class="text-xs font-semibold text-emerald-800 bg-emerald-100 px-3 py-1 rounded-lg">
+                        Selisih Konversi: +{{ $abMetrics['selisih_konversi'] }}%
+                    </span>
+                @endif
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
+                {{-- Kartu Varian A --}}
+                <div class="bg-white p-5 rounded-xl border {{ $abMetrics['pemenang'] === 'A' ? 'border-emerald-500 ring-2 ring-emerald-500/20' : 'border-slate-200' }} shadow-xs space-y-3">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-slate-900 flex items-center gap-1.5">
+                            <span class="h-2.5 w-2.5 rounded-full bg-blue-600"></span>
+                            {{ $abMetrics['varian_a']['nama'] }} (Kontrol)
+                        </span>
+                        @if($abMetrics['pemenang'] === 'A')
+                            <span class="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">TERBAIK 🏆</span>
+                        @endif
+                    </div>
+                    @if($abMetrics['varian_a']['subjek'])
+                        <div class="text-[11px] font-semibold text-slate-700 bg-slate-50 p-2 rounded-lg">
+                            Subjek: {{ $abMetrics['varian_a']['subjek'] }}
+                        </div>
+                    @endif
+                    <div class="text-[11px] text-slate-500 font-mono bg-slate-50/80 p-2.5 rounded-lg line-clamp-3">
+                        "{{ $abMetrics['varian_a']['pesan_snippet'] }}..."
+                    </div>
+                    <div class="grid grid-cols-3 gap-2 pt-2 border-t border-slate-100 text-center">
+                        <div>
+                            <span class="text-[10px] text-slate-400 uppercase">Target</span>
+                            <p class="text-sm font-bold text-slate-800">{{ $abMetrics['varian_a']['total_target'] }}</p>
+                        </div>
+                        <div>
+                            <span class="text-[10px] text-slate-400 uppercase">Terkirim</span>
+                            <p class="text-sm font-bold text-slate-800">{{ $abMetrics['varian_a']['terkirim'] }}</p>
+                        </div>
+                        <div>
+                            <span class="text-[10px] text-emerald-600 font-semibold uppercase">Balasan</span>
+                            <p class="text-sm font-bold text-emerald-700">{{ $abMetrics['varian_a']['dibalas'] }} ({{ $abMetrics['varian_a']['tingkat_balasan'] }}%)</p>
+                        </div>
+                    </div>
+                </div>
+
+                {{-- Kartu Varian B --}}
+                <div class="bg-white p-5 rounded-xl border {{ $abMetrics['pemenang'] === 'B' ? 'border-emerald-500 ring-2 ring-emerald-500/20' : 'border-slate-200' }} shadow-xs space-y-3">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-slate-900 flex items-center gap-1.5">
+                            <span class="h-2.5 w-2.5 rounded-full bg-purple-600"></span>
+                            {{ $abMetrics['varian_b']['nama'] }} (Eksperimen)
+                        </span>
+                        @if($abMetrics['pemenang'] === 'B')
+                            <span class="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">TERBAIK 🏆</span>
+                        @endif
+                    </div>
+                    @if($abMetrics['varian_b']['subjek'])
+                        <div class="text-[11px] font-semibold text-slate-700 bg-slate-50 p-2 rounded-lg">
+                            Subjek: {{ $abMetrics['varian_b']['subjek'] }}
+                        </div>
+                    @endif
+                    <div class="text-[11px] text-slate-500 font-mono bg-slate-50/80 p-2.5 rounded-lg line-clamp-3">
+                        "{{ $abMetrics['varian_b']['pesan_snippet'] }}..."
+                    </div>
+                    <div class="grid grid-cols-3 gap-2 pt-2 border-t border-slate-100 text-center">
+                        <div>
+                            <span class="text-[10px] text-slate-400 uppercase">Target</span>
+                            <p class="text-sm font-bold text-slate-800">{{ $abMetrics['varian_b']['total_target'] }}</p>
+                        </div>
+                        <div>
+                            <span class="text-[10px] text-slate-400 uppercase">Terkirim</span>
+                            <p class="text-sm font-bold text-slate-800">{{ $abMetrics['varian_b']['terkirim'] }}</p>
+                        </div>
+                        <div>
+                            <span class="text-[10px] text-emerald-600 font-semibold uppercase">Balasan</span>
+                            <p class="text-sm font-bold text-emerald-700">{{ $abMetrics['varian_b']['dibalas'] }} ({{ $abMetrics['varian_b']['tingkat_balasan'] }}%)</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    @endif
+
     {{-- Tabel Penerima Broadcast --}}
     <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
         <div class="p-5 border-b border-slate-100 flex items-center justify-between">
@@ -151,6 +253,9 @@
                     <tr>
                         <th class="py-3 px-4">Nama Prospek</th>
                         <th class="py-3 px-4">Nomor WhatsApp</th>
+                        @if($campaign->apakah_ab_test)
+                            <th class="py-3 px-4 text-center">Varian Uji</th>
+                        @endif
                         <th class="py-3 px-4">Status</th>
                         <th class="py-3 px-4">Catatan / Alasan Penolakan</th>
                         <th class="py-3 px-4 text-right">Waktu Eksekusi</th>
@@ -168,11 +273,27 @@
                             <td class="py-3 px-4 font-mono text-slate-700">
                                 {{ $r->nomor_tujuan }}
                             </td>
+                            @if($campaign->apakah_ab_test)
+                                <td class="py-3 px-4 text-center">
+                                    @if($r->varian_ab === 'A')
+                                        <span class="px-2 py-0.5 rounded font-bold text-[10px] bg-blue-100 text-blue-800">VARIAN A</span>
+                                    @elseif($r->varian_ab === 'B')
+                                        <span class="px-2 py-0.5 rounded font-bold text-[10px] bg-purple-100 text-purple-800">VARIAN B</span>
+                                    @else
+                                        <span class="text-slate-400">-</span>
+                                    @endif
+                                </td>
+                            @endif
                             <td class="py-3 px-4">
                                 @if($r->status === 'terkirim')
                                     <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-800">
                                         Terkirim
                                     </span>
+                                    @if($r->apakah_dibalas)
+                                        <span class="ml-1 inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-100 text-indigo-800">
+                                            💬 Dibalas
+                                        </span>
+                                    @endif
                                 @elseif($r->status === 'menunggu')
                                     <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-blue-100 text-blue-800">
                                         Menunggu Antrean
