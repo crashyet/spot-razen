@@ -124,6 +124,73 @@
             <p class="text-[11px] text-slate-400 mt-1">Placeholder di atas akan otomatis digantikan dengan data asli prospek saat pengiriman.</p>
         </div>
 
+        {{-- Opsi Uji A/B Subjek & Isi Pesan (BC-10) --}}
+        <div class="border border-purple-200 bg-purple-50/40 rounded-2xl p-5 space-y-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <input type="checkbox" name="apakah_ab_test" value="1" id="ab_test_toggle" onchange="toggleAbTest(this)" {{ old('apakah_ab_test') ? 'checked' : '' }} class="h-4 w-4 text-purple-600 focus:ring-purple-500 rounded border-slate-300">
+                    <div>
+                        <label for="ab_test_toggle" class="text-xs sm:text-sm font-bold text-purple-950 cursor-pointer flex items-center gap-1.5">
+                            <span>🧪 Aktifkan Uji A/B (Split Test Subjek & Isi Pesan - BC-10)</span>
+                        </label>
+                        <p class="text-[11px] text-purple-700">Bandingkan performa dua variasi pesan berbeda ke segmen prospek secara acak/seimbang.</p>
+                    </div>
+                </div>
+                <span class="text-[11px] font-semibold text-purple-700 uppercase bg-purple-100 px-2 py-0.5 rounded-full">Fase 3 Ready</span>
+            </div>
+
+            <div id="ab_test_fields" class="{{ old('apakah_ab_test') ? '' : 'hidden' }} space-y-4 pt-3 border-t border-purple-200/60">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    {{-- Varian A --}}
+                    <div class="bg-white p-4 rounded-xl border border-purple-200 shadow-xs space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold text-slate-800 flex items-center gap-1">
+                                <span class="h-2 w-2 rounded-full bg-blue-600"></span>
+                                Varian A (Kontrol)
+                            </span>
+                            <span class="text-[11px] font-mono text-slate-500">Rasio: <span id="label_ratio_a">50%</span></span>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-medium text-slate-600 mb-1">Subjek / Header A</label>
+                            <input type="text" name="subjek_a" value="{{ old('subjek_a') }}" placeholder="Cth: Penawaran Khusus Bisnis Anda" class="w-full text-xs border border-slate-300 rounded-lg px-2.5 py-1.5">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-medium text-slate-600 mb-1">Isi Pesan Varian A (Opsional jika sama dengan di atas)</label>
+                            <textarea name="pesan_a" rows="3" placeholder="Gunakan isi pesan utama jika dikosongkan..." class="w-full text-xs border border-slate-300 rounded-lg p-2 font-mono">{{ old('pesan_a') }}</textarea>
+                        </div>
+                    </div>
+
+                    {{-- Varian B --}}
+                    <div class="bg-white p-4 rounded-xl border border-purple-200 shadow-xs space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold text-slate-800 flex items-center gap-1">
+                                <span class="h-2 w-2 rounded-full bg-purple-600"></span>
+                                Varian B (Eksperimen)
+                            </span>
+                            <span class="text-[11px] font-mono text-slate-500">Rasio: <span id="label_ratio_b">50%</span></span>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-medium text-slate-600 mb-1">Subjek / Header B</label>
+                            <input type="text" name="subjek_b" value="{{ old('subjek_b') }}" placeholder="Cth: [Penting] Solusi Efisiensi Biaya Operasional" class="w-full text-xs border border-slate-300 rounded-lg px-2.5 py-1.5">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-medium text-slate-600 mb-1">Isi Pesan Varian B <span class="text-rose-500">*</span></label>
+                            <textarea name="pesan_b" id="pesan_b_area" rows="3" placeholder="Ketik naskah variasi eksperimen B..." class="w-full text-xs border border-slate-300 rounded-lg p-2 font-mono">{{ old('pesan_b') }}</textarea>
+                        </div>
+                    </div>
+                </div>
+
+                {{-- Slider Pembagian Rasio --}}
+                <div class="bg-white p-3 rounded-xl border border-purple-200">
+                    <div class="flex justify-between items-center text-xs font-semibold text-slate-700 mb-1">
+                        <span>Pembagian Proporsi Penerima</span>
+                        <span class="text-purple-700 font-mono"><span id="val_a">50</span>% Varian A : <span id="val_b">50</span>% Varian B</span>
+                    </div>
+                    <input type="range" name="rasio_varian_a" id="rasio_slider" min="10" max="90" value="{{ old('rasio_varian_a', 50) }}" oninput="updateRatio(this.value)" class="w-full accent-purple-600">
+                </div>
+            </div>
+        </div>
+
         {{-- Konfigurasi Pemanasan & Perlindungan (BC-03, BC-08) --}}
         <div class="border-t border-slate-200 pt-5">
             <h4 class="text-xs font-bold uppercase tracking-wider text-[#1D2F8C] mb-3 flex items-center gap-1.5">
@@ -359,6 +426,23 @@
             btn.disabled = false;
             loading.classList.add('hidden');
         }
+    }
+    function toggleAbTest(checkbox) {
+        const fields = document.getElementById('ab_test_fields');
+        if (checkbox.checked) {
+            fields.classList.remove('hidden');
+        } else {
+            fields.classList.add('hidden');
+        }
+    }
+
+    function updateRatio(val) {
+        val = parseInt(val);
+        const valB = 100 - val;
+        document.getElementById('val_a').innerText = val;
+        document.getElementById('val_b').innerText = valB;
+        document.getElementById('label_ratio_a').innerText = val + '%';
+        document.getElementById('label_ratio_b').innerText = valB + '%';
     }
 </script>
 @endsection

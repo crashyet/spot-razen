@@ -45,6 +45,7 @@ class BroadcastController extends Controller
             'aktif_berjalan' => BroadcastCampaign::whereIn('merek_id', $accessibleBrandIds)->where('status', 'berjalan')->count(),
             'total_terkirim' => BroadcastCampaign::whereIn('merek_id', $accessibleBrandIds)->sum('total_terkirim'),
             'circuit_breaker' => BroadcastCampaign::whereIn('merek_id', $accessibleBrandIds)->where('status', 'dihentikan_circuit_breaker')->count(),
+            'kesehatan_nomor' => app(BroadcastWarmupService::class)->getKesehatanNomor(),
         ];
 
         return view('manajer_pemasaran.broadcast.index', compact('campaigns', 'brands', 'stats'));
@@ -78,7 +79,16 @@ class BroadcastController extends Controller
             'jeda_maks_detik' => 'nullable|integer|min:1|max:300',
             'ambang_gagal_persen' => 'nullable|numeric|min:0.5|max:50',
             'jadwal_kirim' => 'nullable|date',
+            // Parameter Uji A/B (BC-10)
+            'apakah_ab_test' => 'nullable|boolean',
+            'subjek_a' => 'nullable|string|max:255',
+            'pesan_a' => 'nullable|string',
+            'subjek_b' => 'nullable|string|max:255',
+            'pesan_b' => 'nullable|string',
+            'rasio_varian_a' => 'nullable|integer|min:10|max:90',
         ]);
+
+        $isAbTest = (bool) ($validated['apakah_ab_test'] ?? false);
 
         $campaign = BroadcastCampaign::create([
             'merek_id' => $validated['merek_id'],
@@ -88,6 +98,12 @@ class BroadcastController extends Controller
             'nama' => $validated['nama'],
             'kanal' => $validated['kanal'],
             'pesan' => $validated['pesan'],
+            'apakah_ab_test' => $isAbTest,
+            'subjek_a' => $validated['subjek_a'] ?? null,
+            'pesan_a' => $validated['pesan_a'] ?? ($isAbTest ? $validated['pesan'] : null),
+            'subjek_b' => $validated['subjek_b'] ?? null,
+            'pesan_b' => $validated['pesan_b'] ?? null,
+            'rasio_varian_a' => $validated['rasio_varian_a'] ?? 50,
             'status' => 'draf',
             'jadwal_kirim' => $validated['jadwal_kirim'] ?? null,
             'kuota_harian' => $validated['kuota_harian'] ?? 50,
@@ -118,9 +134,12 @@ class BroadcastController extends Controller
             ->with('lead')
             ->paginate(15);
 
+        $abMetrics = $broadcast->apakah_ab_test ? $broadcast->hitungMetrikAb() : null;
+
         return view('manajer_pemasaran.broadcast.show', [
             'campaign' => $broadcast,
             'recipients' => $recipients,
+            'abMetrics' => $abMetrics,
         ]);
     }
 
