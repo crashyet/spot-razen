@@ -245,4 +245,113 @@ class ChatInboxController extends Controller
 
         return back()->with('status', "Pengingat pembayaran untuk pesanan {$order->nomor_pesanan} berhasil dikirim ke WhatsApp prospek.");
     }
+
+    /**
+     * Menghasilkan draf balasan yang dibantu AI untuk ditinjau dan disetujui staf CS sebelum dikirim (CB-10).
+     */
+    public function generateAiDraft(Request $request, Lead $lead, \App\Services\AIService $ai): JsonResponse
+    {
+        $lastIncoming = ProspectInteraction::where('prospek_id', $lead->id)
+            ->orderByDesc('waktu_interaksi')
+            ->first();
+
+        $incomingText = $lastIncoming ? (string) $lastIncoming->ringkasan : 'Halo, saya ingin menanyakan informasi layanan Anda.';
+        // Hapus prefix jika ada
+        $incomingText = preg_replace('/^Pesan masuk WhatsApp:\s*/i', '', $incomingText);
+
+        $product = $lead->product;
+        $brand = $lead->brand;
+
+        $contextText = "Identitas Brand: " . ($brand?->nama ?: 'PT. Razen Smart Service') . "\n";
+        if ($product) {
+            $contextText .= "Produk Diminati: {$product->nama}\nDeskripsi: {$product->deskripsi}\n";
+        }
+
+        $response = $ai->queryChat([
+            'session_id' => "draft_cs_{$lead->id}",
+            'product_id' => $product ? (string) $product->id : 'prod_general',
+            'brand_id' => $brand ? (string) $brand->id : 'brand_default',
+            'lead_profile' => [
+                'name' => $lead->nama,
+                'phone' => $lead->telepon,
+            ],
+            'latest_user_message' => $incomingText,
+            'custom_context' => $contextText,
+        ]);
+
+        $replyText = $response['data']['reply_text'] ?? "Halo Kak {$lead->nama}, terima kasih sudah menghubungi kami. Terkait pertanyaan Kakak, tim kami siap memberikan solusi terbaik sesuai kebutuhan Kakak.";
+
+        return response()->json([
+            'success' => true,
+            'draft_reply' => $replyText,
+            'incoming_message' => $incomingText,
+        ]);
+    }
+
+    /**
+     * Koreksi jawaban bot oleh staf CS dan simpan otomatis ke Knowledge Base RAG untuk pembelajaran bot (CB-11).
+     */
+    public function correctAiAnswer(Request $request, Lead $lead, \App\Services\AIService $ai): JsonResponse
+    {
+        $validated = $request->validate([
+            'pertanyaan' => ['required', 'string', 'max:1000'],
+            'jawaban_benar' => ['required', 'string', 'max:3000'],
+            'produk_id' => ['nullable', 'exists:produk,id'],
+        ]);
+
+        $productId = $validated['produk_id'] ?: $lead->produk_id;
+        $brandId = $lead->merek_id;
+        $user = $request->user();
+
+        // 1. Simpan ke Balasan Cepat
+        BalasanCepat::create([
+            'merek_id' => $brandId,
+            'dibuat_oleh_id' => $user->id,
+            'kode_cepat' => 'koreksi-' . substr(md5(now()->toDateTimeString()), 0, 6),
+            'topik' => mb_substr($validated['pertanyaan'], 0, 80),
+            'isi_pesan' => $validated['jawaban_benar'],
+            'apakah_publik' => true,
+        ]);
+
+        // 2. Simpan dan perbarui ProductKnowledgeDocument jika produk diketahui
+        if ($productId) {
+            $content = "PERTANYAAN PELANGGAN:\n{$validated['pertanyaan']}\n\nJAWABAN RESMI TERVERIFIKASI:\n{$validated['jawaban_benar']}";
+            $doc = \App\Models\ProductKnowledgeDocument::create([
+                'merek_id' => $brandId,
+                'produk_id' => $productId,
+                'judul' => 'Koreksi CS: ' . mb_substr($validated['pertanyaan'], 0, 60),
+                'kategori' => 'faq',
+                'konten_teks' => $content,
+                'tipe_berkas' => 'text/plain',
+                'ukuran_berkas' => strlen($content),
+                'status_indeks' => 'terindeks',
+                'diunggah_oleh' => $user->id,
+                'terakhir_disinkronkan_pada' => now(),
+            ]);
+
+            // Kirim ke vector store AI RAG FastAPI
+            $ai->embedKnowledgeDocument([
+                'doc_id' => (string) $doc->id,
+                'product_id' => (string) $productId,
+                'brand_id' => (string) $brandId,
+                'doc_title' => $doc->judul,
+                'text' => $content,
+            ]);
+        }
+
+        AuditLog::record(
+            action: 'correct_ai_knowledge',
+            auditable: $lead,
+            description: "Staf CS {$user->name} mengoreksi jawaban AI dan memperbarui basis pengetahuan (RAG).",
+            newValues: [
+                'pertanyaan' => $validated['pertanyaan'],
+                'jawaban_benar' => $validated['jawaban_benar'],
+            ]
+        );
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Koreksi jawaban berhasil disimpan dan diintegrasikan ke basis pengetahuan AI.',
+        ]);
+    }
 }

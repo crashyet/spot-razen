@@ -248,6 +248,21 @@
                     <span class="block text-[#64748B]">Dibuat:</span>
                     <span class="text-[#0F172A]">{{ $produk->created_at?->format('d M Y, H:i') }}</span>
                 </div>
+                <div>
+                    <span class="block text-[#64748B] mb-1">Bahasa Aktif Bot AI (CB-09):</span>
+                    <div class="flex flex-wrap gap-1">
+                        @php
+                            $langLabels = ['id' => '🇮🇩 ID', 'en' => '🇬🇧 EN', 'ar' => '🇸🇦 AR', 'zh' => '🇨🇳 ZH', 'ja' => '🇯🇵 JA', 'ms' => '🇲🇾 MS'];
+                        @endphp
+                        @forelse($produk->bahasa_aktif ?? ['id'] as $lang)
+                            <span class="px-2 py-0.5 rounded-md bg-[#EAF0FF] text-[#1D2F8C] font-semibold text-[11px]">
+                                {{ $langLabels[$lang] ?? strtoupper($lang) }}
+                            </span>
+                        @empty
+                            <span class="px-2 py-0.5 rounded-md bg-gray-100 text-gray-700 text-[11px]">🇮🇩 ID</span>
+                        @endforelse
+                    </div>
+                </div>
             </div>
 
             {{-- Ringkasan Varian Paket --}}

@@ -46,10 +46,23 @@ class BroadcastWarmupService
             $alasan = $evaluasi['reason'] ?? $evaluasi['alasan'] ?? 'Gagal validasi OutboundGateway';
 
             if ($isAllowed) {
+                // Pembagian varian Uji A/B acak/seimbang (BC-10)
+                $varian = null;
+                if ($campaign->apakah_ab_test) {
+                    $ratioA = $campaign->rasio_varian_a ?: 50;
+                    if ($ratioA === 50) {
+                        $varian = ($lolos % 2 === 0) ? 'A' : 'B';
+                    } else {
+                        $cycle = 10;
+                        $varian = (($lolos % $cycle) < (int) round(($ratioA / 100) * $cycle)) ? 'A' : 'B';
+                    }
+                }
+
                 $campaign->recipients()->create([
                     'prospek_id' => $lead->id,
                     'nomor_tujuan' => $lead->telepon ?? $lead->email ?? '',
                     'status' => 'menunggu',
+                    'varian_ab' => $varian,
                     'alasan_penolakan' => null,
                 ]);
                 $lolos++;
@@ -155,8 +168,17 @@ class BroadcastWarmupService
                 continue;
             }
 
-            // Format template pesan dengan placeholder dinamis
-            $pesanTerformat = $this->renderPesan($campaign->pesan, $lead, $campaign);
+            // Format template pesan dengan placeholder dinamis (mendukung A/B testing subjek & isi - BC-10)
+            $templateTeks = $campaign->pesan;
+            if ($campaign->apakah_ab_test) {
+                if ($recipient->varian_ab === 'B') {
+                    $templateTeks = $campaign->pesan_b ?: $campaign->pesan;
+                } else {
+                    $templateTeks = $campaign->pesan_a ?: $campaign->pesan;
+                }
+            }
+
+            $pesanTerformat = $this->renderPesan($templateTeks, $lead, $campaign);
 
             // Kirim pesan melalui OutboundGateway (Aturan Emas #2)
             $hasilKirim = $this->gateway->kirimPesan(
@@ -348,5 +370,45 @@ class BroadcastWarmupService
         ];
 
         return str_replace(array_keys($replacements), array_values($replacements), $template);
+    }
+
+    /**
+     * Mendapatkan laporan kesehatan dan reputasi nomor pengirim WhatsApp (BC-08).
+     */
+    public function getKesehatanNomor(?int $brandId = null): array
+    {
+        $health = $this->gateway->getWaGateway()->checkHealth();
+        $isConnected = !empty($health['connected']);
+
+        // Hitung metrik pengiriman 24 jam terakhir
+        $cutoff24h = now()->subHours(24);
+        $totalSent = BroadcastRecipient::where('status', 'terkirim')
+            ->where('updated_at', '>=', $cutoff24h)
+            ->count();
+        $totalFailed = BroadcastRecipient::where('status', 'gagal')
+            ->where('updated_at', '>=', $cutoff24h)
+            ->count();
+
+        $totalAttempts = $totalSent + $totalFailed;
+        $failureRate = $totalAttempts > 0 ? round(($totalFailed / $totalAttempts) * 100, 2) : 0.0;
+
+        $reputation = 'HEALTHY';
+        if (!$isConnected) {
+            $reputation = 'DISCONNECTED';
+        } elseif ($failureRate > 15.0) {
+            $reputation = 'CRITICAL';
+        } elseif ($failureRate > 5.0) {
+            $reputation = 'WARNING';
+        }
+
+        return [
+            'gateway_connected' => $isConnected,
+            'gateway_status' => $health['status'] ?? 'unknown',
+            'reputation' => $reputation,
+            'failure_rate_percent' => $failureRate,
+            'total_sent_24h' => $totalSent,
+            'total_failed_24h' => $totalFailed,
+            'details' => $health['details'] ?? [],
+        ];
     }
 }

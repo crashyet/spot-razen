@@ -135,5 +135,108 @@ class PublikasiTemplateController extends Controller
 
         return back()->with('pesan_sukses', "Publikasi template '{$template->judul}' berhasil ditarik.");
     }
+
+    /** Mengajukan template pesan ke Meta WhatsApp Business Account untuk persetujuan resmi (BC-02). */
+    public function submitToMeta(Request $request, MarketingTemplate $template, \App\Services\WhatsAppService $waService): RedirectResponse
+    {
+        $this->authorize('publish', $template);
+
+        if ($template->kategori !== 'naskah_pesan') {
+            return back()->withErrors(['meta' => 'Hanya template naskah pesan WhatsApp yang dapat diajukan ke Meta.']);
+        }
+
+        $validated = $request->validate([
+            'kategori_meta' => ['nullable', 'in:MARKETING,UTILITY,AUTHENTICATION'],
+            'bahasa' => ['nullable', 'string', 'max:10'],
+        ]);
+
+        $category = $validated['kategori_meta'] ?? ($template->meta_kategori ?: 'MARKETING');
+        $language = $validated['bahasa'] ?? ($template->meta_bahasa ?: 'id');
+        $cleanName = str_replace('-', '_', strtolower($template->slug));
+
+        // Format komponen Meta Template
+        $components = [
+            [
+                'type' => 'BODY',
+                'text' => $template->isi_konten,
+            ],
+        ];
+
+        if (!empty($template->tajuk_utama)) {
+            array_unshift($components, [
+                'type' => 'HEADER',
+                'format' => 'TEXT',
+                'text' => $template->tajuk_utama,
+            ]);
+        }
+
+        if (!empty($template->ajakan_bertindak)) {
+            $components[] = [
+                'type' => 'BUTTONS',
+                'buttons' => [
+                    [
+                        'type' => 'QUICK_REPLY',
+                        'text' => mb_substr($template->ajakan_bertindak, 0, 25),
+                    ],
+                ],
+            ];
+        }
+
+        $result = $waService->registerTemplate([
+            'name' => $cleanName,
+            'category' => $category,
+            'language' => $language,
+            'components' => $components,
+        ]);
+
+        if (!$result['success']) {
+            return back()->withErrors([
+                'meta' => 'Pengajuan template ke Meta gagal: ' . ($result['error'] ?? 'Kesalahan tidak diketahui'),
+            ]);
+        }
+
+        $template->update([
+            'meta_template_id' => $result['template_id'] ?? $template->meta_template_id,
+            'meta_kategori' => $category,
+            'meta_status' => strtolower($result['status'] ?? 'pending'),
+            'meta_bahasa' => $language,
+            'meta_disinkronkan_pada' => now(),
+        ]);
+
+        AuditLog::record('template_submitted_to_meta', $template, "Template '{$template->judul}' diajukan ke Meta WhatsApp Cloud API.", null, [
+            'meta_template_name' => $cleanName,
+            'status' => $template->meta_status,
+        ]);
+
+        return back()->with('pesan_sukses', "Template '{$template->judul}' berhasil diajukan ke Meta. Status saat ini: " . strtoupper($template->meta_status));
+    }
+
+    /** Menyinkronkan status persetujuan template dari Meta WhatsApp Business Account (BC-02). */
+    public function syncMetaStatus(Request $request, MarketingTemplate $template, \App\Services\WhatsAppService $waService): RedirectResponse
+    {
+        $this->authorize('publish', $template);
+
+        $cleanName = str_replace('-', '_', strtolower($template->slug));
+        $result = $waService->getTemplateStatus($cleanName);
+
+        if (!$result['success']) {
+            return back()->withErrors([
+                'meta' => 'Sinkronisasi status dari Meta gagal: ' . ($result['error'] ?? 'Template belum ditemukan'),
+            ]);
+        }
+
+        $newStatus = strtolower($result['status'] ?? 'unknown');
+        $rejectedReason = $result['rejected_reason'] ?? null;
+
+        $template->update([
+            'meta_status' => $newStatus,
+            'meta_alasan_penolakan' => $rejectedReason,
+            'meta_disinkronkan_pada' => now(),
+        ]);
+
+        AuditLog::record('template_meta_status_synced', $template, "Status Meta untuk template '{$template->judul}' disinkronkan: " . strtoupper($newStatus));
+
+        return back()->with('pesan_sukses', "Status template Meta berhasil diperbarui: " . strtoupper($newStatus));
+    }
 }
 

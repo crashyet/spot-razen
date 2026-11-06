@@ -22,10 +22,41 @@ class Product extends Model
     /** @return array<string, string> */
     protected function casts(): array
     {
-        return ['faq' => 'array', 'jalur_media' => 'array', 'nilai_bidang_kustom' => 'array'];
+        return [
+            'faq' => 'array',
+            'jalur_media' => 'array',
+            'nilai_bidang_kustom' => 'array',
+            'bahasa_aktif' => 'array',
+        ];
     }
 
     /** Mutator dan Accessor kompatibilitas atribut. */
+    public function getBahasaAktifAttribute($value): array
+    {
+        if (is_array($value)) {
+            return !empty($value) ? $value : ['id'];
+        }
+        if (is_string($value)) {
+            $decoded = json_decode($value, true);
+            if (is_array($decoded) && !empty($decoded)) {
+                return $decoded;
+            }
+            return array_filter(array_map('trim', explode(',', $value))) ?: ['id'];
+        }
+        return ['id'];
+    }
+
+    public function setBahasaAktifAttribute($value): void
+    {
+        if (is_array($value)) {
+            $this->attributes['bahasa_aktif'] = json_encode(array_values(array_unique(array_filter($value))));
+        } elseif (is_string($value)) {
+            $parts = array_values(array_unique(array_filter(array_map('trim', explode(',', $value)))));
+            $this->attributes['bahasa_aktif'] = json_encode($parts ?: ['id']);
+        } else {
+            $this->attributes['bahasa_aktif'] = json_encode(['id']);
+        }
+    }
     public function setNameAttribute($value): void { $this->attributes['nama'] = $value; }
     public function getNameAttribute(): ?string { return $this->attributes['nama'] ?? null; }
     public function setBrandIdAttribute($value): void { $this->attributes['merek_id'] = $value; }

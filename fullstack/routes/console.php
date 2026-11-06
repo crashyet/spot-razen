@@ -24,3 +24,15 @@ Artisan::command('inspire', function () {
 
 // Penjadwalan berkala pencarian calon lead dari Google Places / Direktori B2B (LD-06)
 \Illuminate\Support\Facades\Schedule::command('lead:discover-scheduled')->hourly();
+
+// Penjadwalan berkala verifikasi real-time nomor WhatsApp prospek (SG-02)
+\Illuminate\Support\Facades\Schedule::command('lead:verify-whatsapp --limit=50')->hourly();
+
+// Penjadwalan harian pengalihan prospek dingin ke alur drip nurture (CS-09)
+\Illuminate\Support\Facades\Schedule::command('lead:nurture-cold --days=7')->dailyAt('08:30');
+
+// Penjadwalan mingguan laporan analitik bisnis via email setiap Senin 08:00 WIB (DB-07)
+\Illuminate\Support\Facades\Schedule::command('report:send-scheduled --periode=mingguan')->weeklyOn(1, '08:00');
+
+// Penjadwalan harian pencadangan basis data otomatis jam 03:00 WIB (AK-06)
+\Illuminate\Support\Facades\Schedule::command('backup:database')->dailyAt('03:00');

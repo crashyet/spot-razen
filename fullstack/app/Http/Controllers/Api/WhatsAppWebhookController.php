@@ -83,6 +83,18 @@ class WhatsAppWebhookController extends Controller
         $isOptOut = in_array(strtoupper(trim($text)), ['STOP', 'BERHENTI', 'UNSUBSCRIBE', 'BLOKIR']);
         app(\App\Services\DripService::class)->hentikanDrip($lead, $isOptOut ? 'stopped_opt_out' : 'stopped_replied');
 
+        // Pelacakan Respon Uji A/B Broadcast (BC-10)
+        \App\Models\BroadcastRecipient::where('prospek_id', $lead->id)
+            ->where('status', 'terkirim')
+            ->where('apakah_dibalas', false)
+            ->where('terkirim_pada', '>=', now()->subHours(72))
+            ->latest('terkirim_pada')
+            ->limit(1)
+            ->update([
+                'apakah_dibalas' => true,
+                'dibalas_pada' => now(),
+            ]);
+
         // Cek referensi produk dari teks pesan (misal Ref: PRD-XXX atau Ref: slug)
         $detectedProduct = null;
         if (preg_match('/Ref:\s*([a-zA-Z0-9\-_]+)/i', $text, $matches)) {
@@ -273,6 +285,9 @@ class WhatsAppWebhookController extends Controller
             ($detectedProduct ? "Produk yang sedang diminati pelanggan: {$detectedProduct->nama}\n\n" : "") .
             "KATALOG LENGKAP LAYANAN & HARGA RESMI KAMI:\n" . $catalogSummary;
 
+        // Ambil preferensi bahasa aktif produk (CB-09)
+        $activeLanguages = $detectedProduct?->bahasa_aktif ?? ['id'];
+
         // Kirimkan pesan ke AI Microservice (FastAPI) untuk analisis konteks RAG
         $aiResponse = $ai->queryChat([
             'session_id' => "wa_{$rawNumber}",
@@ -284,11 +299,13 @@ class WhatsAppWebhookController extends Controller
             ],
             'latest_user_message' => $text,
             'custom_context' => $contextText,
+            'active_languages' => $activeLanguages,
         ]);
 
         $aiData = $aiResponse['data'] ?? [];
         $isHandover = !empty($aiData['trigger_handover']) || !empty($aiData['should_handover']);
         $handoverReason = $aiData['handover_reason'] ?? 'Permintaan penanganan langsung staf CS atau keluhan';
+        $detectedIntent = $aiData['detected_intent'] ?? '';
         $replyText = $aiData['reply_text'] ?? "Halo Kak {$lead->nama}, terima kasih telah menghubungi " . config('smartservice.company.name', 'PT. Razen Smart Service') . ". Ada yang bisa kami bantu seputar layanan kami?";
 
         // Jika AI mendeteksi eskalasi / handover ke staf CS manusia (CB-04)
@@ -333,6 +350,96 @@ class WhatsAppWebhookController extends Controller
                 'assigned_to' => $assignedStaff?->name,
                 'reply' => $handoverMessage,
             ]);
+        }
+
+        // CB-08: Penjadwalan konsultasi atau demo produk langsung dari percakapan
+        $isScheduleIntent = ($detectedIntent === 'SCHEDULE_CONSULTATION') ||
+            !empty($aiData['scheduled_consultation']['is_scheduled']) ||
+            (bool) preg_match('/(jadwal|jadwalkan|booking|janji temu|demo produk)\b/i', $text);
+
+        if ($isScheduleIntent) {
+            $consultationInfo = $aiData['scheduled_consultation'] ?? [];
+            $extractedSlots = $aiData['extracted_slots'] ?? [];
+            $consType = $consultationInfo['type'] ?? ($extractedSlots['consultation_type'] ?? (str_contains(strtolower($text), 'demo') ? 'demo' : 'konsultasi'));
+            $slotSummary = $consultationInfo['slot_summary'] ?? ($extractedSlots['consultation_time'] ?? 'Besok pukul 10:00 WIB');
+
+            // Parse tanggal konsultasi dari teks jika tersedia
+            $scheduledDate = now()->addDay()->setHour(10)->setMinute(0);
+            if (!empty($extractedSlots['consultation_date'])) {
+                try {
+                    $scheduledDate = \Carbon\Carbon::parse($extractedSlots['consultation_date'])->setHour(10)->setMinute(0);
+                } catch (\Throwable) {
+                    $scheduledDate = now()->addDay()->setHour(10)->setMinute(0);
+                }
+            }
+
+            $ticketNumber = 'BOOK-' . now()->format('Ymd') . '-' . strtoupper(\Illuminate\Support\Str::random(4));
+
+            // Distribusikan ke staf CS/Sales konsultan jika belum memiliki penugasan
+            $assignedStaff = $lead->assignedTo ?? $distribusiService->distribusikanOtomatis($lead);
+
+            // Perbarui status prospek ke qualified jika prospek baru
+            if ($lead->status === 'new') {
+                $lead->update([
+                    'status' => 'qualified',
+                    'catatan' => trim(($lead->catatan ? $lead->catatan . "\n" : '') . "[Jadwal {$consType} terdaftar: {$ticketNumber} ({$slotSummary})]"),
+                ]);
+            }
+
+            // Catat jadwal interaksi konsultasi
+            ProspectInteraction::create([
+                'merek_id' => $brand->id,
+                'prospek_id' => $lead->id,
+                'user_id' => $assignedStaff?->id,
+                'tipe_interaksi' => 'konsultasi',
+                'kanal' => 'whatsapp',
+                'nama_kontak' => $lead->nama,
+                'waktu_interaksi' => $scheduledDate,
+                'tanggal_tindak_lanjut' => $scheduledDate,
+                'ringkasan' => "Jadwal " . ucfirst($consType) . " terdaftar dari chat bot (Tiket: {$ticketNumber}) untuk produk " . ($detectedProduct ? $detectedProduct->nama : 'Umum') . " - Slot: {$slotSummary}",
+                'tindak_lanjut' => "Pelaksanaan sesi " . ucfirst($consType) . " pelanggan",
+                'status' => 'terjadwal',
+                'sentimen_prospek' => 'positive',
+                'apakah_selesai' => false,
+            ]);
+
+            $staffName = $assignedStaff ? $assignedStaff->name : 'Tim Konsultan Senior';
+            $productTitle = $detectedProduct ? $detectedProduct->nama : 'Layanan Terpadu Smart Service';
+
+            $bookingReply = "📅 *KONFIRMASI JADWAL " . strtoupper($consType) . "*\n" .
+                "Terima kasih Kak {$lead->nama}! Permintaan jadwal " . strtolower($consType) . " Anda telah berhasil kami catat dalam agenda resmi kami.\n\n" .
+                "• No. Tiket: *#{$ticketNumber}*\n" .
+                "• Layanan: *{$productTitle}*\n" .
+                "• Waktu Pertemuan: *{$slotSummary}*\n" .
+                "• Konsultan Pendamping: *{$staffName}*\n" .
+                "• Media: *WhatsApp / Google Meet Link*\n\n" .
+                "Konsultan kami akan menyapa dan memandu sesi Kakak tepat waktu. (Ketik *CS* kapan saja jika ingin menyesuaikan waktu pertemuan).";
+
+            $outboundGateway->kirimPesan($lead, 'whatsapp', $bookingReply, [
+                'is_reply' => true,
+                'instance' => $instance,
+                'sender_name' => 'Razen AI Bot (Jadwal)',
+            ]);
+
+            return response()->json([
+                'status' => 'consultation_scheduled',
+                'ticket_number' => $ticketNumber,
+                'scheduled_slot' => $slotSummary,
+                'consultation_type' => $consType,
+                'assigned_to' => $assignedStaff?->name,
+                'reply' => $bookingReply,
+            ]);
+        }
+
+        // CB-07: Pengungkapan bot di awal percakapan; opsi minta manusia
+        $botInteractionsCount = ProspectInteraction::where('prospek_id', $lead->id)
+            ->where('nama_kontak', 'like', '%AI Bot%')
+            ->count();
+
+        if ($botInteractionsCount === 0 && !str_contains($replyText, 'Asisten') && !str_contains($replyText, 'AI')) {
+            $disclosurePrefix = "🤖 *[Asisten Virtual AI - {$brand->nama}]*\n" .
+                "Halo Kak {$lead->nama}! Anda sedang terhubung dengan Asisten Otomatis AI kami. (Ketik *CS* atau *Bicara Manusia* kapan saja jika ingin berbicara langsung dengan tim staf konsultan kami).\n\n";
+            $replyText = $disclosurePrefix . $replyText;
         }
 
         // Kirimkan balasan otomatis bot via OutboundGateway (Aturan Emas #2)

@@ -50,18 +50,26 @@
 
         {{-- Sisi Kanan: Ikon Notifikasi & Ikon Profil dengan Popover --}}
         <div class="flex items-center gap-2 sm:gap-3 shrink-0">
-            {{-- Ikon Notifikasi SVG (Indikator Noninteraktif dengan Keterangan) --}}
+            {{-- Ikon Notifikasi Interaktif Terpadu (AK-04) --}}
+            @php
+                $headerUnreadCount = auth()->user()?->unreadNotifications()->count() ?? 0;
+            @endphp
             <div class="relative">
-                <button
-                    type="button"
-                    class="p-2 rounded-xl text-[#64748B] hover:text-[#0F172A] hover:bg-slate-100 transition-colors focus:outline-none focus:ring-2 focus:ring-[#1D2F8C]"
-                    title="Fitur notifikasi belum tersedia"
-                    aria-label="Notifikasi sistem (belum tersedia)"
+                <a
+                    href="{{ route('notifikasi.index') }}"
+                    class="p-2 rounded-xl text-[#64748B] hover:text-[#0F172A] hover:bg-slate-100 transition-colors focus:outline-none focus:ring-2 focus:ring-[#1D2F8C] relative inline-flex items-center justify-center"
+                    title="Pusat Notifikasi Internal ({{ $headerUnreadCount }} belum dibaca)"
+                    aria-label="Notifikasi sistem"
                 >
                     <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
                     </svg>
-                </button>
+                    @if($headerUnreadCount > 0)
+                        <span class="absolute top-1 right-1 flex h-4 min-w-4 px-1 items-center justify-center rounded-full bg-rose-600 text-[10px] font-bold text-white shadow-xs">
+                            {{ $headerUnreadCount > 99 ? '99+' : $headerUnreadCount }}
+                        </span>
+                    @endif
+                </a>
             </div>
 
             {{-- Ikon Profil Pengguna dengan Popover Sederhana --}}

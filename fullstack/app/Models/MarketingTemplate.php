@@ -30,6 +30,13 @@ class MarketingTemplate extends Model
         'ajakan_bertindak',
         'item_faq',
         'susunan_blok',
+        'meta_template_id',
+        'meta_kategori',
+        'meta_status',
+        'meta_bahasa',
+        'meta_variabel',
+        'meta_alasan_penolakan',
+        'meta_disinkronkan_pada',
         'versi',
         'status',
         'status_kepatuhan',
@@ -45,6 +52,8 @@ class MarketingTemplate extends Model
         return [
             'item_faq' => 'array',
             'susunan_blok' => 'array',
+            'meta_variabel' => 'array',
+            'meta_disinkronkan_pada' => 'datetime',
             'versi' => 'integer',
             'ditinjau_pada' => 'datetime',
         ];
