@@ -45,12 +45,18 @@ Route::middleware('role:staf_riset_data,super_admin')->group(function () {
         Route::get('/import/failed-report', [LeadImportController::class, 'downloadFailed'])->name('import.download_failed');
         Route::get('/import/batch/{uuid}/failed-report', [LeadImportController::class, 'downloadFailedBatch'])->name('import.download_failed_batch');
 
-        // Pencarian Bisnis Google Places & Antrean Tinjau (LD-01, LD-03, LD-04)
+        // Pencarian Bisnis Google Places & Antrean Tinjau (LD-01, LD-03, LD-04, LD-06)
         Route::get('/pencarian', [PencarianLeadController::class, 'index'])->name('pencarian.index');
         Route::post('/pencarian/cari', [PencarianLeadController::class, 'search'])->name('pencarian.search');
         Route::post('/pencarian/scrape', [PencarianLeadController::class, 'scrapeUrl'])->name('pencarian.scrape');
         Route::post('/pencarian/impor', [PencarianLeadController::class, 'importSelected'])->name('pencarian.import');
         Route::post('/pencarian/{candidate}/abaikan', [PencarianLeadController::class, 'ignore'])->name('pencarian.ignore');
+
+        // Pencarian Terjadwal Berulang dengan Kuota (LD-06)
+        Route::post('/pencarian/jadwal', [PencarianLeadController::class, 'storeJadwal'])->name('pencarian.jadwal.store');
+        Route::post('/pencarian/jadwal/{jadwal}/toggle', [PencarianLeadController::class, 'toggleJadwal'])->name('pencarian.jadwal.toggle');
+        Route::delete('/pencarian/jadwal/{jadwal}', [PencarianLeadController::class, 'destroyJadwal'])->name('pencarian.jadwal.destroy');
+        Route::post('/pencarian/jadwal/{jadwal}/run', [PencarianLeadController::class, 'runJadwalNow'])->name('pencarian.jadwal.run');
 
         // OCR Ekstraksi Kartu Nama AI (LD-02)
         Route::post('/scan-kartu', [LeadController::class, 'scanBusinessCard'])->name('scan_kartu');

@@ -327,13 +327,13 @@
 
                 {{-- Baris Input Kirim Balasan (Chat Footer) --}}
                 <div class="p-3 bg-white border-t border-[#E2E8F0] space-y-2 shrink-0">
-                    {{-- Pustaka Balasan Cepat (Quick Replies Pill Bar) --}}
-                    @if($quickReplies->isNotEmpty())
-                        <div class="flex items-center gap-1.5 overflow-x-auto pb-1 text-xs">
+                    {{-- Pustaka Balasan Cepat & Mode Dibantu AI (CB-10, CB-11) --}}
+                    <div class="flex items-center justify-between gap-1.5 overflow-x-auto pb-1 text-xs">
+                        <div class="flex items-center gap-1.5 overflow-x-auto">
                             <span class="text-[11px] text-[#94A3B8] font-semibold flex items-center gap-1 shrink-0">
-                                <span>⚡ Balasan Cepat:</span>
+                                <span>⚡ Balasan:</span>
                             </span>
-                            @foreach($quickReplies->take(5) as $qr)
+                            @foreach($quickReplies->take(4) as $qr)
                                 <button
                                     type="button"
                                     onclick="insertQuickReply(@js($qr->konten))"
@@ -347,7 +347,29 @@
                                 + Kelola
                             </a>
                         </div>
-                    @endif
+
+                        {{-- Tombol Mode Dibantu AI & Koreksi Knowledge (CB-10, CB-11) --}}
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <button
+                                type="button"
+                                id="btn-ai-draft"
+                                onclick="requestAiDraft('{{ route('staf_cs_sales.inbox.ai_draft', $activeLead->id_publik) }}')"
+                                class="px-2.5 py-1 rounded-md bg-purple-50 hover:bg-purple-100 text-purple-700 text-[11px] font-semibold transition-colors border border-purple-200 flex items-center gap-1"
+                                title="Gunakan AI untuk menyusun draf balasan yang bisa Anda edit sebelum kirim (CB-10)"
+                            >
+                                <span>✨ Draf Balasan AI</span>
+                            </button>
+
+                            <button
+                                type="button"
+                                onclick="openCorrectionModal('{{ route('staf_cs_sales.inbox.correct_ai', $activeLead->id_publik) }}')"
+                                class="px-2 py-1 rounded-md bg-amber-50 hover:bg-amber-100 text-amber-700 text-[11px] font-semibold transition-colors border border-amber-200 flex items-center gap-1"
+                                title="Koreksi jawaban bot dan simpan ke basis pengetahuan RAG (CB-11)"
+                            >
+                                <span>💡 Koreksi Bot</span>
+                            </button>
+                        </div>
+                    </div>
 
                     {{-- Form Input Pesan --}}
                     <form id="chat-reply-form" method="POST" action="{{ route('staf_cs_sales.inbox.send', $activeLead->id_publik) }}" class="flex items-end gap-2">
@@ -583,6 +605,72 @@
         const panel = document.getElementById('intel-panel');
         if (panel) {
             panel.classList.toggle('hidden');
+        }
+    }
+
+    // Permintaan draf balasan AI (Mode Dibantu AI - CB-10)
+    async function requestAiDraft(url) {
+        const btn = document.getElementById('btn-ai-draft');
+        const input = document.getElementById('chat-message-input');
+        if (!btn || !input) return;
+
+        const originalText = btn.innerHTML;
+        btn.innerHTML = '<span>⏳ Menyusun...</span>';
+        btn.disabled = true;
+
+        try {
+            const res = await fetch(url, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                    'Accept': 'application/json'
+                }
+            });
+            const data = await res.json();
+            if (data.success && data.draft_reply) {
+                input.value = data.draft_reply;
+                input.focus();
+            } else {
+                alert('Gagal menyusun draf: ' + (data.error || 'Terjadi kesalahan sistem'));
+            }
+        } catch (err) {
+            alert('Koneksi ke AI Service gagal.');
+        } finally {
+            btn.innerHTML = originalText;
+            btn.disabled = false;
+        }
+    }
+
+    // Dialog prompt koreksi jawaban bot ke Knowledge Base (CB-11)
+    async function openCorrectionModal(url) {
+        const question = prompt("Masukkan pertanyaan atau topik yang dijawab keliru oleh bot:");
+        if (!question) return;
+
+        const answer = prompt("Masukkan jawaban resmi/koreksi yang benar:");
+        if (!answer) return;
+
+        try {
+            const res = await fetch(url, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                    'Accept': 'application/json'
+                },
+                body: JSON.stringify({
+                    pertanyaan: question,
+                    jawaban_benar: answer
+                })
+            });
+            const data = await res.json();
+            if (data.success) {
+                alert('Koreksi berhasil disimpan ke basis pengetahuan RAG!');
+            } else {
+                alert('Gagal menyimpan koreksi: ' + (data.message || 'Terjadi kesalahan'));
+            }
+        } catch (err) {
+            alert('Gagal menghubungi server.');
         }
     }
 </script>

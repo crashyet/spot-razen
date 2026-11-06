@@ -44,10 +44,18 @@ Route::post('/u/{code}', [\App\Http\Controllers\Landing\UndanganKomunitasPublicC
 Route::get('/unsubscribe/{lead}/{token}', [\App\Http\Controllers\Landing\EmailUnsubscribeController::class, 'show'])->name('email.unsubscribe.show');
 Route::post('/unsubscribe/{lead}/{token}', [\App\Http\Controllers\Landing\EmailUnsubscribeController::class, 'unsubscribe'])->name('email.unsubscribe.submit');
 
-// Webhook Eksternal (WhatsApp Baileys & Duitku Payment Gateway)
+// Webhook Eksternal (WhatsApp Baileys & Duitku Payment Gateway & Lead Ads Webhook)
 Route::prefix('api')->name('api.')->group(function () {
     Route::post('/webhook/whatsapp', [WhatsAppWebhookController::class, 'handle'])->name('webhook.whatsapp');
     Route::post('/payment/duitku/callback', [DuitkuCallbackController::class, 'handle'])->name('payment.duitku.callback');
+
+    // Webhook Iklan Berbayar / Instant Lead Forms (AD-04)
+    Route::prefix('webhook/lead-ads')->name('webhook.lead_ads.')->group(function () {
+        Route::get('/meta', [\App\Http\Controllers\Api\LeadAdsWebhookController::class, 'verifyMetaWebhook'])->name('meta.verify');
+        Route::post('/meta', [\App\Http\Controllers\Api\LeadAdsWebhookController::class, 'handleMetaLead'])->name('meta.handle');
+        Route::post('/google', [\App\Http\Controllers\Api\LeadAdsWebhookController::class, 'handleGoogleLead'])->name('google.handle');
+        Route::post('/tiktok', [\App\Http\Controllers\Api\LeadAdsWebhookController::class, 'handleTikTokLead'])->name('tiktok.handle');
+    });
 });
 
 // Autentikasi Pengguna Internal & Tantangan 2FA (S17)
@@ -73,6 +81,11 @@ Route::middleware('guest')->group(function () {
 // Sesi Pengguna Terautentikasi
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
+
+    // Notifikasi Internal Terpadu Pengguna (AK-04)
+    Route::get('/notifikasi', [\App\Http\Controllers\NotifikasiController::class, 'index'])->name('notifikasi.index');
+    Route::post('/notifikasi/{id}/baca', [\App\Http\Controllers\NotifikasiController::class, 'markAsRead'])->name('notifikasi.read');
+    Route::post('/notifikasi/baca-semua', [\App\Http\Controllers\NotifikasiController::class, 'markAllAsRead'])->name('notifikasi.read_all');
 
     // Pengaturan Keamanan 2FA (S17)
     Route::get('/keamanan/two-factor', [\App\Http\Controllers\Auth\TwoFactorSetupController::class, 'index'])->name('two_factor.setup');

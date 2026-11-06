@@ -17,13 +17,29 @@
                 Pantau prospek, konversi penjualan, dan kinerja kampanye.
             </p>
         </div>
-        <div class="flex items-center gap-2">
+        <div class="flex flex-wrap items-center gap-2">
+            <a
+                href="{{ route('manajer_pemasaran.laporan.atribusi.index') }}"
+                class="inline-flex items-center px-3.5 py-2 text-xs font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 hover:bg-emerald-100 rounded-lg shadow-2xs transition-colors"
+            >
+                🎯 Atribusi Multi-Touch (DB-08)
+            </a>
             <a
                 href="{{ route('manajer_pemasaran.laporan.kinerja_cs.index') }}"
                 class="inline-flex items-center px-3.5 py-2 text-xs font-semibold text-[#1D2F8C] bg-white border border-slate-200 hover:bg-slate-50 rounded-lg shadow-2xs transition-colors"
             >
                 Laporan Kinerja CS & Sales
             </a>
+            <form action="{{ route('manajer_pemasaran.laporan.kirim_terjadwal') }}" method="POST" class="inline">
+                @csrf
+                <button
+                    type="submit"
+                    class="inline-flex items-center px-3.5 py-2 text-xs font-semibold text-white bg-[#1D2F8C] hover:bg-[#17266F] rounded-lg shadow-2xs transition-colors cursor-pointer"
+                    title="Kirimkan rekap laporan terjadwal saat ini langsung ke email Anda (DB-07)"
+                >
+                    📧 Kirim Rekap Terjadwal
+                </button>
+            </form>
         </div>
     </div>
 

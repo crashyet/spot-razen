@@ -88,6 +88,9 @@
                         ['label' => 'Pusat Kepatuhan', 'route' => 'super_admin.pusat_kepatuhan.index', 'activePatterns' => ['super_admin.pusat_kepatuhan.*']],
                         ['label' => 'Daftar Blokir Global', 'route' => 'super_admin.daftar_blokir.index', 'activePatterns' => ['super_admin.daftar_blokir.*']],
                         ['label' => 'Permintaan Penghapusan', 'route' => 'super_admin.permintaan_penghapusan.index', 'activePatterns' => ['super_admin.permintaan_penghapusan.*']],
+                        ['label' => 'Pencadangan Data (AK-06)', 'route' => 'super_admin.pencadangan.index', 'activePatterns' => ['super_admin.pencadangan.*']],
+                        ['label' => 'Aturan Otomasi (AK-09)', 'route' => 'super_admin.aturan_otomasi.index', 'activePatterns' => ['super_admin.aturan_otomasi.*']],
+                        ['label' => 'Webhook Keluar (AK-10)', 'route' => 'super_admin.webhook_keluar.index', 'activePatterns' => ['super_admin.webhook_keluar.*']],
                         ['label' => 'Log Audit Aktivitas', 'route' => 'super_admin.audit-log.index', 'activePatterns' => ['super_admin.audit-log.*']],
                     ]"
                 >
