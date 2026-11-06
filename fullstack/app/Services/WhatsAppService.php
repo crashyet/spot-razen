@@ -200,4 +200,40 @@ class WhatsAppService implements WhatsAppGatewayInterface
             ];
         }
     }
+
+    /** {@inheritdoc} */
+    public function sendTemplateMessage(
+        string $number,
+        string $templateName,
+        string $languageCode = 'id',
+        array $components = [],
+        ?string $instance = null
+    ): array {
+        if ($this->driver) {
+            return $this->driver->sendTemplateMessage($number, $templateName, $languageCode, $components, $instance);
+        }
+
+        // Delegasikan ke WhatsAppManager secara dinamis
+        return app(WhatsAppManager::class)->sendTemplateMessage($number, $templateName, $languageCode, $components, $instance);
+    }
+
+    /** {@inheritdoc} */
+    public function registerTemplate(array $templateData): array
+    {
+        if ($this->driver) {
+            return $this->driver->registerTemplate($templateData);
+        }
+
+        return app(WhatsAppManager::class)->registerTemplate($templateData);
+    }
+
+    /** {@inheritdoc} */
+    public function getTemplateStatus(string $templateName): array
+    {
+        if ($this->driver) {
+            return $this->driver->getTemplateStatus($templateName);
+        }
+
+        return app(WhatsAppManager::class)->getTemplateStatus($templateName);
+    }
 }

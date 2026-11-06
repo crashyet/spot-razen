@@ -56,5 +56,39 @@ interface WhatsAppGatewayInterface
      * @return array ['registered' => bool, 'jid' => ?string, 'formatted_number' => string, 'error' => ?string]
      */
     public function verifyNumber(string $number, ?string $instance = null): array;
+
+    /**
+     * Mengirim pesan template resmi WhatsApp (BC-02, BC-03).
+     *
+     * @param string $number Nomor tujuan
+     * @param string $templateName Nama template terdaftar di Meta
+     * @param string $languageCode Kode bahasa (misal: 'id', 'en_US')
+     * @param array $components Komponen parameter body/header/button
+     * @param string|null $instance
+     * @return array ['success' => bool, 'data' => ?array, 'error' => ?string]
+     */
+    public function sendTemplateMessage(
+        string $number,
+        string $templateName,
+        string $languageCode = 'id',
+        array $components = [],
+        ?string $instance = null
+    ): array;
+
+    /**
+     * Mendaftarkan template baru ke Meta WhatsApp Business Account (BC-02).
+     *
+     * @param array $templateData [name, category, language, components]
+     * @return array ['success' => bool, 'template_id' => ?string, 'status' => ?string, 'error' => ?string]
+     */
+    public function registerTemplate(array $templateData): array;
+
+    /**
+     * Mengambil status persetujuan template dari Meta WhatsApp Business Account (BC-02).
+     *
+     * @param string $templateName
+     * @return array ['success' => bool, 'status' => ?string, 'rejected_reason' => ?string, 'data' => ?array, 'error' => ?string]
+     */
+    public function getTemplateStatus(string $templateName): array;
 }
 

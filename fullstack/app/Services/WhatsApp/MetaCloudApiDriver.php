@@ -15,6 +15,7 @@ class MetaCloudApiDriver implements WhatsAppGatewayInterface
 {
     protected string $accessToken;
     protected string $phoneNumberId;
+    protected string $wabaId;
     protected string $apiVersion;
     protected string $baseUrl;
 
@@ -23,6 +24,7 @@ class MetaCloudApiDriver implements WhatsAppGatewayInterface
         $metaConfig = $config['meta_cloud'] ?? config('services.wa_service.meta_cloud', []);
         $this->accessToken = $metaConfig['access_token'] ?? env('META_WA_ACCESS_TOKEN', '');
         $this->phoneNumberId = $metaConfig['phone_number_id'] ?? env('META_WA_PHONE_NUMBER_ID', '');
+        $this->wabaId = $metaConfig['waba_id'] ?? env('META_WA_BUSINESS_ACCOUNT_ID', '');
         $this->apiVersion = $metaConfig['api_version'] ?? env('META_WA_API_VERSION', 'v21.0');
         $this->baseUrl = "https://graph.facebook.com/{$this->apiVersion}";
     }
@@ -182,6 +184,156 @@ class MetaCloudApiDriver implements WhatsAppGatewayInterface
             'formatted_number' => $normalized,
             'error' => $isValidE164 ? null : 'Nomor tidak sesuai pola seluler WhatsApp Indonesia',
         ];
+    }
+
+    /** {@inheritdoc} */
+    public function sendTemplateMessage(
+        string $number,
+        string $templateName,
+        string $languageCode = 'id',
+        array $components = [],
+        ?string $instance = null
+    ): array {
+        $normalized = ContactNormalizer::normalizePhone($number);
+        $url = "{$this->baseUrl}/{$this->phoneNumberId}/messages";
+
+        $payload = [
+            'messaging_product' => 'whatsapp',
+            'recipient_type' => 'individual',
+            'to' => $normalized,
+            'type' => 'template',
+            'template' => [
+                'name' => $templateName,
+                'language' => [
+                    'code' => $languageCode,
+                ],
+            ],
+        ];
+
+        if (!empty($components)) {
+            $payload['template']['components'] = $components;
+        }
+
+        try {
+            $response = Http::withToken($this->accessToken)
+                ->timeout(20)
+                ->post($url, $payload);
+
+            if ($response->successful()) {
+                return [
+                    'success' => true,
+                    'data' => $response->json(),
+                ];
+            }
+
+            Log::error("Gagal mengirim pesan template WA Meta ke {$number}: " . $response->body());
+            return [
+                'success' => false,
+                'error' => $response->body(),
+            ];
+        } catch (\Throwable $e) {
+            Log::error("Pengecualian koneksi sendTemplateMessage: " . $e->getMessage());
+            return [
+                'success' => false,
+                'error' => $e->getMessage(),
+            ];
+        }
+    }
+
+    /** {@inheritdoc} */
+    public function registerTemplate(array $templateData): array
+    {
+        if (empty($this->wabaId)) {
+            return [
+                'success' => false,
+                'error' => 'WABA ID (META_WA_BUSINESS_ACCOUNT_ID) belum dikonfigurasi.',
+            ];
+        }
+
+        $url = "{$this->baseUrl}/{$this->wabaId}/message_templates";
+
+        try {
+            $response = Http::withToken($this->accessToken)
+                ->timeout(20)
+                ->post($url, [
+                    'name' => $templateData['name'],
+                    'category' => strtoupper($templateData['category'] ?? 'MARKETING'),
+                    'components' => $templateData['components'] ?? [],
+                    'language' => $templateData['language'] ?? 'id',
+                ]);
+
+            if ($response->successful()) {
+                $data = $response->json();
+                return [
+                    'success' => true,
+                    'template_id' => $data['id'] ?? null,
+                    'status' => $data['status'] ?? 'PENDING',
+                    'data' => $data,
+                ];
+            }
+
+            Log::error("Gagal mendaftarkan template ke Meta: " . $response->body());
+            return [
+                'success' => false,
+                'error' => $response->body(),
+            ];
+        } catch (\Throwable $e) {
+            Log::error("Pengecualian registerTemplate: " . $e->getMessage());
+            return [
+                'success' => false,
+                'error' => $e->getMessage(),
+            ];
+        }
+    }
+
+    /** {@inheritdoc} */
+    public function getTemplateStatus(string $templateName): array
+    {
+        if (empty($this->wabaId)) {
+            return [
+                'success' => false,
+                'error' => 'WABA ID (META_WA_BUSINESS_ACCOUNT_ID) belum dikonfigurasi.',
+            ];
+        }
+
+        $url = "{$this->baseUrl}/{$this->wabaId}/message_templates";
+
+        try {
+            $response = Http::withToken($this->accessToken)
+                ->timeout(10)
+                ->get($url, [
+                    'name' => $templateName,
+                ]);
+
+            if ($response->successful()) {
+                $data = $response->json();
+                $templates = $data['data'] ?? [];
+                if (!empty($templates)) {
+                    $item = $templates[0];
+                    return [
+                        'success' => true,
+                        'status' => $item['status'] ?? 'UNKNOWN',
+                        'rejected_reason' => $item['rejected_reason'] ?? null,
+                        'data' => $item,
+                    ];
+                }
+
+                return [
+                    'success' => false,
+                    'error' => 'Template tidak ditemukan di Meta Business Account.',
+                ];
+            }
+
+            return [
+                'success' => false,
+                'error' => $response->body(),
+            ];
+        } catch (\Throwable $e) {
+            return [
+                'success' => false,
+                'error' => $e->getMessage(),
+            ];
+        }
     }
 }
 
