@@ -89,3 +89,29 @@ Route::prefix('permintaan-penghapusan')->name('permintaan_penghapusan.')->group(
     Route::post('/{permintaan}/eksekusi', [\App\Http\Controllers\SuperAdmin\PermintaanPenghapusan\PermintaanPenghapusanController::class, 'eksekusi'])->name('eksekusi');
     Route::post('/{permintaan}/tolak', [\App\Http\Controllers\SuperAdmin\PermintaanPenghapusan\PermintaanPenghapusanController::class, 'tolak'])->name('tolak');
 });
+
+// Pencadangan dan Pemulihan Basis Data (AK-06)
+Route::prefix('pencadangan')->name('pencadangan.')->group(function () {
+    Route::get('/', [\App\Http\Controllers\SuperAdmin\Pencadangan\PencadanganController::class, 'index'])->name('index');
+    Route::post('/buat', [\App\Http\Controllers\SuperAdmin\Pencadangan\PencadanganController::class, 'store'])->name('store');
+    Route::get('/unduh/{filename}', [\App\Http\Controllers\SuperAdmin\Pencadangan\PencadanganController::class, 'download'])->name('download');
+    Route::post('/pulihkan/{filename}', [\App\Http\Controllers\SuperAdmin\Pencadangan\PencadanganController::class, 'restore'])->name('restore');
+});
+
+// Mesin Alur Kerja dan Otomasi (AK-09)
+Route::prefix('aturan-otomasi')->name('aturan_otomasi.')->group(function () {
+    Route::get('/', [\App\Http\Controllers\SuperAdmin\AturanOtomasi\AturanOtomasiController::class, 'index'])->name('index');
+    Route::post('/', [\App\Http\Controllers\SuperAdmin\AturanOtomasi\AturanOtomasiController::class, 'store'])->name('store');
+    Route::patch('/{rule}/toggle', [\App\Http\Controllers\SuperAdmin\AturanOtomasi\AturanOtomasiController::class, 'toggle'])->name('toggle');
+    Route::delete('/{rule}', [\App\Http\Controllers\SuperAdmin\AturanOtomasi\AturanOtomasiController::class, 'destroy'])->name('destroy');
+});
+
+// Integrasi Webhook Keluar (AK-10)
+Route::prefix('webhook-keluar')->name('webhook_keluar.')->group(function () {
+    Route::get('/', [\App\Http\Controllers\SuperAdmin\WebhookKeluar\WebhookKeluarController::class, 'index'])->name('index');
+    Route::post('/', [\App\Http\Controllers\SuperAdmin\WebhookKeluar\WebhookKeluarController::class, 'store'])->name('store');
+    Route::post('/{webhook}/ping', [\App\Http\Controllers\SuperAdmin\WebhookKeluar\WebhookKeluarController::class, 'ping'])->name('ping');
+    Route::patch('/{webhook}/toggle', [\App\Http\Controllers\SuperAdmin\WebhookKeluar\WebhookKeluarController::class, 'toggle'])->name('toggle');
+    Route::delete('/{webhook}', [\App\Http\Controllers\SuperAdmin\WebhookKeluar\WebhookKeluarController::class, 'destroy'])->name('destroy');
+});
+

@@ -179,6 +179,37 @@
                 </select>
                 <p class="text-[11px] text-[#64748B] mt-1">Produk draf dapat disimpan tanpa melengkapi seluruh data, namun aktivasi membutuhkan kelengkapan data wajib.</p>
             </div>
+
+            @php
+                $selectedLangs = old('bahasa_aktif', isset($produk) ? ($produk->bahasa_aktif ?? ['id']) : ['id']);
+                if (!is_array($selectedLangs)) {
+                    $selectedLangs = ['id'];
+                }
+            @endphp
+            <div>
+                <label class="block text-xs font-semibold text-[#0F172A] mb-1.5">
+                    Bahasa Aktif Bot AI (CB-09)
+                </label>
+                <div class="grid grid-cols-2 gap-2 mt-1">
+                    <label class="flex items-center gap-2 p-2 rounded-lg border border-[#E2E8F0] bg-white hover:bg-[#F8FAFC] cursor-pointer text-xs">
+                        <input type="checkbox" name="bahasa_aktif[]" value="id" {{ in_array('id', $selectedLangs) ? 'checked' : '' }} class="rounded text-[#1D2F8C] focus:ring-[#1D2F8C]">
+                        <span class="font-medium text-[#0F172A]">🇮🇩 Indonesia (id)</span>
+                    </label>
+                    <label class="flex items-center gap-2 p-2 rounded-lg border border-[#E2E8F0] bg-white hover:bg-[#F8FAFC] cursor-pointer text-xs">
+                        <input type="checkbox" name="bahasa_aktif[]" value="en" {{ in_array('en', $selectedLangs) ? 'checked' : '' }} class="rounded text-[#1D2F8C] focus:ring-[#1D2F8C]">
+                        <span class="font-medium text-[#0F172A]">🇬🇧 English (en)</span>
+                    </label>
+                    <label class="flex items-center gap-2 p-2 rounded-lg border border-[#E2E8F0] bg-white hover:bg-[#F8FAFC] cursor-pointer text-xs">
+                        <input type="checkbox" name="bahasa_aktif[]" value="ar" {{ in_array('ar', $selectedLangs) ? 'checked' : '' }} class="rounded text-[#1D2F8C] focus:ring-[#1D2F8C]">
+                        <span class="font-medium text-[#0F172A]">🇸🇦 Arab (ar)</span>
+                    </label>
+                    <label class="flex items-center gap-2 p-2 rounded-lg border border-[#E2E8F0] bg-white hover:bg-[#F8FAFC] cursor-pointer text-xs">
+                        <input type="checkbox" name="bahasa_aktif[]" value="zh" {{ in_array('zh', $selectedLangs) ? 'checked' : '' }} class="rounded text-[#1D2F8C] focus:ring-[#1D2F8C]">
+                        <span class="font-medium text-[#0F172A]">🇨🇳 Mandarin (zh)</span>
+                    </label>
+                </div>
+                <p class="text-[11px] text-[#64748B] mt-1">Bot AI akan otomatis mendeteksi dan membalas dalam bahasa pelanggan sesuai pilihan yang diaktifkan.</p>
+            </div>
         </div>
     </div>
 

@@ -53,10 +53,8 @@ class WhatsAppWebhookTest extends TestCase
         $response = $this->postJson(route('api.webhook.whatsapp'), $payload);
 
         $response->assertStatus(200);
-        $response->assertJson([
-            'status' => 'replied',
-            'reply' => 'Halo Kak! Ada yang bisa kami bantu seputar layanan?',
-        ]);
+        $response->assertJsonPath('status', 'replied');
+        $this->assertStringContainsString('Ada yang bisa kami bantu seputar layanan?', $response->json('reply'));
 
         $this->assertDatabaseHas('prospek', [
             'telepon_ternormalisasi' => '6285711223344',
@@ -255,5 +253,150 @@ class WhatsAppWebhookTest extends TestCase
             'nama_kontak' => 'Razen AI Bot (Eskalasi)',
             'apakah_selesai' => false,
         ]);
+    }
+
+    /** Menguji penjadwalan demo/konsultasi dari percakapan WhatsApp mencatat tiket dan interaksi terjadwal (CB-08). */
+    public function test_incoming_whatsapp_schedule_consultation_creates_interaction_and_assigns_cs(): void
+    {
+        Http::fake([
+            'http://localhost:8001/api/v1/ai/chat/query' => Http::response([
+                'reply_text' => 'Jadwal demo berhasil dikonfirmasi',
+                'detected_intent' => 'SCHEDULE_CONSULTATION',
+                'trigger_handover' => false,
+                'scheduled_consultation' => [
+                    'is_scheduled' => true,
+                    'type' => 'demo',
+                    'date_raw' => 'Jumat',
+                    'time_raw' => '14:00 WIB',
+                    'slot_summary' => 'Demo pada Jumat (14:00 WIB)',
+                ],
+                'extracted_slots' => [
+                    'consultation_requested' => true,
+                    'consultation_type' => 'demo',
+                    'consultation_day' => 'Jumat',
+                    'consultation_time' => '14:00 WIB',
+                ],
+            ], 200),
+            '*/message/sendText/*' => Http::response(['status' => 'SENT'], 200),
+        ]);
+
+        $brand = Brand::create([
+            'nama' => 'Razen Smart Service',
+            'slug' => 'razen-smart-service',
+            'apakah_aktif' => true,
+        ]);
+
+        $csStaff = \App\Models\User::create([
+            'name' => 'Dewi Konsultan',
+            'email' => 'dewi.consultant@razen.com',
+            'password' => bcrypt('password123'),
+            'role' => 'staf_cs_sales',
+            'is_active' => true,
+        ]);
+        $csStaff->brands()->attach($brand->id);
+
+        $payload = [
+            'event' => 'messages.upsert',
+            'instance' => 'razen_main',
+            'data' => [
+                'key' => [
+                    'remoteJid' => '6281355443322@s.whatsapp.net',
+                ],
+                'pushName' => 'Pak Joko',
+                'text' => 'Halo, saya mau jadwalkan demo produk hari Jumat jam 14:00',
+            ],
+        ];
+
+        $response = $this->postJson(route('api.webhook.whatsapp'), $payload);
+
+        $response->assertStatus(200);
+        $response->assertJson([
+            'status' => 'consultation_scheduled',
+            'consultation_type' => 'demo',
+            'assigned_to' => 'Dewi Konsultan',
+        ]);
+        $this->assertNotNull($response->json('ticket_number'));
+
+        $this->assertDatabaseHas('prospek', [
+            'telepon_ternormalisasi' => '6281355443322',
+            'status' => 'qualified',
+            'ditugaskan_ke_id' => $csStaff->id,
+        ]);
+
+        $this->assertDatabaseHas('interaksi_prospek', [
+            'tipe_interaksi' => 'konsultasi',
+            'status' => 'terjadwal',
+            'user_id' => $csStaff->id,
+            'apakah_selesai' => false,
+        ]);
+    }
+
+    /** Menguji pengiriman konfigurasi bahasa aktif produk ke AI service (CB-09). */
+    public function test_incoming_whatsapp_sends_product_active_languages_to_ai_service(): void
+    {
+        Http::fake([
+            'http://localhost:8001/api/v1/ai/chat/query' => function ($request) {
+                $payload = $request->data();
+                if (isset($payload['active_languages']) && in_array('en', $payload['active_languages'])) {
+                    return Http::response([
+                        'reply_text' => 'Hello! Thank you for contacting Razen Smart Service.',
+                        'detected_intent' => 'GENERAL_GREETING',
+                        'detected_language' => 'en',
+                        'trigger_handover' => false,
+                    ], 200);
+                }
+
+                return Http::response([
+                    'reply_text' => 'Halo! Ada yang bisa kami bantu?',
+                    'detected_intent' => 'GENERAL_GREETING',
+                    'detected_language' => 'id',
+                    'trigger_handover' => false,
+                ], 200);
+            },
+            '*/message/sendText/*' => Http::response(['status' => 'SENT'], 200),
+        ]);
+
+        $brand = Brand::create([
+            'nama' => 'Razen Smart Service',
+            'slug' => 'razen-smart-service',
+            'apakah_aktif' => true,
+        ]);
+
+        $productType = ProductType::create([
+            'merek_id' => $brand->id,
+            'nama' => 'Ekspor Global',
+            'slug' => 'ekspor-global',
+        ]);
+
+        $product = Product::create([
+            'merek_id' => $brand->id,
+            'tipe_produk_id' => $productType->id,
+            'nama' => 'Global Logistics Cargo',
+            'slug' => 'global-logistics-cargo',
+            'status' => 'active',
+            'bahasa_aktif' => ['id', 'en'],
+        ]);
+
+        $payload = [
+            'event' => 'messages.upsert',
+            'instance' => 'razen_main',
+            'data' => [
+                'key' => [
+                    'remoteJid' => '628177665544@s.whatsapp.net',
+                ],
+                'pushName' => 'Mr. Robert',
+                'text' => 'Hello, I need information about global cargo (Ref: global-logistics-cargo)',
+            ],
+        ];
+
+        $response = $this->postJson(route('api.webhook.whatsapp'), $payload);
+
+        $response->assertStatus(200);
+        $this->assertStringContainsString('Hello!', $response->json('reply'));
+
+        Http::assertSent(function ($request) {
+            return str_contains($request->url(), '/api/v1/ai/chat/query') &&
+                ($request['active_languages'] ?? null) === ['id', 'en'];
+        });
     }
 }

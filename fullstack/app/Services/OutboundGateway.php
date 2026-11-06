@@ -32,6 +32,12 @@ class OutboundGateway
         $this->waGateway = $waGateway;
     }
 
+    /** Mendapatkan instance gateway WhatsApp aktif (BC-08). */
+    public function getWaGateway(): WhatsAppGatewayInterface
+    {
+        return $this->waGateway;
+    }
+
     /**
      * Memeriksa apakah waktu saat ini berada di dalam jam operasional (08.00–20.00 WIB) (BC-01, BC-09).
      */
@@ -310,6 +316,33 @@ class OutboundGateway
         if ($channel === 'whatsapp') {
             $phone = $lead->telepon_ternormalisasi ?: ContactNormalizer::normalizePhone($lead->telepon);
             $instance = $options['instance'] ?? config('services.wa_service.default_instance', 'razen_main');
+
+            // AK-08: Mode Sandbox Eksplisit
+            $isSandbox = !empty($options['is_sandbox']) || config('services.sandbox_mode', env('APP_SANDBOX_MODE', false));
+            $sandboxWhitelist = array_filter(explode(',', (string) env('SANDBOX_TEST_NUMBERS', '085183700720,6285183700720')));
+            $normalizedWhitelist = array_map(fn($n) => ContactNormalizer::normalizePhone($n), $sandboxWhitelist);
+
+            if ($isSandbox && !in_array($phone, $normalizedWhitelist, true)) {
+                Log::info("[SANDBOX MODE - AK-08] Pesan ke {$phone} dialihkan simulasi aman karena bukan nomor uji terdaftar: {$content}");
+                
+                ProspectInteraction::create([
+                    'merek_id' => $lead->merek_id,
+                    'prospek_id' => $lead->id,
+                    'tipe_interaksi' => 'whatsapp',
+                    'nama_kontak' => ($options['sender_name'] ?? 'Staf CS/Sales') . ' (Sandbox)',
+                    'waktu_interaksi' => now(),
+                    'ringkasan' => "[SANDBOX MODE SIMULASI] Pesan Keluar: {$content}",
+                    'sentimen_prospek' => 'neutral',
+                    'apakah_selesai' => true,
+                ]);
+
+                return [
+                    'success' => true,
+                    'code' => 'SANDBOX_SIMULATED',
+                    'message' => 'Pesan berhasil disimulasikan dalam mode sandbox.',
+                    'data' => ['simulated_recipient' => $phone, 'sandbox' => true],
+                ];
+            }
 
             $result = $this->waGateway->sendTextMessage($phone, $content, $instance);
 

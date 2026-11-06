@@ -87,5 +87,42 @@ class ScheduledLeadDiscoveryTest extends TestCase
         $recentSchedule->refresh();
         $this->assertEquals(10, $recentSchedule->total_ditemukan);
     }
+
+    public function test_user_can_create_and_manage_scheduled_discovery_via_http()
+    {
+        // 1. Simpan jadwal baru
+        $response = $this->actingAs($this->user)->post(route('staf_riset_data.lead.pencarian.jadwal.store'), [
+            'kata_kunci' => 'Klinik Kecantikan',
+            'lokasi' => 'Surabaya',
+            'penyedia' => 'mock_directory',
+            'frekuensi' => 'weekly',
+            'kuota_maksimal' => 15,
+        ]);
+
+        $response->assertSessionHasNoErrors();
+        $this->assertDatabaseHas('jadwal_pencarian_lead', [
+            'kata_kunci' => 'Klinik Kecantikan',
+            'lokasi' => 'Surabaya',
+            'kuota_maksimal' => 15,
+            'apakah_aktif' => true,
+        ]);
+
+        $schedule = ScheduledLeadDiscovery::where('kata_kunci', 'Klinik Kecantikan')->first();
+
+        // 2. Toggle status aktif/jeda
+        $toggleRes = $this->actingAs($this->user)->post(route('staf_riset_data.lead.pencarian.jadwal.toggle', $schedule));
+        $toggleRes->assertSessionHasNoErrors();
+        $this->assertFalse($schedule->fresh()->apakah_aktif);
+
+        // 3. Jalankan on-demand
+        $runRes = $this->actingAs($this->user)->post(route('staf_riset_data.lead.pencarian.jadwal.run', $schedule));
+        $runRes->assertSessionHasNoErrors();
+        $this->assertNotNull($schedule->fresh()->terakhir_dijalankan_at);
+
+        // 4. Hapus jadwal
+        $deleteRes = $this->actingAs($this->user)->delete(route('staf_riset_data.lead.pencarian.jadwal.destroy', $schedule));
+        $deleteRes->assertSessionHasNoErrors();
+        $this->assertDatabaseMissing('jadwal_pencarian_lead', ['id' => $schedule->id]);
+    }
 }
 

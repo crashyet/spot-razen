@@ -42,12 +42,14 @@ class PencarianLeadController extends Controller
         $providers = $this->discoveryManager->getAvailableProviders();
         $totalPending = LeadDiscoveryCandidate::where('merek_id', $brandId)->where('status', 'pending')->count();
         $totalImported = LeadDiscoveryCandidate::where('merek_id', $brandId)->where('status', 'imported')->count();
+        $schedules = \App\Models\ScheduledLeadDiscovery::where('merek_id', $brandId)->latest()->get();
 
         return view('staf_riset_data.lead.pencarian.index', compact(
             'candidates',
             'providers',
             'totalPending',
-            'totalImported'
+            'totalImported',
+            'schedules'
         ));
     }
 
@@ -131,6 +133,86 @@ class PencarianLeadController extends Controller
 
         return redirect()->route('staf_riset_data.lead.pencarian.index')
             ->with('success', $result['message']);
+    }
+
+    /** Menyimpan jadwal pencarian berkala otomatis baru dengan kuota (LD-06). */
+    public function storeJadwal(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'kata_kunci' => ['required', 'string', 'max:150'],
+            'lokasi' => ['required', 'string', 'max:100'],
+            'penyedia' => ['required', 'string', 'max:50'],
+            'frekuensi' => ['required', 'in:daily,weekly,monthly'],
+            'kuota_maksimal' => ['required', 'integer', 'min:5', 'max:100'],
+        ]);
+
+        $user = $request->user();
+        $brandId = $this->resolveBrandId($user, $request);
+
+        \App\Models\ScheduledLeadDiscovery::create([
+            'merek_id' => $brandId,
+            'dibuat_oleh_id' => $user->id,
+            'kata_kunci' => $validated['kata_kunci'],
+            'lokasi' => $validated['lokasi'],
+            'penyedia' => $validated['penyedia'],
+            'frekuensi' => $validated['frekuensi'],
+            'kuota_maksimal' => $validated['kuota_maksimal'],
+            'apakah_aktif' => true,
+        ]);
+
+        \App\Models\AuditLog::record(
+            action: 'create_scheduled_lead_discovery',
+            auditable: $user,
+            description: "Membuat jadwal pencarian lead otomatis: '{$validated['kata_kunci']}' di {$validated['lokasi']} ({$validated['frekuensi']}, kuota: {$validated['kuota_maksimal']})."
+        );
+
+        return back()->with('success', "Jadwal pencarian otomatis berkala berhasil dibuat.");
+    }
+
+    /** Mengaktifkan atau menjeda jadwal pencarian berkala (LD-06). */
+    public function toggleJadwal(Request $request, \App\Models\ScheduledLeadDiscovery $jadwal): RedirectResponse
+    {
+        $jadwal->update([
+            'apakah_aktif' => !$jadwal->apakah_aktif,
+        ]);
+
+        $status = $jadwal->apakah_aktif ? 'diaktifkan' : 'dijeda';
+        return back()->with('success', "Jadwal pencarian #{$jadwal->id} berhasil {$status}.");
+    }
+
+    /** Menghapus jadwal pencarian berkala (LD-06). */
+    public function destroyJadwal(Request $request, \App\Models\ScheduledLeadDiscovery $jadwal): RedirectResponse
+    {
+        $jadwal->delete();
+        return back()->with('success', "Jadwal pencarian otomatis telah dihapus.");
+    }
+
+    /** Menjalankan eksekusi instan jadwal pencarian di tempat (LD-06). */
+    public function runJadwalNow(Request $request, \App\Models\ScheduledLeadDiscovery $jadwal): RedirectResponse
+    {
+        $result = $this->discoveryManager->searchAndStage(
+            [
+                'query' => $jadwal->kata_kunci,
+                'location' => $jadwal->lokasi,
+                'limit' => $jadwal->kuota_maksimal,
+                'merek_id' => $jadwal->merek_id,
+            ],
+            $jadwal->merek_id,
+            $request->user()->id,
+            $jadwal->penyedia
+        );
+
+        if (!$result['success']) {
+            return back()->with('error', "Eksekusi jadwal gagal: " . ($result['error'] ?? 'Terjadi kesalahan sistem.'));
+        }
+
+        $staged = $result['staged_count'] ?? 0;
+        $jadwal->update([
+            'terakhir_dijalankan_at' => now(),
+            'total_ditemukan' => $jadwal->total_ditemukan + $staged,
+        ]);
+
+        return back()->with('success', "Jadwal #{$jadwal->id} berhasil dijalankan. {$result['total_found']} data ditemukan ({$staged} baru masuk antrean).");
     }
 
     protected function resolveBrandId($user, Request $request): int

@@ -73,5 +73,47 @@ class LogDriver implements WhatsAppGatewayInterface
             'error' => $isValid ? null : 'Nomor tidak valid',
         ];
     }
+
+    /** {@inheritdoc} */
+    public function sendTemplateMessage(
+        string $number,
+        string $templateName,
+        string $languageCode = 'id',
+        array $components = [],
+        ?string $instance = null
+    ): array {
+        Log::info("[WhatsApp LogDriver] Mengirim template {$templateName} (bahasa: {$languageCode}) ke {$number}");
+        return [
+            'success' => true,
+            'data' => [
+                'messageId' => 'LOG-TMPL-' . uniqid(),
+                'template' => $templateName,
+                'recipient' => $number,
+            ],
+        ];
+    }
+
+    /** {@inheritdoc} */
+    public function registerTemplate(array $templateData): array
+    {
+        Log::info("[WhatsApp LogDriver] Mendaftarkan template Meta: " . ($templateData['name'] ?? ''));
+        return [
+            'success' => true,
+            'template_id' => 'LOG-TPL-' . uniqid(),
+            'status' => 'APPROVED',
+            'data' => $templateData,
+        ];
+    }
+
+    /** {@inheritdoc} */
+    public function getTemplateStatus(string $templateName): array
+    {
+        return [
+            'success' => true,
+            'status' => 'APPROVED',
+            'rejected_reason' => null,
+            'data' => ['name' => $templateName, 'status' => 'APPROVED'],
+        ];
+    }
 }
 

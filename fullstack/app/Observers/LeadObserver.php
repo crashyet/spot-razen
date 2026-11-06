@@ -13,6 +13,16 @@ class LeadObserver
      */
     public function created(Lead $lead): void
     {
+        // Validasi awal nomor WhatsApp saat prospek dibuat (SG-02)
+        if (!empty($lead->telepon_ternormalisasi) || !empty($lead->telepon)) {
+            $phone = $lead->telepon_ternormalisasi ?: $lead->telepon;
+            $isValidPattern = \App\Support\ContactNormalizer::validateIndonesianPhone($phone);
+            if (!$isValidPattern) {
+                $lead->is_whatsapp_valid = false;
+                $lead->saveQuietly();
+            }
+        }
+
         if (!empty($lead->gclid)) {
             KirimKonversiIklanJob::dispatch($lead, 'Lead', 0.0);
         }

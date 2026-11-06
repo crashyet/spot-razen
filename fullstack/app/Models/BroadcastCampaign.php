@@ -28,6 +28,8 @@ class BroadcastCampaign extends Model
             'jeda_min_detik' => 'integer',
             'jeda_maks_detik' => 'integer',
             'ambang_gagal_persen' => 'decimal:2',
+            'apakah_ab_test' => 'boolean',
+            'rasio_varian_a' => 'integer',
             'total_target' => 'integer',
             'total_lolos_filter' => 'integer',
             'total_ditolak_filter' => 'integer',
@@ -93,5 +95,58 @@ class BroadcastCampaign extends Model
     public function isPaused(): bool
     {
         return $this->status === 'dijeda';
+    }
+
+    /**
+     * Menghitung dan membandingkan metrik performa Varian A vs Varian B (BC-10).
+     */
+    public function hitungMetrikAb(): array
+    {
+        if (!$this->apakah_ab_test) {
+            return [];
+        }
+
+        $varianA = [
+            'nama' => 'Varian A',
+            'subjek' => $this->subjek_a ?: 'Subjek Default',
+            'pesan_snippet' => mb_substr($this->pesan_a ?: $this->pesan, 0, 100),
+            'total_target' => $this->recipients()->where('varian_ab', 'A')->count(),
+            'terkirim' => $this->recipients()->where('varian_ab', 'A')->where('status', 'terkirim')->count(),
+            'gagal' => $this->recipients()->where('varian_ab', 'A')->where('status', 'gagal')->count(),
+            'dibalas' => $this->recipients()->where('varian_ab', 'A')->where('apakah_dibalas', true)->count(),
+        ];
+        $varianA['tingkat_balasan'] = $varianA['terkirim'] > 0
+            ? round(($varianA['dibalas'] / $varianA['terkirim']) * 100, 2)
+            : 0.0;
+
+        $varianB = [
+            'nama' => 'Varian B',
+            'subjek' => $this->subjek_b ?: 'Subjek Variasi',
+            'pesan_snippet' => mb_substr($this->pesan_b ?: '', 0, 100),
+            'total_target' => $this->recipients()->where('varian_ab', 'B')->count(),
+            'terkirim' => $this->recipients()->where('varian_ab', 'B')->where('status', 'terkirim')->count(),
+            'gagal' => $this->recipients()->where('varian_ab', 'B')->where('status', 'gagal')->count(),
+            'dibalas' => $this->recipients()->where('varian_ab', 'B')->where('apakah_dibalas', true)->count(),
+        ];
+        $varianB['tingkat_balasan'] = $varianB['terkirim'] > 0
+            ? round(($varianB['dibalas'] / $varianB['terkirim']) * 100, 2)
+            : 0.0;
+
+        $pemenang = $this->varian_pemenang;
+        if (!$pemenang && ($varianA['terkirim'] >= 5 || $varianB['terkirim'] >= 5)) {
+            if ($varianA['tingkat_balasan'] > $varianB['tingkat_balasan']) {
+                $pemenang = 'A';
+            } elseif ($varianB['tingkat_balasan'] > $varianA['tingkat_balasan']) {
+                $pemenang = 'B';
+            }
+        }
+
+        return [
+            'is_ab_test' => true,
+            'varian_a' => $varianA,
+            'varian_b' => $varianB,
+            'pemenang' => $pemenang,
+            'selisih_konversi' => abs($varianA['tingkat_balasan'] - $varianB['tingkat_balasan']),
+        ];
     }
 }

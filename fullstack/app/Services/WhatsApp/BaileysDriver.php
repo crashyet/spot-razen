@@ -186,5 +186,47 @@ class BaileysDriver implements WhatsAppGatewayInterface
             ];
         }
     }
+
+    /** {@inheritdoc} */
+    public function sendTemplateMessage(
+        string $number,
+        string $templateName,
+        string $languageCode = 'id',
+        array $components = [],
+        ?string $instance = null
+    ): array {
+        // Fallback untuk driver Baileys: ekstrak teks parameter menjadi pesan biasa
+        $renderedText = "[Template: {$templateName}]\n";
+        foreach ($components as $component) {
+            if (($component['type'] ?? '') === 'body' && !empty($component['parameters'])) {
+                foreach ($component['parameters'] as $param) {
+                    $renderedText .= ($param['text'] ?? '') . " ";
+                }
+            }
+        }
+        return $this->sendTextMessage($number, trim($renderedText), $instance);
+    }
+
+    /** {@inheritdoc} */
+    public function registerTemplate(array $templateData): array
+    {
+        return [
+            'success' => true,
+            'template_id' => 'BAILEY-' . uniqid(),
+            'status' => 'APPROVED',
+            'data' => $templateData,
+        ];
+    }
+
+    /** {@inheritdoc} */
+    public function getTemplateStatus(string $templateName): array
+    {
+        return [
+            'success' => true,
+            'status' => 'APPROVED',
+            'rejected_reason' => null,
+            'data' => ['name' => $templateName, 'status' => 'APPROVED'],
+        ];
+    }
 }
 

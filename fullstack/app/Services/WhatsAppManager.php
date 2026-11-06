@@ -14,10 +14,10 @@ use Illuminate\Support\Manager;
  */
 class WhatsAppManager extends Manager implements WhatsAppGatewayInterface
 {
-    /** Dapatkan driver bawaan dari konfigurasi. */
+    /** Dapatkan driver bawaan dari konfigurasi (SRS mewajibkan Meta Cloud API resmi jika kredensial tersedia). */
     public function getDefaultDriver(): string
     {
-        return $this->config->get('services.wa_service.driver', env('WHATSAPP_DRIVER', 'baileys'));
+        return $this->config->get('services.wa_service.driver', env('WHATSAPP_DRIVER', env('META_WA_ACCESS_TOKEN') ? 'meta_cloud' : 'baileys'));
     }
 
     /** Buat driver Baileys (wa-service). */
@@ -66,6 +66,29 @@ class WhatsAppManager extends Manager implements WhatsAppGatewayInterface
     public function verifyNumber(string $number, ?string $instance = null): array
     {
         return $this->driver()->verifyNumber($number, $instance);
+    }
+
+    /** {@inheritdoc} */
+    public function sendTemplateMessage(
+        string $number,
+        string $templateName,
+        string $languageCode = 'id',
+        array $components = [],
+        ?string $instance = null
+    ): array {
+        return $this->driver()->sendTemplateMessage($number, $templateName, $languageCode, $components, $instance);
+    }
+
+    /** {@inheritdoc} */
+    public function registerTemplate(array $templateData): array
+    {
+        return $this->driver()->registerTemplate($templateData);
+    }
+
+    /** {@inheritdoc} */
+    public function getTemplateStatus(string $templateName): array
+    {
+        return $this->driver()->getTemplateStatus($templateName);
     }
 }
 

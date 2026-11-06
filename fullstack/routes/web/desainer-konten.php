@@ -42,6 +42,8 @@ Route::middleware('role:desainer_konten,manajer_pemasaran,super_admin')->group(f
         Route::post('/{template}/reject', [\App\Http\Controllers\DesainerKonten\PublikasiTemplateController::class, 'reject'])->name('reject');
         Route::post('/{template}/publish', [\App\Http\Controllers\DesainerKonten\PublikasiTemplateController::class, 'publish'])->name('publish');
         Route::post('/{template}/unpublish', [\App\Http\Controllers\DesainerKonten\PublikasiTemplateController::class, 'unpublish'])->name('unpublish');
+        Route::post('/{template}/submit-meta', [\App\Http\Controllers\DesainerKonten\PublikasiTemplateController::class, 'submitToMeta'])->name('submit_meta');
+        Route::post('/{template}/sync-meta', [\App\Http\Controllers\DesainerKonten\PublikasiTemplateController::class, 'syncMetaStatus'])->name('sync_meta');
 
         // 3. Riwayat Versi Template (LP-02)
         Route::prefix('{template}/versi')->name('versi.')->group(function () {

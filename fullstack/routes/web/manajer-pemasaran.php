@@ -117,10 +117,13 @@ Route::middleware('role:manajer_pemasaran,super_admin')->group(function () {
         Route::post('/produk/{product}/tahap/reorder', [\App\Http\Controllers\TahapanPenjualan\TahapanPenjualanController::class, 'reorderStages'])->name('stage.reorder');
     });
 
-    // Laporan Kinerja Operasional CS & Sales (DB-04)
+    // Laporan Kinerja Operasional CS & Sales (DB-04) serta Atribusi Multi-Touch & Terjadwal (DB-07, DB-08)
     Route::prefix('laporan')->name('laporan.')->group(function () {
         Route::get('/kinerja-cs', [\App\Http\Controllers\ManajerPemasaran\Laporan\LaporanKinerjaCSController::class, 'index'])->name('kinerja_cs.index');
         Route::get('/kinerja-cs/ekspor', [\App\Http\Controllers\ManajerPemasaran\Laporan\LaporanKinerjaCSController::class, 'export'])->name('kinerja_cs.export');
+        Route::get('/atribusi', [\App\Http\Controllers\ManajerPemasaran\Laporan\LaporanAtribusiController::class, 'index'])->name('atribusi.index');
+        Route::get('/atribusi/ekspor', [\App\Http\Controllers\ManajerPemasaran\Laporan\LaporanAtribusiController::class, 'export'])->name('atribusi.export');
+        Route::post('/kirim-terjadwal', [\App\Http\Controllers\ManajerPemasaran\Laporan\LaporanAtribusiController::class, 'kirimLaporanSekarang'])->name('kirim_terjadwal');
     });
 
     // Alias kompatibilitas rute lama pipeline
@@ -139,6 +142,17 @@ Route::middleware('role:manajer_pemasaran,super_admin')->group(function () {
         Route::get('/diagnostik', [\App\Http\Controllers\ManajerPemasaran\Iklan\IklanController::class, 'diagnostik'])->name('diagnostik');
         Route::post('/diagnostik/test-event', [\App\Http\Controllers\ManajerPemasaran\Iklan\IklanController::class, 'testConversionEvent'])->name('diagnostik.test_event');
         Route::post('/sync-biaya', [\App\Http\Controllers\ManajerPemasaran\Iklan\IklanController::class, 'syncBiaya'])->name('sync_biaya');
+    });
+
+    // Manajemen Pesanan, Pembayaran, Produk Digital, Refund & Pasca-Pembelian (OP-01 s/d OP-08)
+    Route::prefix('pesanan')->name('pesanan.')->group(function () {
+        Route::get('/', [\App\Http\Controllers\ManajerPemasaran\Pesanan\PesananController::class, 'index'])->name('index');
+        Route::get('/ekspor', [\App\Http\Controllers\ManajerPemasaran\Pesanan\PesananController::class, 'export'])->name('export');
+        Route::get('/{pesanan}', [\App\Http\Controllers\ManajerPemasaran\Pesanan\PesananController::class, 'show'])->name('show');
+        Route::post('/{pesanan}/refund/request', [\App\Http\Controllers\ManajerPemasaran\Pesanan\PesananController::class, 'requestRefund'])->name('refund.request');
+        Route::post('/{pesanan}/refund/approve', [\App\Http\Controllers\ManajerPemasaran\Pesanan\PesananController::class, 'approveRefund'])->name('refund.approve');
+        Route::post('/{pesanan}/kirim-digital', [\App\Http\Controllers\ManajerPemasaran\Pesanan\PesananController::class, 'resendDigitalDelivery'])->name('digital.resend');
+        Route::post('/{pesanan}/kirim-survei', [\App\Http\Controllers\ManajerPemasaran\Pesanan\PesananController::class, 'resendPostPurchase'])->name('survey.resend');
     });
 });
 
