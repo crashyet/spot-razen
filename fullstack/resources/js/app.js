@@ -15,4 +15,5 @@ import './staf_cs_sales/komunikasi.js';
 import './desainer_konten/aset-merek.js';
 import './desainer_konten/kepatuhan-konten.js';
 import './desainer_konten/template-pemasaran.js';
+import './desainer_konten/landing-builder-ai.js';
 import './tahapan-penjualan/papan.js';

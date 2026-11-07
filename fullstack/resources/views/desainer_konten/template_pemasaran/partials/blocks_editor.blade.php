@@ -1,4 +1,4 @@
-{{-- Editor Susunan Blok Konten Interaktif --}}
+{{-- Editor Susunan Blok Konten Visual & Interaktif --}}
 @php
     $pilihanTipeBlok = [
         'hero' => 'Sorotan Utama',
@@ -22,104 +22,63 @@
 @endphp
 
 <div class="susunan-blok-container p-4 bg-slate-50 rounded-xl border border-[#E2E8F0] space-y-3">
+    {{-- Header Bilah Alat Blok --}}
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#E2E8F0] pb-2.5">
         <div>
             <h4 class="text-xs sm:text-sm font-bold text-[#0F172A]">
-                Susunan Blok Landing Page Interaktif
+                Susunan Blok Visual Landing Page
             </h4>
             <p class="text-[11px] text-[#64748B]">
-                Kelola urutan komponen, sesuaikan jenis bagian, dan tambahkan materi promosi.
+                Seret dan lepas untuk mengatur urutan, sesuaikan konfigurasi, dan atur gaya tampilan tiap bagian.
             </p>
         </div>
-        <button
-            type="button"
-            data-action="tambah-blok"
-            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-white bg-[#1D2F8C] hover:bg-[#17266F] transition-colors cursor-pointer self-start sm:self-auto shrink-0 shadow-2xs"
-        >
-            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
-            </svg>
-            <span>Tambah Bagian</span>
-        </button>
+
+        <div class="flex flex-wrap items-center gap-1.5 self-start sm:self-auto">
+            @if(isset($template) && $template->id)
+                <a
+                    href="{{ route('desainer_konten.kepatuhan_konten.show', $template) }}"
+                    target="_blank"
+                    class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold text-purple-700 bg-purple-50 hover:bg-purple-100 border border-purple-200 transition-colors shrink-0 shadow-2xs"
+                    title="Buka laporan pemeriksaan kebijakan iklan dan aturan klaim"
+                >
+                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                    </svg>
+                    <span>Cek Kebijakan (LP-08)</span>
+                </a>
+                <a
+                    href="{{ route('desainer_konten.template_pemasaran.kecepatan.show', $template) }}"
+                    target="_blank"
+                    class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 transition-colors shrink-0 shadow-2xs"
+                    title="Audit Kecepatan Mobile & LCP (LP-10)"
+                >
+                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                    </svg>
+                    <span>Kecepatan (LP-10)</span>
+                </a>
+            @endif
+            <button
+                type="button"
+                data-action="tambah-blok"
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-white bg-[#1D2F8C] hover:bg-[#17266F] transition-colors cursor-pointer shrink-0 shadow-2xs"
+            >
+                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                </svg>
+                <span>Tambah Bagian</span>
+            </button>
+        </div>
     </div>
 
-    <div class="blok-items-list space-y-3">
+    {{-- Daftar Kartu Blok Interaktif dengan Dukungan Drag-and-Drop --}}
+    <div class="blok-items-list space-y-3" data-drag-container="true">
         @foreach($currentBlok as $index => $blok)
-            @php
-                $tipeAktif = $blok['tipe'] ?? 'hero';
-                $labelTipe = $pilihanTipeBlok[$tipeAktif] ?? 'Bagian Konten';
-            @endphp
-            <div class="blok-item-card bg-white p-3.5 rounded-xl border border-[#E2E8F0] shadow-xs space-y-2.5 transition-all">
-                <div class="flex items-center justify-between border-b border-[#F1F5F9] pb-2">
-                    <span class="blok-item-label text-xs font-bold text-[#1D2F8C]">
-                        Bagian {{ $index + 1 }}: {{ $labelTipe }}
-                    </span>
-                    <div class="flex items-center gap-1">
-                        <button
-                            type="button"
-                            data-action="pindah-blok-atas"
-                            class="p-1 rounded text-[#64748B] hover:text-[#1D2F8C] hover:bg-[#EAF0FF] transition-colors cursor-pointer"
-                            title="Pindah ke Atas"
-                        >
-                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7" />
-                            </svg>
-                        </button>
-                        <button
-                            type="button"
-                            data-action="pindah-blok-bawah"
-                            class="p-1 rounded text-[#64748B] hover:text-[#1D2F8C] hover:bg-[#EAF0FF] transition-colors cursor-pointer"
-                            title="Pindah ke Bawah"
-                        >
-                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-                            </svg>
-                        </button>
-                        <button
-                            type="button"
-                            data-action="hapus-blok"
-                            class="p-1 rounded text-rose-500 hover:text-rose-700 hover:bg-rose-50 transition-colors cursor-pointer ml-1"
-                            title="Hapus Bagian Ini"
-                        >
-                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                            </svg>
-                        </button>
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                    <div>
-                        <label class="block text-[11px] font-semibold text-[#64748B] mb-1">Jenis Bagian</label>
-                        <x-custom-select
-                            name="susunan_blok[{{ $index }}][tipe]"
-                            :options="$pilihanTipeBlok"
-                            :value="$tipeAktif"
-                            placeholder="Pilih Jenis..."
-                        />
-                    </div>
-                    <div>
-                        <label class="block text-[11px] font-semibold text-[#64748B] mb-1">Judul Bagian</label>
-                        <input
-                            type="text"
-                            name="susunan_blok[{{ $index }}][judul]"
-                            value="{{ $blok['judul'] ?? '' }}"
-                            placeholder="Judul bagian..."
-                            class="w-full text-xs rounded-lg border border-[#E2E8F0] px-2.5 py-2 text-[#0F172A] focus:border-[#1D2F8C] focus:outline-none"
-                        >
-                    </div>
-                    <div>
-                        <label class="block text-[11px] font-semibold text-[#64748B] mb-1">Deskripsi Singkat</label>
-                        <input
-                            type="text"
-                            name="susunan_blok[{{ $index }}][konten]"
-                            value="{{ $blok['konten'] ?? '' }}"
-                            placeholder="Ringkasan isi bagian..."
-                            class="w-full text-xs rounded-lg border border-[#E2E8F0] px-2.5 py-2 text-[#0F172A] focus:border-[#1D2F8C] focus:outline-none"
-                        >
-                    </div>
-                </div>
-            </div>
+            @include('desainer_konten.template_pemasaran.partials.block_card', [
+                'blok' => $blok,
+                'index' => $index,
+                'pilihanTipeBlok' => $pilihanTipeBlok,
+            ])
         @endforeach
     </div>
 </div>

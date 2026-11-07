@@ -10,7 +10,8 @@ from app.api.v1.endpoints import (
     budget,
     ocr,
     segment,
-    broadcast
+    broadcast,
+    landing
 )
 
 api_router = APIRouter()
@@ -29,3 +30,4 @@ api_router.include_router(budget.router, prefix="/api/v1/ai/budget", tags=["AI B
 api_router.include_router(ocr.router, prefix="/api/v1/ai/lead", tags=["AI Lead OCR"])
 api_router.include_router(segment.router, prefix="/api/v1/ai/segment", tags=["AI Segment Suggestion"])
 api_router.include_router(broadcast.router, prefix="/api/v1/ai/broadcast", tags=["AI Broadcast Copywriting"])
+api_router.include_router(landing.router, prefix="/api/v1/ai/landing", tags=["AI Landing Page Builder"])

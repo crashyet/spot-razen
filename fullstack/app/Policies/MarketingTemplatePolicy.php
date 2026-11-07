@@ -32,7 +32,9 @@ class MarketingTemplatePolicy
             return false;
         }
 
-        return $user->isSuperAdmin() || $user->hasRole(Role::DESAINER_KONTEN);
+        return $user->isSuperAdmin()
+            || $user->hasRole(Role::DESAINER_KONTEN)
+            || $user->hasRole(Role::MANAJER_PEMASARAN);
     }
 
     /** Menentukan apakah pengguna dapat memperbarui template pemasaran. */
@@ -46,7 +48,7 @@ class MarketingTemplatePolicy
             return true;
         }
 
-        if ($user->hasRole(Role::DESAINER_KONTEN)) {
+        if ($user->hasRole(Role::DESAINER_KONTEN) || ($user->hasRole(Role::MANAJER_PEMASARAN) && $template->status === 'draft')) {
             return $user->canAccessBrand($template->merek_id);
         }
 

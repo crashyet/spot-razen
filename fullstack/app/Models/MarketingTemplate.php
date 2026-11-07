@@ -143,6 +143,18 @@ class MarketingTemplate extends Model
         return $this->complianceReviews();
     }
 
+    /** Relasi ke riwayat laporan kecepatan landing page (LP-10). */
+    public function speedReports(): HasMany
+    {
+        return $this->hasMany(LandingPageSpeedReport::class, 'template_pemasaran_id')->latest('id');
+    }
+
+    /** Relasi ke laporan kecepatan landing page terbaru (LP-10). */
+    public function latestSpeedReport(): \Illuminate\Database\Eloquent\Relations\HasOne
+    {
+        return $this->hasOne(LandingPageSpeedReport::class, 'template_pemasaran_id')->latestOfMany();
+    }
+
     /** Menghitung hash integritas konten untuk mengikat versi dan persetujuan (U07). */
     public function hitungHashKonten(): string
     {

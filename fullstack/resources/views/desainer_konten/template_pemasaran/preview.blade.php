@@ -77,27 +77,11 @@
                     {{ $template->isi_konten }}
                 </div>
 
-                {{-- Blok-blok Terstruktur --}}
+                {{-- Blok-blok Visual Nyata --}}
                 @if(is_array($template->susunan_blok) && count($template->susunan_blok) > 0)
-                    <div class="pt-6 border-t border-[#E2E8F0] space-y-4">
+                    <div class="pt-6 border-t border-[#E2E8F0] space-y-0" id="preview-blocks-container">
                         @foreach($template->susunan_blok as $blok)
-                            <div class="p-4 rounded-xl bg-slate-50 border border-[#E2E8F0]">
-                                <span class="text-[10px] font-bold uppercase tracking-wider text-[#1D2F8C] block mb-1">
-                                    {{ match($blok['tipe'] ?? '') {
-                                        'hero' => 'Sorotan Utama',
-                                        'manfaat' => 'Manfaat Produk',
-                                        'galeri' => 'Galeri',
-                                        'testimoni' => 'Testimoni',
-                                        'harga' => 'Daftar Harga',
-                                        'faq' => 'Tanya Jawab',
-                                        'hitung_mundur' => 'Hitung Mundur',
-                                        'cta' => 'Tombol Ajakan',
-                                        default => ucwords(str_replace('_', ' ', $blok['tipe'] ?? 'Seksi')),
-                                    } }}
-                                </span>
-                                <h3 class="text-sm font-bold text-[#0F172A] mb-1">{{ $blok['judul'] ?? '' }}</h3>
-                                <p class="text-xs text-[#64748B]">{{ $blok['konten'] ?? '' }}</p>
-                            </div>
+                            <x-landing-blocks.renderer :block="$blok" :template="$template" />
                         @endforeach
                     </div>
                 @endif

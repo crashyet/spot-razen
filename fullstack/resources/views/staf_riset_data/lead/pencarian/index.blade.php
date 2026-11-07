@@ -165,7 +165,7 @@
                     <label class="block text-xs font-semibold text-slate-700 mb-1">Penyedia</label>
                     <select name="penyedia" class="w-full rounded-lg border-slate-300 text-xs focus:ring-purple-500 focus:border-purple-500 shadow-xs">
                         @foreach ($providers as $prov)
-                            <option value="{{ $prov['id'] }}">{{ $prov['display_name'] }}</option>
+                            <option value="{{ $prov['identifier'] ?? ($prov['id'] ?? '') }}">{{ $prov['display_name'] }}</option>
                         @endforeach
                     </select>
                 </div>

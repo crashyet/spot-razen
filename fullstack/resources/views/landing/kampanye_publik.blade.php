@@ -9,7 +9,7 @@
     <header class="border-b border-slate-100 py-4 px-6 max-w-6xl mx-auto flex items-center justify-between">
         <div class="flex items-center gap-3">
             @if ($template->brand && $template->brand->logo)
-                <img src="{{ $template->brand->logo }}" alt="{{ $template->brand->nama }}" class="h-8 object-contain">
+                <img src="{{ $template->brand->logo }}" alt="{{ $template->brand->nama }}" loading="eager" decoding="async" class="h-8 w-auto object-contain">
             @else
                 <span class="text-base font-bold text-[#1D2F8C]">{{ $template->brand->nama ?? 'Razen Smart Service' }}</span>
             @endif
@@ -45,22 +45,13 @@
         @endif
     </section>
 
-    {{-- Susunan Blok Konten --}}
+    {{-- Susunan Blok Visual Nyata --}}
     @if (!empty($template->susunan_blok) && is_array($template->susunan_blok))
-        <section class="py-12 bg-slate-50 border-y border-slate-100 px-6">
-            <div class="max-w-4xl mx-auto space-y-8">
-                @foreach ($template->susunan_blok as $blok)
-                    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs">
-                        @if (!empty($blok['judul_blok']))
-                            <h2 class="text-lg font-bold text-slate-900 mb-2">{{ $blok['judul_blok'] }}</h2>
-                        @endif
-                        @if (!empty($blok['isi_blok']))
-                            <p class="text-sm text-slate-600 leading-relaxed">{{ $blok['isi_blok'] }}</p>
-                        @endif
-                    </div>
-                @endforeach
-            </div>
-        </section>
+        <div class="space-y-0" id="landing-blocks-container">
+            @foreach ($template->susunan_blok as $blok)
+                <x-landing-blocks.renderer :block="$blok" :template="$template" />
+            @endforeach
+        </div>
     @endif
 
     {{-- Item FAQ --}}

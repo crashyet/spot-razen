@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\AuditLog;
 use App\Models\MarketingTemplate;
 use App\Services\KepatuhanKontenService;
+use App\Services\LandingPageSpeedService;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -15,8 +16,11 @@ class PublikasiTemplateController extends Controller
     use AuthorizesRequests;
 
     public function __construct(
-        protected KepatuhanKontenService $kepatuhanService
-    ) {}
+        protected KepatuhanKontenService $kepatuhanService,
+        protected ?LandingPageSpeedService $speedService = null
+    ) {
+        $this->speedService = $speedService ?: app(LandingPageSpeedService::class);
+    }
 
     /** Menyetujui template pemasaran yang telah memenuhi aturan kepatuhan (U08, R07). */
     public function approve(Request $request, MarketingTemplate $template): RedirectResponse
@@ -108,13 +112,18 @@ class PublikasiTemplateController extends Controller
             'status' => 'published',
         ]);
 
+        // LP-10: Pengukuran otomatis kecepatan & LCP mobile via job antrean latar belakang
+        $targetUrl = route('kampanye.publik', $template->slug ?: 'template-' . $template->id);
+        \App\Jobs\UkurKecepatanLandingPageJob::dispatch($template->id, $targetUrl);
+
         AuditLog::record('template_published', $template, "Template '{$template->judul}' dipublikasikan oleh {$user->name}.", null, [
             'template_id' => $template->id,
             'versi' => $template->versi,
             'slug' => $template->slug,
+            'url_diuji' => $targetUrl,
         ]);
 
-        return back()->with('pesan_sukses', "Template '{$template->judul}' berhasil dipublikasikan.");
+        return back()->with('pesan_sukses', "Template '{$template->judul}' berhasil dipublikasikan. Pengukuran kecepatan mobile nyata (LP-10) diproses di latar belakang.");
     }
 
     /** Menarik publikasi template pemasaran dari halaman publik (R07). */
@@ -155,30 +164,14 @@ class PublikasiTemplateController extends Controller
         $cleanName = str_replace('-', '_', strtolower($template->slug));
 
         // Format komponen Meta Template
-        $components = [
-            [
-                'type' => 'BODY',
-                'text' => $template->isi_konten,
-            ],
-        ];
-
+        $components = [['type' => 'BODY', 'text' => $template->isi_konten]];
         if (!empty($template->tajuk_utama)) {
-            array_unshift($components, [
-                'type' => 'HEADER',
-                'format' => 'TEXT',
-                'text' => $template->tajuk_utama,
-            ]);
+            array_unshift($components, ['type' => 'HEADER', 'format' => 'TEXT', 'text' => $template->tajuk_utama]);
         }
-
         if (!empty($template->ajakan_bertindak)) {
             $components[] = [
                 'type' => 'BUTTONS',
-                'buttons' => [
-                    [
-                        'type' => 'QUICK_REPLY',
-                        'text' => mb_substr($template->ajakan_bertindak, 0, 25),
-                    ],
-                ],
+                'buttons' => [['type' => 'QUICK_REPLY', 'text' => mb_substr($template->ajakan_bertindak, 0, 25)]],
             ];
         }
 

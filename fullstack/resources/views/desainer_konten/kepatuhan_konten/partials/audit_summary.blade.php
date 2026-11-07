@@ -61,6 +61,16 @@
                 <div class="space-y-2">
                     @foreach($hasilPemeriksaan['frasa_terlarang_ditemukan'] as $t)
                         <div class="p-3 rounded-lg bg-rose-50 border border-rose-200 text-xs">
+                            <div class="flex items-center justify-between gap-2 mb-1">
+                                <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-rose-100 text-rose-800">
+                                    📍 Bagian: {{ $t['bagian'] ?? 'Konten Utama' }}
+                                </span>
+                                @if(!empty($t['kategori']))
+                                    <span class="text-[10px] font-semibold text-rose-600">
+                                        {{ $t['kategori'] }}
+                                    </span>
+                                @endif
+                            </div>
                             <div class="font-bold text-rose-900">"{{ $t['frasa'] }}"</div>
                             <div class="text-[11px] text-rose-700 mt-0.5">Sumber Aturan: {{ $t['sumber_aturan'] }}</div>
                             @if(!empty($t['suggested_fix']))
@@ -91,8 +101,20 @@
                 <div class="space-y-2">
                     @foreach($hasilPemeriksaan['penafian_hilang'] as $h)
                         <div class="p-3 rounded-lg bg-amber-50 border border-amber-200 text-xs">
+                            @if(!empty($h['bagian']))
+                                <div class="mb-1">
+                                    <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800">
+                                        📍 Bagian: {{ $h['bagian'] }}
+                                    </span>
+                                </div>
+                            @endif
                             <div class="font-bold text-amber-900">Belum ditemukan: "{{ $h['penafian'] }}"</div>
                             <div class="text-[11px] text-amber-700 mt-0.5">Wajib menurut: {{ $h['sumber_aturan'] }}</div>
+                            @if(!empty($h['suggested_fix']))
+                                <div class="text-[11px] text-slate-700 mt-1 font-medium bg-white/70 p-1.5 rounded border border-amber-100">
+                                    💡 Saran Perbaikan: {{ $h['suggested_fix'] }}
+                                </div>
+                            @endif
                         </div>
                     @endforeach
                 </div>
