@@ -5,19 +5,21 @@ namespace App\Services;
 use App\Models\BrandAsset;
 use App\Models\MarketingTemplate;
 use App\Models\Product;
+use App\Services\Compliance\AdPolicyScanner;
 
 class KepatuhanKontenService
 {
     public function __construct(
-        protected ?AIService $aiService = null
+        protected ?AIService $aiService = null,
+        protected ?AdPolicyScanner $scanner = null
     ) {
         $this->aiService = $aiService ?: app(AIService::class);
+        $this->scanner = $scanner ?: app(AdPolicyScanner::class);
     }
 
     /** Menjalankan pemeriksaan kepatuhan konten pemasaran berdasarkan aturan MP-08, LP-08 & U09. */
     public function periksa(MarketingTemplate $template): array
     {
-        // 1. U09: Filter cakupan aturan klaim (produk spesifik, tipe produk, atau aturan umum brand)
         $product = $template->product ?? ($template->produk_id ? Product::find($template->produk_id) : null);
         $tipeProdukId = $product?->tipe_produk_id;
 
@@ -25,17 +27,12 @@ class KepatuhanKontenService
             ->where('tipe_aset', 'aturan_klaim')
             ->where('apakah_aktif', true)
             ->where(function ($query) use ($template, $tipeProdukId) {
-                // Aturan umum brand (berlaku ke seluruh produk brand jika tidak dibatasi)
                 $query->where(function ($q) {
                     $q->whereNull('produk_id')->whereNull('tipe_produk_id');
                 });
-
-                // Aturan spesifik produk yang sama persis
                 if ($template->produk_id) {
                     $query->orWhere('produk_id', $template->produk_id);
                 }
-
-                // Aturan tipe produk yang sama
                 if ($tipeProdukId) {
                     $query->orWhere(function ($q) use ($tipeProdukId) {
                         $q->whereNull('produk_id')->where('tipe_produk_id', $tipeProdukId);
@@ -44,48 +41,15 @@ class KepatuhanKontenService
             })
             ->get();
 
-        // 2. Gabungkan seluruh teks konten dari judul, tajuk, isi, dan susunan blok
-        $seluruhTeks = $this->ekstraksiSeluruhTeksKonten($template);
-        $teksLower = mb_strtolower($seluruhTeks, 'UTF-8');
+        // Pemindaian bagian konten dan aturan kebijakan iklan (LP-08)
+        $scanResult = $this->scanner->pindai($template, $aturanAset, $product);
+        $frasaTerlarangDitemukan = $scanResult['frasa_terlarang'];
+        $penafianHilang = $scanResult['penafian_hilang'];
+        $izinValid = $scanResult['izin_valid'];
+        $seluruhTeks = $scanResult['seluruh_teks'];
+        $bagianKonten = $scanResult['bagian_konten'];
 
-        $frasaTerlarangDitemukan = [];
-        $penafianHilang = [];
-        $izinValid = true;
-
-        foreach ($aturanAset as $aset) {
-            $muatan = $aset->muatan_aturan ?? [];
-
-            // Periksa frasa terlarang
-            foreach ($muatan['klaim_terlarang'] ?? [] as $frasa) {
-                if (trim($frasa) === '') continue;
-                if (str_contains($teksLower, mb_strtolower(trim($frasa), 'UTF-8'))) {
-                    $frasaTerlarangDitemukan[] = [
-                        'frasa' => trim($frasa),
-                        'sumber_aturan' => $aset->nama_aset,
-                    ];
-                }
-            }
-
-            // Periksa penafian wajib
-            foreach ($muatan['teks_wajib'] ?? [] as $penafian) {
-                if (trim($penafian) === '') continue;
-                if (! str_contains($teksLower, mb_strtolower(trim($penafian), 'UTF-8'))) {
-                    $penafianHilang[] = [
-                        'penafian' => trim($penafian),
-                        'sumber_aturan' => $aset->nama_aset,
-                    ];
-                }
-            }
-
-            // Periksa nomor izin resmi jika diwajibkan
-            if (!empty($muatan['nomor_izin'])) {
-                if (! str_contains($teksLower, mb_strtolower(trim($muatan['nomor_izin']), 'UTF-8'))) {
-                    $izinValid = false;
-                }
-            }
-        }
-
-        // 3. Pengecekan Kepatuhan Kebijakan Iklan & Regulasi via FastAPI Compliance Engine (MP-08, LP-08)
+        // Pengecekan AI Compliance Engine (FastAPI)
         $aiIssues = [];
         $skorRisikoAi = 0;
         $amanAi = true;
@@ -97,7 +61,7 @@ class KepatuhanKontenService
             'email_pemasaran' => 'WHATSAPP_BROADCAST',
             'proposal' => 'PROPOSAL',
         ];
-        $channel = $channelMap[$template->kategori] ?? 'WHATSAPP_BROADCAST';
+        $channel = $channelMap[$template->kategori] ?? 'LANDING_PAGE';
         $productCategory = $product?->productType?->name ?? $product?->nama ?? '';
 
         try {
@@ -114,11 +78,25 @@ class KepatuhanKontenService
                 $aiIssues = $aiData['issues_found'] ?? [];
                 $saranRevisiAi = $aiData['suggested_revised_text'] ?? null;
 
-                // Masukkan isu AI berbobot tinggi/sedang ke dalam daftar frasa terlarang
                 foreach ($aiIssues as $issue) {
                     if (in_array($issue['severity'] ?? '', ['HIGH', 'MEDIUM'])) {
+                        $vPhrase = $issue['violating_phrase'] ?? 'Klaim berisiko';
+                        $targetBagian = 'Konten Landing Page';
+                        $targetBlokId = null;
+
+                        foreach ($bagianKonten as $b) {
+                            if (str_contains(mb_strtolower($b['teks'], 'UTF-8'), mb_strtolower($vPhrase, 'UTF-8'))) {
+                                $targetBagian = $b['bagian'];
+                                $targetBlokId = $b['blok_id'];
+                                break;
+                            }
+                        }
+
                         $frasaTerlarangDitemukan[] = [
-                            'frasa' => $issue['violating_phrase'] ?? 'Klaim berisiko',
+                            'bagian' => $targetBagian,
+                            'blok_id' => $targetBlokId,
+                            'frasa' => $vPhrase,
+                            'kategori' => $issue['rule_category'] ?? 'Kebijakan Iklan AI',
                             'sumber_aturan' => "AI Compliance: {$issue['rule_category']} ({$issue['severity']}) - {$issue['reason']}",
                             'suggested_fix' => $issue['suggested_fix'] ?? null,
                         ];
@@ -126,25 +104,12 @@ class KepatuhanKontenService
                 }
             }
         } catch (\Throwable $e) {
-            // Graceful fallback jika FastAPI tidak merespons
+            // Fallback graceful ke pemindaian lokal AdPolicyScanner
         }
 
         $apakahLolos = empty($frasaTerlarangDitemukan) && empty($penafianHilang) && $izinValid && $amanAi;
 
-        $hasil = [
-            'apakah_lolos' => $apakahLolos,
-            'frasa_terlarang_ditemukan' => $frasaTerlarangDitemukan,
-            'penafian_hilang' => $penafianHilang,
-            'nomor_izin_tercantum' => $izinValid,
-            'total_aturan_diperiksa' => $aturanAset->count(),
-            'waktu_pemeriksaan' => now()->toIso8601String(),
-            'skor_risiko_ai' => $skorRisikoAi,
-            'aman_diterbitkan_ai' => $amanAi,
-            'isu_ai' => $aiIssues,
-            'saran_revisi_ai' => $saranRevisiAi,
-        ];
-
-        // Periksa validitas dispensasi: wajib terikat nomor versi dan hash konten aktif (U07)
+        // Validasi dispensasi (U07): wajib terikat versi aktif dan hash konten
         $dispensasiMasihBerlaku = false;
         if ($template->status_kepatuhan === 'exception_granted') {
             $lastException = $template->complianceReviews()
@@ -166,8 +131,8 @@ class KepatuhanKontenService
         if (! $dispensasiMasihBerlaku) {
             $statusKepatuhan = $apakahLolos ? 'passed' : 'flagged';
             $catatanRingkas = $apakahLolos
-                ? 'Lolos pemeriksaan kepatuhan konten.'
-                : 'Ditemukan ' . count($frasaTerlarangDitemukan) . ' klaim terlarang dan ' . count($penafianHilang) . ' penafian wajib yang belum tercantum.';
+                ? 'Lolos pemeriksaan kepatuhan kebijakan periklanan.'
+                : 'Ditemukan ' . count($frasaTerlarangDitemukan) . ' klaim terlarang dan ' . count($penafianHilang) . ' penafian wajib.';
 
             $template->update([
                 'status_kepatuhan' => $statusKepatuhan,
@@ -175,7 +140,20 @@ class KepatuhanKontenService
             ]);
         }
 
-        return $hasil;
+        return [
+            'apakah_lolos' => $apakahLolos,
+            'status' => $apakahLolos ? 'PASSED' : 'FLAGGED',
+            'frasa_terlarang_ditemukan' => $frasaTerlarangDitemukan,
+            'penafian_hilang' => $penafianHilang,
+            'nomor_izin_tercantum' => $izinValid,
+            'total_aturan_diperiksa' => $aturanAset->count() + 6,
+            'waktu_pemeriksaan' => now()->toIso8601String(),
+            'skor_risiko_ai' => $skorRisikoAi,
+            'aman_diterbitkan_ai' => $amanAi,
+            'isu_ai' => $aiIssues,
+            'saran_revisi_ai' => $saranRevisiAi,
+            'bagian_konten' => $bagianKonten,
+        ];
     }
 
     /** Menjalankan audit kepatuhan teks secara instan (digunakan oleh form AJAX / editor draf) (MP-08, LP-08). */
@@ -184,7 +162,6 @@ class KepatuhanKontenService
         $frasaTerlarang = [];
         $teksLower = mb_strtolower($text, 'UTF-8');
 
-        // 1. Cek aturan lokal brand jika brandId tersedia
         if ($brandId) {
             $aturanAset = BrandAsset::where('merek_id', $brandId)
                 ->where('tipe_aset', 'aturan_klaim')
@@ -199,13 +176,13 @@ class KepatuhanKontenService
                         $frasaTerlarang[] = [
                             'frasa' => trim($frasa),
                             'sumber_aturan' => $aset->nama_aset,
+                            'suggested_fix' => 'Hindari frasa yang bertentangan dengan aset merek.',
                         ];
                     }
                 }
             }
         }
 
-        // 2. Cek AI Compliance Engine
         $aiResult = $this->aiService->auditCompliance([
             'channel' => $channel,
             'content_text' => $text,
@@ -223,32 +200,5 @@ class KepatuhanKontenService
             'ai_issues' => $aiIssues,
             'suggested_revised_text' => $aiData['suggested_revised_text'] ?? null,
         ];
-    }
-
-    /** Mengekstraksi seluruh teks yang dapat dibaca manusia dari template. */
-    private function ekstraksiSeluruhTeksKonten(MarketingTemplate $template): string
-    {
-        $koleksi = [
-            $template->judul,
-            $template->tajuk_utama,
-            $template->isi_konten,
-            $template->ajakan_bertindak,
-        ];
-
-        if (is_array($template->susunan_blok)) {
-            foreach ($template->susunan_blok as $blok) {
-                if (!empty($blok['judul'])) $koleksi[] = $blok['judul'];
-                if (!empty($blok['konten'])) $koleksi[] = $blok['konten'];
-            }
-        }
-
-        if (is_array($template->item_faq)) {
-            foreach ($template->item_faq as $faq) {
-                if (!empty($faq['pertanyaan'])) $koleksi[] = $faq['pertanyaan'];
-                if (!empty($faq['jawaban'])) $koleksi[] = $faq['jawaban'];
-            }
-        }
-
-        return implode(' ', array_filter($koleksi));
     }
 }

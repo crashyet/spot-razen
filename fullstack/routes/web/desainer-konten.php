@@ -32,6 +32,7 @@ Route::middleware('role:desainer_konten,manajer_pemasaran,super_admin')->group(f
         Route::get('/', [TemplatePemasaranController::class, 'index'])->name('index');
         Route::get('/create', [TemplatePemasaranController::class, 'create'])->name('create');
         Route::post('/', [TemplatePemasaranController::class, 'store'])->name('store');
+        Route::post('/ai-draft', [TemplatePemasaranController::class, 'generateAiDraft'])->name('ai_draft');
         Route::get('/{template}', [TemplatePemasaranController::class, 'show'])->name('show');
         Route::get('/{template}/edit', [TemplatePemasaranController::class, 'edit'])->name('edit');
         Route::put('/{template}', [TemplatePemasaranController::class, 'update'])->name('update');
@@ -42,6 +43,8 @@ Route::middleware('role:desainer_konten,manajer_pemasaran,super_admin')->group(f
         Route::post('/{template}/reject', [\App\Http\Controllers\DesainerKonten\PublikasiTemplateController::class, 'reject'])->name('reject');
         Route::post('/{template}/publish', [\App\Http\Controllers\DesainerKonten\PublikasiTemplateController::class, 'publish'])->name('publish');
         Route::post('/{template}/unpublish', [\App\Http\Controllers\DesainerKonten\PublikasiTemplateController::class, 'unpublish'])->name('unpublish');
+        Route::get('/{template}/kecepatan', [\App\Http\Controllers\DesainerKonten\KecepatanLandingPageController::class, 'show'])->name('kecepatan.show');
+        Route::post('/{template}/kecepatan/ukur', [\App\Http\Controllers\DesainerKonten\KecepatanLandingPageController::class, 'measure'])->name('kecepatan.measure');
         Route::post('/{template}/submit-meta', [\App\Http\Controllers\DesainerKonten\PublikasiTemplateController::class, 'submitToMeta'])->name('submit_meta');
         Route::post('/{template}/sync-meta', [\App\Http\Controllers\DesainerKonten\PublikasiTemplateController::class, 'syncMetaStatus'])->name('sync_meta');
 

@@ -43,6 +43,27 @@ PROHIBITED_RULES = [
         "severity": "LOW",
         "reason": "FOMO agresif berlebihan dapat menurunkan reputasi brand dan berpotensi dinilai spam.",
         "fix": "Gunakan frasa penawaran terbatas yang lebih elegan dan terukur."
+    },
+    {
+        "pattern": r"(?i)(paling\s*(ampuh|hebat|canggih|sempurna)\s*se(dunia|alam|jagad)|nomor\s*1\s*di\s*dunia\s*tanpa\s*tandingan)",
+        "category": "KLAIM_BERLEBIHAN",
+        "severity": "MEDIUM",
+        "reason": "Superlatif mutlak tanpa bukti audit independen melanggar etika periklanan.",
+        "fix": "Sertakan nomor riset independen atau gunakan klaim keunggulan yang objektif."
+    },
+    {
+        "pattern": r"(?i)(100%\s*(pasti\s*manjur|manjur\s*total|sembuh\s*seketika)|pasti\s*sembuh\s*(total|100%))",
+        "category": "KLAIM_KESEHATAN",
+        "severity": "HIGH",
+        "reason": "Klaim penyembuhan mutlak instan dilarang dalam regulasi kesehatan & kebijakan iklan.",
+        "fix": "Gunakan frasa 'membantu meredakan gejala' dan anjurkan konsultasi dokter."
+    },
+    {
+        "pattern": r"(?i)(garansi\s*(uang\s*kembali\s*tanpa\s*syarat|pasti\s*balik\s*modal|pasti\s*cuan))",
+        "category": "META_ADS_POLICY",
+        "severity": "HIGH",
+        "reason": "Janji jaminan balik modal atau hasil pasti melanggar kebijakan bisnis Meta/Google Ads.",
+        "fix": "Sertakan syarat & ketentuan yang berlaku serta pernyataan risiko."
     }
 ]
 

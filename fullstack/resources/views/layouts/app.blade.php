@@ -10,6 +10,11 @@
     <link rel="shortcut icon" type="image/png" href="{{ asset('images/branding/razenflow_simbol_transparan.png') }}">
     <link rel="apple-touch-icon" href="{{ asset('images/branding/razenflow_simbol_transparan.png') }}">
 
+    {{-- Resource Hints untuk Optimalisasi LCP & Kecepatan Mobile (LP-10) --}}
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="dns-prefetch" href="https://fonts.googleapis.com">
+
     @fonts
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])

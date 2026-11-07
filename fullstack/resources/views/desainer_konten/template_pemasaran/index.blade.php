@@ -20,13 +20,17 @@
     @include('desainer_konten.template_pemasaran.partials.header', [
         'title' => 'Manajemen Template Pemasaran',
         'subtitle' => 'Kelola landing page, seksi proposal, dan naskah pesan komunikasi pemasaran.',
+        'aiModalTarget' => 'modal-buat-template-ai',
+        'aiActionLabel' => 'Buat Draf Otomatis AI (LP-01)',
         'modalTarget' => 'modal-tambah-template-pemasaran',
-        'actionLabel' => 'Buat Template Baru',
+        'actionLabel' => 'Buat Template Manual',
     ])
 
     @include('desainer_konten.template_pemasaran.partials.filter')
 
     @include('desainer_konten.template_pemasaran.partials.table')
+
+    @include('desainer_konten.template_pemasaran.partials.ai_modal')
 
     @include('desainer_konten.template_pemasaran.partials.modal')
 </div>

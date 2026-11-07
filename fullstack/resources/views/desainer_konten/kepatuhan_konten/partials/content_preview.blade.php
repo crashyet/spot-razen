@@ -24,6 +24,26 @@
                     <span class="inline-block px-3 py-1 bg-[#1D2F8C] text-white rounded font-medium">{{ $template->ajakan_bertindak }}</span>
                 </div>
             @endif
+
+            @if(is_array($template->susunan_blok) && count($template->susunan_blok) > 0)
+                <div class="pt-3 border-t border-[#E2E8F0]">
+                    <span class="font-semibold text-[#64748B] block mb-2">Blok Visual Landing Page ({{ count($template->susunan_blok) }} Blok):</span>
+                    <div class="space-y-2">
+                        @foreach($template->susunan_blok as $idx => $b)
+                            <div class="p-2.5 rounded bg-slate-50 border border-[#E2E8F0]">
+                                <div class="flex items-center justify-between text-[11px] font-bold text-[#1D2F8C] mb-0.5">
+                                    <span>Bagian {{ $idx + 1 }}: Blok {{ ucfirst($b['tipe'] ?? 'umum') }}</span>
+                                    <span class="text-[10px] text-slate-500 font-mono">{{ $b['id'] ?? '' }}</span>
+                                </div>
+                                <div class="text-[11px] text-[#0F172A] font-medium">{{ $b['data']['judul'] ?? $b['judul'] ?? '-' }}</div>
+                                @if(!empty($b['data']['deskripsi']))
+                                    <div class="text-[11px] text-[#64748B] mt-0.5">{{ $b['data']['deskripsi'] }}</div>
+                                @endif
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
+            @endif
         </div>
     </div>
 

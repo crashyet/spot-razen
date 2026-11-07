@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\DesainerKonten;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\DesainerKonten\GenerateAiLandingDraftRequest;
 use App\Http\Requests\DesainerKonten\StoreMarketingTemplateRequest;
 use App\Http\Requests\DesainerKonten\UpdateMarketingTemplateRequest;
 use App\Models\Brand;
@@ -11,6 +12,8 @@ use App\Models\MarketingTemplate;
 use App\Models\MarketingTemplateVersion;
 use App\Models\Product;
 use App\Services\KepatuhanKontenService;
+use App\Services\LandingPageBuilderService;
+use App\Support\ProductTypePresetRegistry;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -37,48 +40,34 @@ class TemplatePemasaranController extends Controller
         $query = MarketingTemplate::with(['brand', 'product', 'creator'])
             ->whereIn('merek_id', $accessibleBrandIds);
 
-        if ($request->filled('merek_id')) {
-            $query->where('merek_id', $request->integer('merek_id'));
-        }
-
-        if ($request->filled('kategori')) {
-            $query->where('kategori', $request->input('kategori'));
-        }
-
-        if ($request->filled('status')) {
-            $query->where('status', $request->input('status'));
-        }
-
+        if ($request->filled('merek_id')) $query->where('merek_id', $request->integer('merek_id'));
+        if ($request->filled('kategori')) $query->where('kategori', $request->input('kategori'));
+        if ($request->filled('status')) $query->where('status', $request->input('status'));
         if ($request->filled('pencarian')) {
             $keyword = '%' . $request->input('pencarian') . '%';
-            $query->where(function ($q) use ($keyword) {
-                $q->where('judul', 'like', $keyword)
-                    ->orWhere('tajuk_utama', 'like', $keyword);
-            });
+            $query->where(fn($q) => $q->where('judul', 'like', $keyword)->orWhere('tajuk_utama', 'like', $keyword));
         }
 
         $templates = $query->latest()->paginate(10)->withQueryString();
         $brands = $user->accessibleBrands()->get();
         $products = Product::whereIn('merek_id', $brands->pluck('id'))->get();
         $campaigns = Campaign::whereIn('merek_id', $brands->pluck('id'))->get();
+        $presets = ProductTypePresetRegistry::all();
 
-        // Ambil data template sasaran edit jika berada di luar halaman pagination aktif (U15)
         $targetEditTemplate = null;
         $editId = $request->input('edit_id') ?: old('_edit_id');
         if ($editId) {
             $targetEditTemplate = MarketingTemplate::with(['brand', 'product', 'creator'])
-                ->whereIn('merek_id', $accessibleBrandIds)
-                ->find($editId);
+                ->whereIn('merek_id', $accessibleBrandIds)->find($editId);
         }
 
-        return view('desainer_konten.template_pemasaran.index', compact('templates', 'brands', 'products', 'campaigns', 'targetEditTemplate'));
+        return view('desainer_konten.template_pemasaran.index', compact('templates', 'brands', 'products', 'campaigns', 'presets', 'targetEditTemplate'));
     }
 
     /** Menampilkan form pembuatan template pemasaran baru via modal pop-up terpadu. */
     public function create(Request $request): RedirectResponse
     {
         $this->authorize('create', MarketingTemplate::class);
-
         return redirect()->route('desainer_konten.template_pemasaran.index', ['action' => 'create']);
     }
 
@@ -111,22 +100,16 @@ class TemplatePemasaranController extends Controller
 
             // Catat versi awal (Versi 1)
             MarketingTemplateVersion::create([
-                'template_pemasaran_id' => $t->id,
-                'nomor_versi' => 1,
-                'judul' => $t->judul,
-                'tajuk_utama' => $t->tajuk_utama,
-                'ajakan_bertindak' => $t->ajakan_bertindak,
-                'isi_konten' => $t->isi_konten,
-                'susunan_blok' => $t->susunan_blok,
-                'item_faq' => $t->item_faq,
+                'template_pemasaran_id' => $t->id, 'nomor_versi' => 1,
+                'judul' => $t->judul, 'tajuk_utama' => $t->tajuk_utama,
+                'ajakan_bertindak' => $t->ajakan_bertindak, 'isi_konten' => $t->isi_konten,
+                'susunan_blok' => $t->susunan_blok, 'item_faq' => $t->item_faq,
                 'catatan_perubahan' => 'Pembuatan draf awal template.',
                 'dibuat_oleh_id' => $user->id,
             ]);
-
             return $t;
         });
 
-        // Jalankan pemindaian kepatuhan otomatis awal (MP-08)
         $this->kepatuhanService->periksa($template);
 
         return redirect()->route('desainer_konten.template_pemasaran.show', $template)
@@ -237,5 +220,30 @@ class TemplatePemasaranController extends Controller
 
         return redirect()->route('desainer_konten.template_pemasaran.index')
             ->with('pesan_sukses', 'Template pemasaran berhasil dihapus.');
+    }
+
+    /** Menghasilkan draf landing page otomatis menggunakan AI / Fallback cerdas (LP-01). */
+    public function generateAiDraft(
+        GenerateAiLandingDraftRequest $request,
+        LandingPageBuilderService $builderService
+    ): RedirectResponse {
+        $validated = $request->validated();
+        $product = Product::with(['brand', 'productType', 'variants', 'knowledgeDocuments'])
+            ->findOrFail($validated['produk_id']);
+
+        $campaign = !empty($validated['kampanye_id'])
+            ? Campaign::find($validated['kampanye_id'])
+            : null;
+
+        $result = $builderService->generate($product, $validated['preset_id'], $request->user(), $campaign);
+        $template = $result['template'];
+        $sourceLabel = $result['source'] === 'ai' ? 'Kecerdasan Buatan (AI)' : 'Mesin Deterministik (Fallback)';
+
+        $msg = "Draf Landing Page berhasil dibuat dalam {$result['duration_seconds']} detik menggunakan {$sourceLabel}. Anda dapat langsung menyesuaikan susunan blok.";
+
+        return redirect()->route('desainer_konten.template_pemasaran.show', $template)
+            ->with('pesan_sukses', $msg)
+            ->with('generator_source', $result['source'])
+            ->with('generator_duration', $result['duration_seconds']);
     }
 }

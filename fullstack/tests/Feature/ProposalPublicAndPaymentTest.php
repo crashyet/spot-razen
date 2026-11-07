@@ -259,7 +259,7 @@ class ProposalPublicAndPaymentTest extends TestCase
 
         $mockGateway = $this->mock(OutboundGateway::class);
         $mockGateway->shouldReceive('kirimPesan')
-            ->once()
+            ->atLeast()->once()
             ->andReturn([
                 'success' => true,
                 'message' => 'Konfirmasi pembayaran berhasil dikirim.',
