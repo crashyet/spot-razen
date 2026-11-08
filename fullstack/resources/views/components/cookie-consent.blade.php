@@ -1,5 +1,5 @@
 {{-- Komponen Banner Persetujuan Cookie & Pelacakan Iklan (AD-07) --}}
-<div id="spot-cookie-banner" class="fixed bottom-4 left-4 right-4 md:left-8 md:max-w-xl z-50 bg-white/95 backdrop-blur-md p-5 rounded-2xl shadow-2xl border border-slate-200 text-slate-800 transition-all duration-300 transform translate-y-32 opacity-0 pointer-events-none">
+<div id="spot-cookie-banner" class="fixed bottom-4 left-4 right-4 md:left-8 md:right-auto md:max-w-xl z-50 bg-white/95 backdrop-blur-md p-5 rounded-2xl shadow-2xl border border-slate-200 text-slate-800 transition-all duration-300 transform translate-y-32 opacity-0 pointer-events-none">
     <div class="flex items-start gap-4">
         <div class="p-2.5 bg-blue-50 text-blue-700 rounded-xl flex-shrink-0">
             <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="h-full scroll-smooth">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="h-full scroll-smooth bg-white dark:bg-[#090A0D]">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -17,12 +17,15 @@
 
     @fonts
 
+    {{-- Script Inisialisasi Tema Cepat Sebelum Render --}}
+    <script src="{{ asset('js/theme-init.js') }}"></script>
+
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @stack('styles')
     {{-- SPOT Tracker untuk Pelacakan Atribusi Iklan & UTM (AD-03) --}}
     <script src="{{ asset('js/spot-tracker.js') }}" defer></script>
 </head>
-<body class="min-h-full flex flex-col bg-white text-[#0F172A] antialiased selection:bg-[#1D2F8C] selection:text-white">
+<body class="min-h-full flex flex-col bg-white dark:bg-[#090A0D] text-[#0F172A] dark:text-slate-100 antialiased selection:bg-[#1D2F8C] selection:text-white transition-colors duration-200">
     @hasSection('layout')
         @yield('layout')
     @else
