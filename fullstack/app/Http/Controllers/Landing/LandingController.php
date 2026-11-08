@@ -47,6 +47,12 @@ class LandingController extends Controller
         return view('landing.index', compact('products'));
     }
 
+    /** Menampilkan halaman Tentang Kami tersendiri. */
+    public function about(): View
+    {
+        return view('landing.tentang-kami');
+    }
+
     /** Menampilkan halaman katalog seluruh produk dan solusi aktif. */
     public function allProducts(Request $request): View
     {

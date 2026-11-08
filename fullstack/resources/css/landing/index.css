@@ -1,5 +1,5 @@
 :root {
-    --navbar-height: 4.5rem; /* 72px */
+    --navbar-height: 4.5rem;
 }
 
 @layer utilities {
@@ -9,7 +9,7 @@
     }
 }
 
-/* Header Konsisten: Menyatu di Posisi Atas, Full-Width Normal Sticky Saat Scroll */
+/* Header Konsisten: Menyatu di Posisi Atas, Full-Width Sticky Saat Scroll */
 #site-header {
     width: 100%;
     transition: background-color 200ms ease, border-color 200ms ease;
@@ -20,158 +20,46 @@
     border-bottom: 1px solid #E2E8F0;
 }
 
+:is(.dark #site-header.is-scrolled) {
+    background-color: rgba(7, 17, 38, 0.95);
+    border-bottom: 1px solid rgba(30, 41, 59, 0.8);
+    backdrop-filter: blur(8px);
+}
+
 #header-container {
     width: 100%;
 }
 
-/* --- Hero Section Background & Full-Screen Desktop Berisi Posisi Konten Proporsional --- */
-.hero-section {
-    background: linear-gradient(105deg, #FFFFFF 0%, #FFFFFF 42%, #F8FAFC 70%, #F1F5F9 100%);
-    width: 100%;
-    padding-top: calc(var(--navbar-height) + 1.75rem);
-    padding-bottom: 2.5rem;
-}
-
-@media (min-width: 640px) {
-    .hero-section {
-        padding-top: calc(var(--navbar-height) + 2.25rem);
-        padding-bottom: 3rem;
-    }
-}
-
-@media (min-width: 1024px) {
-    .hero-section {
-        min-height: 100vh;
-        min-height: 100svh;
-        display: flex;
-        flex-direction: column;
-        justify-content: flex-start;
-        padding-top: calc(var(--navbar-height) + 4.75rem);
-        padding-bottom: 3.5rem;
-    }
-
-    .hero-content-container {
-        width: 100%;
-    }
-}
-
-@media (min-width: 1280px) {
-    .hero-section {
-        padding-top: calc(var(--navbar-height) + 5.25rem);
-    }
-}
-
-@media (min-width: 1440px) {
-    .hero-section {
-        padding-top: calc(var(--navbar-height) + 5.75rem);
-    }
-}
-
-@media (min-width: 1920px) {
-    .hero-section {
-        padding-top: calc(var(--navbar-height) + 6.5rem);
-    }
-}
-
-@media (max-width: 1023px) {
-    .hero-section {
-        background: linear-gradient(180deg, #FFFFFF 0%, #FFFFFF 38%, #F8FAFC 68%, #F1F5F9 100%);
-        min-height: auto;
-    }
-}
-
-/* --- Hero Ambient Glow Ilustrasi & Hover Halus --- */
-.hero-illustration-area {
-    position: relative;
-}
-
-.hero-illustration-glow {
-    position: absolute;
-    inset: -15% -8%;
-    border-radius: 9999px;
-    background: radial-gradient(ellipse at 50% 50%, rgba(226, 238, 252, 0.95) 0%, rgba(238, 245, 253, 0.7) 48%, rgba(255, 255, 255, 0) 75%);
-    filter: blur(36px);
-    pointer-events: none;
-    opacity: 0.85;
-    transform: scale(0.98);
-    transition: opacity 500ms cubic-bezier(0.16, 1, 0.3, 1), transform 500ms cubic-bezier(0.16, 1, 0.3, 1), background 500ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.hero-illustration-area:hover .hero-illustration-glow {
-    opacity: 1;
-    transform: scale(1.06);
-    background: radial-gradient(ellipse at 50% 50%, rgba(214, 231, 254, 1) 0%, rgba(226, 238, 252, 0.85) 52%, rgba(255, 255, 255, 0) 78%);
-}
-
-/* Wrapper teks mengetik: tinggi tetap agar layout tidak meloncat */
-.hero-typed-wrapper {
-    display: inline-block;
-    position: relative;
-    min-height: 1.25em;
-    vertical-align: bottom;
-} 
-
-.hero-typed-text {  
-    display: inline;
-}
-
-/* Kursor vertikal berkedip */
-.hero-typed-cursor {
-    display: inline-block;
-    font-weight: 200;
-    margin-left: 1px;
-    animation: hero-blink 0.8s steps(2, start) infinite;
-}
-
-@keyframes hero-blink {
-    to { opacity: 0; }
-}
-
-/* --- Hero Ilustrasi Floating --- */
-.hero-illustration-float {
-    animation: hero-float 6s ease-in-out infinite;
-}
-
-@keyframes hero-float {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-7px); }
-}
-
-/* Reduced motion: matikan semua animasi */
-@media (prefers-reduced-motion: reduce) {
-    .hero-typed-cursor {
-        animation: none;
-        opacity: 1;
-    }
-
-    .hero-illustration-float {
-        animation: none;
-    }
-
-    .hero-illustration-glow {
-        transition: none;
-        transform: none;
-    }
-
-    .mockup-container {
-        transition: none;
-    }
-}
-
-/* Latar belakang solid seksi tentang kami */
+/* Penyesuaian latar belakang tema gelap pada seksi-seksi landing */
 .about-section,
 #tentang {
     position: relative;
-    background-color: #F1F5F9;
+    background-color: #F8FAFC;
+    transition: background-color 200ms ease;
 }
 
+:is(.dark #tentang),
+:is(.dark .about-section) {
+    background-color: #0A1329;
+    border-color: #1E293B;
+}
+
+:is(.dark #klien-mitra) {
+    background-color: #0A1329;
+    border-color: #1E293B;
+}
+
+:is(.dark #footer) {
+    background-color: #090A0D;
+    color: #94A3B8;
+}
 
 /* Transisi interaktif accordion FAQ */
 .faq-card {
     transition: all 250ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/* --- Marquee Klien & Mitra: Satu Baris Bergerak Halus ke Kiri --- */
+/* Marquee Klien & Mitra: Satu Baris Bergerak Halus ke Kiri */
 .mitra-marquee-track {
     position: relative;
     width: 100%;
@@ -199,6 +87,34 @@
 @media (prefers-reduced-motion: reduce) {
     .mitra-marquee-single-row {
         animation: none;
+    }
+}
+
+/* Pola grid arsitektural halus di latar belakang Hero */
+.hero-architectural-grid {
+    --hero-grid-size: 88px;
+    --hero-grid-color: rgba(169, 200, 245, 0.45);
+    background-image:
+        linear-gradient(to right, var(--hero-grid-color) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--hero-grid-color) 1px, transparent 1px);
+    background-size: var(--hero-grid-size) var(--hero-grid-size);
+    background-position: calc(50% - var(--hero-grid-size) / 2) 0;
+    mask-image: radial-gradient(ellipse 70% 55% at 50% 32%, #000 0%, rgba(0, 0, 0, 0.6) 35%, rgba(0, 0, 0, 0.15) 65%, transparent 100%);
+    -webkit-mask-image: radial-gradient(ellipse 70% 55% at 50% 32%, #000 0%, rgba(0, 0, 0, 0.6) 35%, rgba(0, 0, 0, 0.15) 65%, transparent 100%);
+    overflow: hidden;
+}
+
+/* Penyesuaian warna garis grid untuk tema gelap */
+:is(.dark .hero-architectural-grid) {
+    --hero-grid-color: rgba(96, 165, 250, 0.10);
+    mask-image: radial-gradient(ellipse 65% 50% at 50% 30%, #000 0%, rgba(0, 0, 0, 0.5) 30%, rgba(0, 0, 0, 0.1) 60%, transparent 100%);
+    -webkit-mask-image: radial-gradient(ellipse 65% 50% at 50% 30%, #000 0%, rgba(0, 0, 0, 0.5) 30%, rgba(0, 0, 0, 0.1) 60%, transparent 100%);
+}
+
+/* Responsivitas ukuran kotak grid pada layar kecil */
+@media (max-width: 768px) {
+    .hero-architectural-grid {
+        --hero-grid-size: 64px;
     }
 }
 

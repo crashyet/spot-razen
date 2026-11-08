@@ -6,13 +6,13 @@
 @section('content')
 <x-header />
 
-<main class="min-h-screen pt-28 sm:pt-32 pb-20 bg-slate-50">
+<main class="min-h-screen pt-28 sm:pt-32 pb-20 bg-slate-50 dark:bg-[#090A0D] transition-colors duration-200">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
         {{-- Flash Feedback Sukses Nyata Setelah Backend Memproses (D02) --}}
         @if(session('success') || session('status_kontak'))
-            <div class="mb-8 p-4 sm:p-5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 flex items-start gap-3 shadow-xs">
-                <svg class="w-6 h-6 text-emerald-600 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <div class="mb-8 p-4 sm:p-5 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300 flex items-start gap-3 shadow-xs">
+                <svg class="w-6 h-6 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
                 <div class="text-sm">
@@ -26,16 +26,16 @@
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-stretch">
 
             {{-- Kolom Kiri: Formulir Pesan Kontak --}}
-            <div class="lg:col-span-7 flex flex-col justify-between bg-white rounded-3xl border border-slate-200/90 p-6 sm:p-8 lg:p-10 shadow-xs">
+            <div class="lg:col-span-7 flex flex-col justify-between bg-white dark:bg-[#0E172B] rounded-3xl border border-slate-200/90 dark:border-slate-800 p-6 sm:p-8 lg:p-10 shadow-xs transition-colors">
                 <div>
                     {{-- Header Formulir --}}
-                    <span class="block text-xs font-semibold uppercase tracking-wider text-[#1D2F8C] mb-2">
+                    <span class="block text-xs font-semibold uppercase tracking-wider text-[#1D2F8C] dark:text-[#60A5FA] mb-2">
                         HUBUNGI KAMI
                     </span>
-                    <h1 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-slate-900 mb-3">
+                    <h1 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white mb-3">
                         Komunikasi Lancar, Solusi Terintegrasi.
                     </h1>
-                    <p class="text-slate-600 text-sm sm:text-base max-w-xl mb-6">
+                    <p class="text-slate-600 dark:text-slate-300 text-sm sm:text-base max-w-xl mb-6">
                         Hubungi tim kami untuk konsultasi dan solusi operasional bisnis Anda.
                     </p>
 
@@ -45,7 +45,7 @@
 
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div>
-                                <label for="nama" class="block text-xs font-semibold text-slate-700 mb-1">
+                                <label for="nama" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
                                     Nama Lengkap *
                                 </label>
                                 <input
@@ -55,15 +55,15 @@
                                     value="{{ old('nama') }}"
                                     required
                                     placeholder="Contoh: Hendra Wijaya"
-                                    class="w-full rounded-xl bg-slate-50/70 border {{ $errors->has('nama') ? 'border-rose-300 bg-rose-50/30' : 'border-slate-300' }} px-3.5 py-2.5 text-sm text-[#0F172A] placeholder:text-slate-400 focus:bg-white focus:border-[#1D2F8C] focus:outline-none focus:ring-1 focus:ring-[#1D2F8C] transition"
+                                    class="w-full rounded-xl bg-slate-50/70 dark:bg-slate-900 border {{ $errors->has('nama') ? 'border-rose-300 dark:border-rose-500/80 bg-rose-50/30 dark:bg-rose-950/20' : 'border-slate-300 dark:border-slate-700' }} px-3.5 py-2.5 text-sm text-[#0F172A] dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:bg-white dark:focus:bg-slate-900 focus:border-[#1D2F8C] dark:focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-[#1D2F8C] dark:focus:ring-blue-500 transition"
                                 >
                                 @error('nama')
-                                    <p class="text-xs text-rose-600 mt-1 font-medium">{{ $message }}</p>
+                                    <p class="text-xs text-rose-600 dark:text-rose-400 mt-1 font-medium">{{ $message }}</p>
                                 @enderror
                             </div>
 
                             <div>
-                                <label for="telepon" class="block text-xs font-semibold text-slate-700 mb-1">
+                                <label for="telepon" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
                                     Nomor Telepon / WhatsApp *
                                 </label>
                                 <input
@@ -73,15 +73,15 @@
                                     value="{{ old('telepon') }}"
                                     required
                                     placeholder="Contoh: 08123456789"
-                                    class="w-full rounded-xl bg-slate-50/70 border {{ $errors->has('telepon') ? 'border-rose-300 bg-rose-50/30' : 'border-slate-300' }} px-3.5 py-2.5 text-sm text-[#0F172A] placeholder:text-slate-400 focus:bg-white focus:border-[#1D2F8C] focus:outline-none focus:ring-1 focus:ring-[#1D2F8C] transition"
+                                    class="w-full rounded-xl bg-slate-50/70 dark:bg-slate-900 border {{ $errors->has('telepon') ? 'border-rose-300 dark:border-rose-500/80 bg-rose-50/30 dark:bg-rose-950/20' : 'border-slate-300 dark:border-slate-700' }} px-3.5 py-2.5 text-sm text-[#0F172A] dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:bg-white dark:focus:bg-slate-900 focus:border-[#1D2F8C] dark:focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-[#1D2F8C] dark:focus:ring-blue-500 transition"
                                 >
                                 @error('telepon')
-                                    <p class="text-xs text-rose-600 mt-1 font-medium">{{ $message }}</p>
+                                    <p class="text-xs text-rose-600 dark:text-rose-400 mt-1 font-medium">{{ $message }}</p>
                                 @enderror
                             </div>
 
                             <div class="sm:col-span-2">
-                                <label for="email" class="block text-xs font-semibold text-slate-700 mb-1">
+                                <label for="email" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
                                     Alamat Email *
                                 </label>
                                 <input
@@ -91,15 +91,15 @@
                                     value="{{ old('email') }}"
                                     required
                                     placeholder="Contoh: hendra@perusahaan.com"
-                                    class="w-full rounded-xl bg-slate-50/70 border {{ $errors->has('email') ? 'border-rose-300 bg-rose-50/30' : 'border-slate-300' }} px-3.5 py-2.5 text-sm text-[#0F172A] placeholder:text-slate-400 focus:bg-white focus:border-[#1D2F8C] focus:outline-none focus:ring-1 focus:ring-[#1D2F8C] transition"
+                                    class="w-full rounded-xl bg-slate-50/70 dark:bg-slate-900 border {{ $errors->has('email') ? 'border-rose-300 dark:border-rose-500/80 bg-rose-50/30 dark:bg-rose-950/20' : 'border-slate-300 dark:border-slate-700' }} px-3.5 py-2.5 text-sm text-[#0F172A] dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:bg-white dark:focus:bg-slate-900 focus:border-[#1D2F8C] dark:focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-[#1D2F8C] dark:focus:ring-blue-500 transition"
                                 >
                                 @error('email')
-                                    <p class="text-xs text-rose-600 mt-1 font-medium">{{ $message }}</p>
+                                    <p class="text-xs text-rose-600 dark:text-rose-400 mt-1 font-medium">{{ $message }}</p>
                                 @enderror
                             </div>
 
                             <div class="sm:col-span-2">
-                                <label for="subjek" class="block text-xs font-semibold text-slate-700 mb-1">
+                                <label for="subjek" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
                                     Subjek Pesan
                                 </label>
                                 <input
@@ -108,15 +108,15 @@
                                     name="subjek"
                                     value="{{ old('subjek') }}"
                                     placeholder="Topik atau Kebutuhan Layanan"
-                                    class="w-full rounded-xl bg-slate-50/70 border {{ $errors->has('subjek') ? 'border-rose-300 bg-rose-50/30' : 'border-slate-300' }} px-3.5 py-2.5 text-sm text-[#0F172A] placeholder:text-slate-400 focus:bg-white focus:border-[#1D2F8C] focus:outline-none focus:ring-1 focus:ring-[#1D2F8C] transition"
+                                    class="w-full rounded-xl bg-slate-50/70 dark:bg-slate-900 border {{ $errors->has('subjek') ? 'border-rose-300 dark:border-rose-500/80 bg-rose-50/30 dark:bg-rose-950/20' : 'border-slate-300 dark:border-slate-700' }} px-3.5 py-2.5 text-sm text-[#0F172A] dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:bg-white dark:focus:bg-slate-900 focus:border-[#1D2F8C] dark:focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-[#1D2F8C] dark:focus:ring-blue-500 transition"
                                 >
                                 @error('subjek')
-                                    <p class="text-xs text-rose-600 mt-1 font-medium">{{ $message }}</p>
+                                    <p class="text-xs text-rose-600 dark:text-rose-400 mt-1 font-medium">{{ $message }}</p>
                                 @enderror
                             </div>
 
                             <div class="sm:col-span-2">
-                                <label for="pesan" class="block text-xs font-semibold text-slate-700 mb-1">
+                                <label for="pesan" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
                                     Isi Pesan *
                                 </label>
                                 <textarea
@@ -125,10 +125,10 @@
                                     rows="4"
                                     required
                                     placeholder="Tuliskan pesan atau pertanyaan Anda di sini..."
-                                    class="w-full rounded-xl bg-slate-50/70 border {{ $errors->has('pesan') ? 'border-rose-300 bg-rose-50/30' : 'border-slate-300' }} px-3.5 py-2.5 text-sm text-[#0F172A] placeholder:text-slate-400 focus:bg-white focus:border-[#1D2F8C] focus:outline-none focus:ring-1 focus:ring-[#1D2F8C] transition"
+                                    class="w-full rounded-xl bg-slate-50/70 dark:bg-slate-900 border {{ $errors->has('pesan') ? 'border-rose-300 dark:border-rose-500/80 bg-rose-50/30 dark:bg-rose-950/20' : 'border-slate-300 dark:border-slate-700' }} px-3.5 py-2.5 text-sm text-[#0F172A] dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:bg-white dark:focus:bg-slate-900 focus:border-[#1D2F8C] dark:focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-[#1D2F8C] dark:focus:ring-blue-500 transition"
                                 >{{ old('pesan') }}</textarea>
                                 @error('pesan')
-                                    <p class="text-xs text-rose-600 mt-1 font-medium">{{ $message }}</p>
+                                    <p class="text-xs text-rose-600 dark:text-rose-400 mt-1 font-medium">{{ $message }}</p>
                                 @enderror
                             </div>
                         </div>
@@ -137,7 +137,7 @@
                         <div class="pt-2">
                             <button
                                 type="submit"
-                                class="flex items-center justify-center gap-2 bg-[#1D2F8C] hover:bg-[#15236b] text-white font-semibold text-sm px-8 py-3.5 rounded-xl shadow-md transition-all w-full sm:w-auto cursor-pointer"
+                                class="flex items-center justify-center gap-2 bg-[#1D2F8C] dark:bg-blue-600 hover:bg-[#15236b] dark:hover:bg-blue-700 text-white font-semibold text-sm px-8 py-3.5 rounded-xl shadow-md transition-all w-full sm:w-auto cursor-pointer"
                             >
                                 <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
@@ -151,7 +151,7 @@
 
             {{-- Kolom Kanan: Kartu Informasi Kontak Solid Navy --}}
             <div class="lg:col-span-5">
-                <div class="bg-[#1D2F8C] text-white rounded-3xl p-6 sm:p-8 lg:p-10 flex flex-col justify-between h-full shadow-xl">
+                <div class="bg-[#1D2F8C] text-white rounded-3xl border border-transparent dark:border-slate-800 p-6 sm:p-8 lg:p-10 flex flex-col justify-between h-full shadow-xl">
                     {{-- Bagian Atas Kartu Kontak --}}
                     <div>
                         <span class="block text-blue-200 text-xs font-semibold uppercase tracking-wider mb-2">

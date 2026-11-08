@@ -8,7 +8,16 @@ use App\Http\Controllers\Api\DuitkuCallbackController;
 use Illuminate\Support\Facades\Route;
 
 // Halaman Publik & Transaksi Produk (LP-04, OP-01, R02, R05)
+Route::get('/lang/{locale}', function (string $locale) {
+    if (in_array($locale, ['id', 'en'], true)) {
+        session(['locale' => $locale]);
+        cookie()->queue(cookie('locale', $locale, 60 * 24 * 365, null, null, false, false));
+    }
+    return redirect()->back();
+})->name('locale.switch');
+
 Route::get('/', [LandingController::class, 'index'])->name('landing');
+Route::get('/tentang-kami', [LandingController::class, 'about'])->name('landing.tentang');
 Route::get('/produk', [LandingController::class, 'allProducts'])->name('landing.produk.index');
 Route::get('/produk/{product:slug}', [LandingController::class, 'show'])->name('landing.produk.show');
 Route::post('/produk/{product:slug}/pesan', [CheckoutController::class, 'store'])
