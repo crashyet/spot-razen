@@ -24,6 +24,7 @@ class ProspectInteraction extends Model
             'waktu_interaksi' => 'datetime',
             'tanggal_tindak_lanjut' => 'date',
             'apakah_selesai' => 'boolean',
+            'metadata' => 'array',
         ];
     }
 
