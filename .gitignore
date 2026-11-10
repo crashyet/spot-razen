@@ -1,4 +1,6 @@
 docs/
-json/data/
+json/
+data/
+storage/
+/tests/
 .DS_Store
-
