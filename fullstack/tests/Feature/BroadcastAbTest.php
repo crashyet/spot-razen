@@ -36,6 +36,13 @@ class BroadcastAbTest extends TestCase
         ]);
 
         $this->user->brands()->attach($this->brand->id);
+        \Carbon\Carbon::setTestNow(\Carbon\Carbon::create(2026, 11, 8, 10, 0, 0, 'Asia/Jakarta'));
+    }
+
+    protected function tearDown(): void
+    {
+        \Carbon\Carbon::setTestNow();
+        parent::tearDown();
     }
 
     public function test_can_create_broadcast_campaign_with_ab_testing_configuration()
