@@ -45,6 +45,9 @@
 {{-- Modal Formulir Checkout Pesanan Mandiri --}}
 @include('landing.partials.produk.formulir-pemesanan')
 
+{{-- Modal Penjadwalan Temu & Konsultasi (LP-11) --}}
+@include('landing.partials.produk.modal-jadwal-konsultasi')
+
 <x-footer />
 <x-widget-chatbot />
 @endsection

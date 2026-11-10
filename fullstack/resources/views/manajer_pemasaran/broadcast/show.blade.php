@@ -144,14 +144,17 @@
             <div class="flex flex-wrap items-center justify-between gap-2">
                 <div>
                     <h3 class="text-sm font-bold text-purple-950 flex items-center gap-2">
-                        <span>🧪 Hasil Uji A/B Subjek & Isi Pesan (BC-10)</span>
+                        <svg class="w-4 h-4 text-purple-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"></path>
+                        </svg>
+                        <span>Hasil Uji A/B Subjek & Isi Pesan (BC-10)</span>
                         @if($abMetrics['pemenang'])
                             <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-600 text-white shadow-xs">
-                                🏆 Pemenang Unggul: Varian {{ $abMetrics['pemenang'] }}
+                                Pemenang Unggul: Varian {{ $abMetrics['pemenang'] }}
                             </span>
                         @else
                             <span class="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-purple-200 text-purple-900">
-                                ⏳ Pengujian Masih Berjalan
+                                Pengujian Masih Berjalan
                             </span>
                         @endif
                     </h3>
@@ -175,7 +178,12 @@
                             {{ $abMetrics['varian_a']['nama'] }} (Kontrol)
                         </span>
                         @if($abMetrics['pemenang'] === 'A')
-                            <span class="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">TERBAIK 🏆</span>
+                            <span class="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200 flex items-center gap-1">
+                                <svg class="w-3.5 h-3.5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                                </svg>
+                                <span>TERBAIK</span>
+                            </span>
                         @endif
                     </div>
                     @if($abMetrics['varian_a']['subjek'])
@@ -210,7 +218,12 @@
                             {{ $abMetrics['varian_b']['nama'] }} (Eksperimen)
                         </span>
                         @if($abMetrics['pemenang'] === 'B')
-                            <span class="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">TERBAIK 🏆</span>
+                            <span class="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200 flex items-center gap-1">
+                                <svg class="w-3.5 h-3.5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                                </svg>
+                                <span>TERBAIK</span>
+                            </span>
                         @endif
                     </div>
                     @if($abMetrics['varian_b']['subjek'])
@@ -290,8 +303,11 @@
                                         Terkirim
                                     </span>
                                     @if($r->apakah_dibalas)
-                                        <span class="ml-1 inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-100 text-indigo-800">
-                                            💬 Dibalas
+                                        <span class="ml-1 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-100 text-indigo-800">
+                                            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path>
+                                            </svg>
+                                            <span>Dibalas</span>
                                         </span>
                                     @endif
                                 @elseif($r->status === 'menunggu')

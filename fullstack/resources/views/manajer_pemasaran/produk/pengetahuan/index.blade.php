@@ -32,10 +32,13 @@
                     @csrf
                     <button
                         type="submit"
-                        class="px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 transition-colors cursor-pointer"
+                        class="px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 transition-colors cursor-pointer flex items-center gap-1.5"
                         title="Indeks seluruh FAQ produk yang ada ke Vector DB"
                     >
-                        ⚡ Sinkronkan FAQ ke AI
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                        </svg>
+                        <span>Sinkronkan FAQ ke AI</span>
                     </button>
                 </form>
             @endif
@@ -44,14 +47,20 @@
 
     {{-- Notifikasi --}}
     @if(session('status'))
-        <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs sm:text-sm text-emerald-800 flex items-center justify-between">
-            <span>✅ {{ session('status') }}</span>
+        <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs sm:text-sm text-emerald-800 flex items-center gap-2">
+            <svg class="w-4 h-4 text-emerald-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+            </svg>
+            <span>{{ session('status') }}</span>
         </div>
     @endif
 
     @if(session('status_warning'))
-        <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs sm:text-sm text-amber-900 flex items-center justify-between">
-            <span>⚠️ {{ session('status_warning') }}</span>
+        <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs sm:text-sm text-amber-900 flex items-center gap-2">
+            <svg class="w-4 h-4 text-amber-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+            </svg>
+            <span>{{ session('status_warning') }}</span>
         </div>
     @endif
 
@@ -181,7 +190,10 @@
                     type="submit"
                     class="px-4 py-2 text-xs font-semibold rounded-lg bg-[#1D2F8C] text-white hover:bg-[#17266F] transition-colors cursor-pointer flex items-center gap-1.5"
                 >
-                    <span>🚀 Unggah & Indeks ke Vector DB AI</span>
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path>
+                    </svg>
+                    <span>Unggah & Indeks ke Vector DB AI</span>
                 </button>
             </div>
         </form>
@@ -221,8 +233,11 @@
                             </td>
                             <td class="py-3 px-4">
                                 @if($doc->nama_berkas_asli)
-                                    <span class="font-mono text-[11px] text-[#1D2F8C] block truncate max-w-[200px]">
-                                        📄 {{ $doc->nama_berkas_asli }}
+                                    <span class="font-mono text-[11px] text-[#1D2F8C] flex items-center gap-1 truncate max-w-[200px]">
+                                        <svg class="w-3.5 h-3.5 flex-shrink-0 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                                        </svg>
+                                        <span class="truncate">{{ $doc->nama_berkas_asli }}</span>
                                     </span>
                                     <span class="text-[10px] text-[#64748B]">
                                         {{ number_format(($doc->ukuran_berkas ?? 0) / 1024, 1) }} KB
@@ -264,10 +279,13 @@
                                         @csrf
                                         <button
                                             type="submit"
-                                            class="px-2.5 py-1 text-[11px] font-semibold rounded bg-[#EAF0FF] text-[#1D2F8C] hover:bg-[#dbe6fd] transition-colors cursor-pointer"
+                                            class="px-2.5 py-1 text-[11px] font-semibold rounded bg-[#EAF0FF] text-[#1D2F8C] hover:bg-[#dbe6fd] transition-colors cursor-pointer flex items-center gap-1"
                                             title="Kirim ulang berkas ke Qdrant Vector DB"
                                         >
-                                            🔄 Sinkron Ulang
+                                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                                            </svg>
+                                            <span>Sinkron Ulang</span>
                                         </button>
                                     </form>
 
@@ -289,7 +307,11 @@
                         <tr>
                             <td colspan="5" class="py-8 text-center text-[#64748B]">
                                 <div class="max-w-sm mx-auto space-y-1">
-                                    <span class="text-2xl block">📚</span>
+                                    <div class="w-10 h-10 mx-auto rounded-full bg-slate-100 flex items-center justify-center text-slate-400 mb-2">
+                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
+                                        </svg>
+                                    </div>
                                     <p class="font-semibold text-[#0F172A]">Belum Ada Dokumen Pengetahuan</p>
                                     <p class="text-xs">Unggah brosur atau materi panduan produk agar Chatbot AI dapat menjawab pertanyaan pelanggan secara cerdas dan akurat.</p>
                                 </div>

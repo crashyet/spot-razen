@@ -115,8 +115,11 @@
                     @if($pesanan->status === 'dibayar')
                         <form action="{{ route('manajer_pemasaran.pesanan.digital.resend', $pesanan) }}" method="POST">
                             @csrf
-                            <button type="submit" class="px-2.5 py-1 text-xs font-semibold rounded bg-[#EAF0FF] text-[#1D2F8C] hover:bg-[#dbe6fd] transition-colors cursor-pointer">
-                                📤 Kirim Ulang Akses Digital
+                            <button type="submit" class="px-2.5 py-1 text-xs font-semibold rounded bg-[#EAF0FF] text-[#1D2F8C] hover:bg-[#dbe6fd] transition-colors cursor-pointer flex items-center gap-1">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path>
+                                </svg>
+                                <span>Kirim Ulang Akses Digital</span>
                             </button>
                         </form>
                     @endif
@@ -159,8 +162,11 @@
                     @if($pesanan->status === 'dibayar')
                         <form action="{{ route('manajer_pemasaran.pesanan.survey.resend', $pesanan) }}" method="POST">
                             @csrf
-                            <button type="submit" class="px-2.5 py-1 text-xs font-semibold rounded bg-amber-50 text-amber-700 hover:bg-amber-100 transition-colors cursor-pointer">
-                                📤 Kirim Ulang Survei & Referral
+                            <button type="submit" class="px-2.5 py-1 text-xs font-semibold rounded bg-amber-50 text-amber-700 hover:bg-amber-100 transition-colors cursor-pointer flex items-center gap-1">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
+                                </svg>
+                                <span>Kirim Ulang Survei & Referral</span>
                             </button>
                         </form>
                     @endif
@@ -245,8 +251,11 @@
                             @csrf
                             <label class="block text-[11px] font-semibold text-slate-700 mb-1">Catatan Persetujuan Manajer</label>
                             <textarea name="catatan" rows="2" placeholder="Catatan persetujuan refund..." class="w-full text-xs rounded-lg border-slate-200 focus:ring-[#1D2F8C]"></textarea>
-                            <button type="submit" class="w-full mt-2 py-1.5 bg-purple-600 text-white font-semibold rounded-lg hover:bg-purple-700 transition-colors cursor-pointer">
-                                ✓ Setujui Pengembalian Dana
+                            <button type="submit" class="w-full mt-2 py-1.5 bg-purple-600 text-white font-semibold rounded-lg hover:bg-purple-700 transition-colors cursor-pointer flex items-center justify-center gap-1.5">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                                </svg>
+                                <span>Setujui Pengembalian Dana</span>
                             </button>
                         </form>
                     @endif

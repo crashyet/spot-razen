@@ -134,6 +134,41 @@ class LLMService:
         budget_service.record_usage(service_name=service_name, token_usage=sim_res["token_usage"], brand_id=brand_id, model_name=clean_model)
         return sim_res
 
+    async def call_llm(
+        self,
+        system_prompt: str,
+        user_prompt: str,
+        model: Optional[str] = None,
+        temperature: float = 0.2,
+        max_tokens: int = 1500,
+        service_name: str = "general",
+        brand_id: Optional[str] = None,
+    ) -> tuple:
+        """Wrapper praktis untuk pemanggilan LLM dengan system dan user prompt."""
+        messages = [
+            {"role": "system", "content": system_prompt},
+            {"role": "user", "content": user_prompt},
+        ]
+        res = await self.generate_completion(
+            messages=messages,
+            model=model,
+            temperature=temperature,
+            max_tokens=max_tokens,
+            service_name=service_name,
+            brand_id=brand_id,
+        )
+        content = res.get("content", "")
+        usage = res.get(
+            "token_usage",
+            TokenUsage(
+                prompt_tokens=0,
+                completion_tokens=0,
+                total_tokens=0,
+                estimated_cost_idr=0.0,
+            ),
+        )
+        return content, usage
+
     async def _call_gemini_api(
         self,
         model: str,

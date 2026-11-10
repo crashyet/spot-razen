@@ -76,9 +76,9 @@ class ProposalController extends Controller
             $selectedLead = Lead::with(['brand', 'business'])->findOrFail($request->lead_id);
             abort_unless($user->canAccessBrand($selectedLead->brand_id), 403, 'Akses brand ditolak.');
 
-            $approvedResearches = ProspectResearch::where('lead_id', $selectedLead->id)
+            $approvedResearches = ProspectResearch::where('prospek_id', $selectedLead->id)
                 ->where('status', 'approved')
-                ->where('is_locked', true)
+                ->where('apakah_dikunci', true)
                 ->with(['productRecommendations.product', 'needs'])
                 ->get();
         } else {
@@ -88,7 +88,7 @@ class ProposalController extends Controller
 
             $approvedResearches = ProspectResearch::whereIn('merek_id', $accessibleBrandIds)
                 ->where('status', 'approved')
-                ->where('is_locked', true)
+                ->where('apakah_dikunci', true)
                 ->with(['lead', 'brand', 'productRecommendations.product', 'needs'])
                 ->latest()
                 ->limit(50)

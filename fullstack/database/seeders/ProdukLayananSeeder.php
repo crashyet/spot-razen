@@ -2,11 +2,15 @@
 
 namespace Database\Seeders;
 
+use App\Enums\Role;
 use App\Models\Brand;
+use App\Models\MarketingTemplate;
 use App\Models\Product;
 use App\Models\ProductType;
 use App\Models\ProductVariant;
+use App\Models\User;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Str;
 
 class ProdukLayananSeeder extends Seeder
 {
@@ -132,6 +136,37 @@ class ProdukLayananSeeder extends Seeder
                 'harga' => 1500000,
                 'status' => 'available',
                 'syarat_khusus' => 'Termasuk pengemudi profesional ramah, durasi 12 jam per hari.',
+            ]
+        );
+
+        // 6. Template Pemasaran Demo untuk Desainer Konten & Pengujian LP
+        $desainer = User::where('role', Role::DESAINER_KONTEN->value)->first();
+        MarketingTemplate::firstOrCreate(
+            ['slug' => 'landing-page-umroh-vip-2026'],
+            [
+                'id_publik' => (string) Str::uuid(),
+                'merek_id' => $brand->id,
+                'produk_id' => $p1->id,
+                'kategori' => 'landing_page',
+                'judul' => 'Landing Page Umroh & Haji VIP Razen 2026',
+                'tajuk_utama' => 'Ibadah Nyaman & Khusyuk Bersama Razen Umroh VIP',
+                'isi_konten' => 'Dapatkan pengalaman beribadah terbaik di Tanah Suci dengan akomodasi bintang 5 dan bimbingan ibadah terpercaya.',
+                'ajakan_bertindak' => 'Daftar Sekarang & Amankan Kuota Anda',
+                'item_faq' => [
+                    ['pertanyaan' => 'Apakah sudah termasuk visa?', 'jawaban' => 'Ya, seluruh paket sudah termasuk visa umroh resmi.'],
+                    ['pertanyaan' => 'Bagaimana sistem pembayarannya?', 'jawaban' => 'Pembayaran dapat melalui DP dan pelunasan bertahap via QRIS/VA Duitku.'],
+                ],
+                'susunan_blok' => [
+                    ['type' => 'hero', 'heading' => 'Ibadah Nyaman & Khusyuk', 'subheading' => 'Paket Umroh Bintang 5 Dekat Pelataran'],
+                    ['type' => 'benefits', 'items' => ['Hotel Bintang 5', 'Kereta Cepat Haramain', 'Muthawif Berpengalaman']],
+                    ['type' => 'pricing', 'product_id' => $p1->id],
+                    ['type' => 'faq', 'items' => ['Visa Resmi', 'Pembayaran Fleksibel']],
+                    ['type' => 'cta', 'button_text' => 'Pesan Sekarang'],
+                ],
+                'versi' => 1,
+                'status' => 'published',
+                'status_kepatuhan' => 'approved',
+                'dibuat_oleh_id' => $desainer?->id,
             ]
         );
     }

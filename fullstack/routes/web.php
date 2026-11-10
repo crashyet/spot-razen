@@ -23,6 +23,11 @@ Route::get('/produk/{product:slug}', [LandingController::class, 'show'])->name('
 Route::post('/produk/{product:slug}/pesan', [CheckoutController::class, 'store'])
     ->middleware('throttle:60,1')
     ->name('landing.produk.checkout');
+Route::post('/produk/{product:slug}/jadwalkan', [\App\Http\Controllers\Landing\JadwalKonsultasiPublicController::class, 'store'])
+    ->middleware('throttle:30,1')
+    ->name('landing.produk.jadwal.store');
+Route::get('/jadwal/{tiket}', [\App\Http\Controllers\Landing\JadwalKonsultasiPublicController::class, 'show'])->name('landing.jadwal.show');
+Route::post('/jadwal/{tiket}/batal', [\App\Http\Controllers\Landing\JadwalKonsultasiPublicController::class, 'cancel'])->name('landing.jadwal.cancel');
 Route::get('/hubungi-kami', [LandingController::class, 'contact'])->name('landing.kontak');
 Route::post('/hubungi-kami', [LandingController::class, 'storeContact'])->name('landing.kontak.store');
 Route::get('/kampanye-publik/{slug}', [\App\Http\Controllers\Landing\LandingCampaignController::class, 'show'])->name('kampanye.publik');
