@@ -108,9 +108,12 @@
                     <button
                         type="button"
                         onclick="openAiCopyModal()"
-                        class="px-2.5 py-0.5 text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 rounded-lg flex items-center gap-1 transition"
+                        class="px-2.5 py-1 text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 rounded-lg flex items-center gap-1.5 transition"
                     >
-                        <span>✨ Saran AI (BC-06)</span>
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                        </svg>
+                        <span>Saran AI (BC-06)</span>
                     </button>
                 </div>
                 <div class="flex flex-wrap gap-1">
@@ -131,7 +134,7 @@
                     <input type="checkbox" name="apakah_ab_test" value="1" id="ab_test_toggle" onchange="toggleAbTest(this)" {{ old('apakah_ab_test') ? 'checked' : '' }} class="h-4 w-4 text-purple-600 focus:ring-purple-500 rounded border-slate-300">
                     <div>
                         <label for="ab_test_toggle" class="text-xs sm:text-sm font-bold text-purple-950 cursor-pointer flex items-center gap-1.5">
-                            <span>🧪 Aktifkan Uji A/B (Split Test Subjek & Isi Pesan - BC-10)</span>
+                            <span>Aktifkan Uji A/B (Split Test Subjek & Isi Pesan - BC-10)</span>
                         </label>
                         <p class="text-[11px] text-purple-700">Bandingkan performa dua variasi pesan berbeda ke segmen prospek secara acak/seimbang.</p>
                     </div>
@@ -266,7 +269,11 @@
         <div class="bg-white w-full max-w-xl rounded-2xl shadow-xl border border-slate-200 overflow-hidden flex flex-col max-h-[90vh]">
             <div class="p-4 sm:p-5 border-b border-slate-100 flex items-center justify-between bg-slate-50">
                 <div class="flex items-center gap-2">
-                    <span class="p-2 rounded-lg bg-indigo-600 text-white">✨</span>
+                    <span class="p-2 rounded-lg bg-indigo-600 text-white">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                        </svg>
+                    </span>
                     <div>
                         <h3 class="text-sm font-bold text-slate-900">Asisten Copywriting Siaran AI (BC-06)</h3>
                         <p class="text-xs text-slate-500">Hasilkan variasi pesan persuasif dengan kepatuhan anti-spam.</p>
@@ -298,7 +305,10 @@
 
                 <div class="flex justify-end">
                     <button type="button" onclick="requestAiVariations()" id="btnGenerateAi" class="px-4 py-2 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl shadow-xs transition flex items-center gap-1.5">
-                        <span>✨ Hasilkan Ide Variasi AI</span>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                        </svg>
+                        <span>Hasilkan Ide Variasi AI</span>
                     </button>
                 </div>
 

@@ -63,7 +63,7 @@
                         <div class="p-3 rounded-lg bg-rose-50 border border-rose-200 text-xs">
                             <div class="flex items-center justify-between gap-2 mb-1">
                                 <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-rose-100 text-rose-800">
-                                    📍 Bagian: {{ $t['bagian'] ?? 'Konten Utama' }}
+                                    Bagian: {{ $t['bagian'] ?? 'Konten Utama' }}
                                 </span>
                                 @if(!empty($t['kategori']))
                                     <span class="text-[10px] font-semibold text-rose-600">
@@ -75,7 +75,7 @@
                             <div class="text-[11px] text-rose-700 mt-0.5">Sumber Aturan: {{ $t['sumber_aturan'] }}</div>
                             @if(!empty($t['suggested_fix']))
                                 <div class="text-[11px] text-slate-700 mt-1 font-medium bg-white/70 p-1.5 rounded border border-rose-100">
-                                    💡 Saran Perbaikan: {{ $t['suggested_fix'] }}
+                                    Saran Perbaikan: {{ $t['suggested_fix'] }}
                                 </div>
                             @endif
                         </div>
@@ -104,7 +104,7 @@
                             @if(!empty($h['bagian']))
                                 <div class="mb-1">
                                     <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800">
-                                        📍 Bagian: {{ $h['bagian'] }}
+                                        Bagian: {{ $h['bagian'] }}
                                     </span>
                                 </div>
                             @endif
@@ -112,7 +112,7 @@
                             <div class="text-[11px] text-amber-700 mt-0.5">Wajib menurut: {{ $h['sumber_aturan'] }}</div>
                             @if(!empty($h['suggested_fix']))
                                 <div class="text-[11px] text-slate-700 mt-1 font-medium bg-white/70 p-1.5 rounded border border-amber-100">
-                                    💡 Saran Perbaikan: {{ $h['suggested_fix'] }}
+                                    Saran Perbaikan: {{ $h['suggested_fix'] }}
                                 </div>
                             @endif
                         </div>
@@ -126,7 +126,10 @@
     @if(!empty($hasilPemeriksaan['saran_revisi_ai']))
         <div class="bg-white border border-[#E2E8F0] rounded-xl p-5 shadow-xs space-y-2">
             <h3 class="text-sm font-bold text-[#1D2F8C] flex items-center gap-1.5">
-                <span>🤖 Rekomendasi Revisi Konten Otomatis (AI Compliance Fix)</span>
+                <svg class="w-4 h-4 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                </svg>
+                <span>Rekomendasi Revisi Konten Otomatis (AI Compliance Fix)</span>
             </h3>
             <p class="text-xs text-[#64748B]">
                 Berikut adalah draf teks yang telah disesuaikan agar lolos audit kepatuhan kebijakan periklanan Meta & regulasi perizinan:

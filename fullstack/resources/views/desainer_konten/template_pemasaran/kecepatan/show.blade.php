@@ -118,7 +118,10 @@
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
             <div class="p-4 rounded-xl border {{ ($report->audit_rincian['mobile_first_layout'] ?? true) ? 'bg-emerald-50/50 border-emerald-200' : 'bg-rose-50 border-rose-200' }}">
                 <div class="flex items-center gap-2 font-bold {{ ($report->audit_rincian['mobile_first_layout'] ?? true) ? 'text-emerald-900' : 'text-rose-900' }}">
-                    <span>✓ Desain Responsif Mobile-First</span>
+                    <svg class="w-4 h-4 text-emerald-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                    </svg>
+                    <span>Desain Responsif Mobile-First</span>
                 </div>
                 <p class="text-[#64748B] mt-1 leading-relaxed">
                     Tata letak dibangun dengan orientasi layar perangkat seluler, tipografi proporsional, dan penyesuaian breakpoint responsif Tailwind v4.
@@ -127,7 +130,10 @@
 
             <div class="p-4 rounded-xl border {{ ($report->audit_rincian['gambar_teroptimasi'] ?? true) ? 'bg-emerald-50/50 border-emerald-200' : 'bg-rose-50 border-rose-200' }}">
                 <div class="flex items-center gap-2 font-bold {{ ($report->audit_rincian['gambar_teroptimasi'] ?? true) ? 'text-emerald-900' : 'text-rose-900' }}">
-                    <span>✓ Optimalisasi Gambar & Media Utama</span>
+                    <svg class="w-4 h-4 text-emerald-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                    </svg>
+                    <span>Optimalisasi Gambar & Media Utama</span>
                 </div>
                 <p class="text-[#64748B] mt-1 leading-relaxed">
                     Media hero menggunakan pemuatan prioritas (fetchpriority="high") dengan resolusi terkendali untuk mempercepat LCP.
@@ -136,7 +142,10 @@
 
             <div class="p-4 rounded-xl border {{ ($report->audit_rincian['pemuatan_malas_aktif'] ?? true) ? 'bg-emerald-50/50 border-emerald-200' : 'bg-amber-50 border-amber-200' }}">
                 <div class="flex items-center gap-2 font-bold {{ ($report->audit_rincian['pemuatan_malas_aktif'] ?? true) ? 'text-emerald-900' : 'text-amber-900' }}">
-                    <span>✓ Pemuatan Malas (Lazy Loading)</span>
+                    <svg class="w-4 h-4 text-emerald-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                    </svg>
+                    <span>Pemuatan Malas (Lazy Loading)</span>
                 </div>
                 <p class="text-[#64748B] mt-1 leading-relaxed">
                     Gambar di bawah lipatan (galeri foto dan ulasan testimoni) dimuat secara malas (loading="lazy" & decoding="async") agar tidak membebani render awal.
@@ -145,7 +154,10 @@
 
             <div class="p-4 rounded-xl border {{ ($report->audit_rincian['skrip_non_blocking'] ?? true) ? 'bg-emerald-50/50 border-emerald-200' : 'bg-rose-50 border-rose-200' }}">
                 <div class="flex items-center gap-2 font-bold {{ ($report->audit_rincian['skrip_non_blocking'] ?? true) ? 'text-emerald-900' : 'text-rose-900' }}">
-                    <span>✓ Skrip Pelacakan Non-Blocking</span>
+                    <svg class="w-4 h-4 text-emerald-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                    </svg>
+                    <span>Skrip Pelacakan Non-Blocking</span>
                 </div>
                 <p class="text-[#64748B] mt-1 leading-relaxed">
                     Pelacak konversi dan piksel iklan dimuat dengan atribut defer/async serta DNS prefetch sehingga tidak memblokir jalur render kritis.
@@ -158,7 +170,10 @@
     @if(!empty($report->peringatan) && count($report->peringatan) > 0)
         <div class="bg-white border border-rose-200 rounded-xl p-5 shadow-xs space-y-3">
             <h3 class="text-sm font-bold text-rose-900 flex items-center gap-2">
-                <span>⚠️ Catatan Peringatan Performa di Bawah Ambang Batas</span>
+                <svg class="w-4 h-4 text-rose-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+                </svg>
+                <span>Catatan Peringatan Performa di Bawah Ambang Batas</span>
             </h3>
             <ul class="space-y-2 text-xs text-rose-800">
                 @foreach($report->peringatan as $item)

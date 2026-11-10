@@ -57,7 +57,7 @@
             </div>
 
             {{-- Rekap Biaya Layanan AI & WhatsApp --}}
-            <div class="section-title">💡 Biaya Penggunaan Layanan (AI & WhatsApp)</div>
+            <div class="section-title">Biaya Penggunaan Layanan (AI & WhatsApp)</div>
             <table class="data-table">
                 <thead>
                     <tr>
@@ -86,7 +86,7 @@
 
             {{-- Model Atribusi Multi-Touch --}}
             @if(!empty($atribusi['komparasi']))
-                <div class="section-title">🎯 Model Atribusi Penjualan Multi-Touch (DB-08)</div>
+                <div class="section-title">Model Atribusi Penjualan Multi-Touch (DB-08)</div>
                 <table class="data-table">
                     <thead>
                         <tr>
@@ -111,7 +111,7 @@
 
             {{-- Kinerja CS & Sales --}}
             @if($kinerjaCS->isNotEmpty())
-                <div class="section-title">👥 Ringkasan Kinerja Staf CS & Sales</div>
+                <div class="section-title">Ringkasan Kinerja Staf CS & Sales</div>
                 <table class="data-table">
                     <thead>
                         <tr>
@@ -137,7 +137,7 @@
             @endif
 
             <p style="font-size: 12px; color: #64748B; margin-top: 20px;">
-                📎 <em>Berkas CSV laporan terlampir pada email ini untuk rincian data mentah lengkap.</em>
+                <em>Berkas CSV laporan terlampir pada email ini untuk rincian data mentah lengkap.</em>
             </p>
         </div>
 

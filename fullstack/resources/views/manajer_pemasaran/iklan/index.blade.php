@@ -73,13 +73,13 @@
                 </span>
             </div>
             <div class="space-y-1.5 text-xs text-slate-600 border-t border-slate-100 pt-3">
-                <div class="flex justify-between">
+                <div class="flex justify-between items-center">
                     <span>Developer Token:</span>
-                    <span class="font-medium text-slate-900">{{ $googleAdsConfig['has_developer_token'] ? '✅ Aktif' : '❌ Kosong' }}</span>
+                    <span class="font-medium text-slate-900">{{ $googleAdsConfig['has_developer_token'] ? 'Aktif' : 'Kosong' }}</span>
                 </div>
-                <div class="flex justify-between">
+                <div class="flex justify-between items-center">
                     <span>Refresh Token:</span>
-                    <span class="font-medium text-slate-900">{{ $googleAdsConfig['has_refresh_token'] ? '✅ Terpasang' : '❌ Kosong' }}</span>
+                    <span class="font-medium text-slate-900">{{ $googleAdsConfig['has_refresh_token'] ? 'Terpasang' : 'Kosong' }}</span>
                 </div>
                 <div class="flex justify-between">
                     <span>Transport Engine:</span>
