@@ -2,6 +2,7 @@
 
 import json
 import logging
+import re
 from typing import List, Optional
 from app.schemas.segment_suggestion import (
     ProductMarketFitRequest,
@@ -57,15 +58,20 @@ class SegmentSuggester:
                 service_name="segment_suggest",
             )
 
-            clean_json = response_text.strip()
-            if clean_json.startswith("```json"):
-                clean_json = clean_json[7:]
-            if clean_json.startswith("```"):
-                clean_json = clean_json[3:]
-            if clean_json.endswith("```"):
-                clean_json = clean_json[:-3]
+            # Ekstraksi dan sanitasi JSON secara tangguh (toleran terhadap unescaped newline/control char)
+            clean_text = response_text.strip()
+            match = re.search(r"(\{.*\})", clean_text, re.DOTALL)
+            if match:
+                clean_text = match.group(1)
+            elif clean_text.startswith("```"):
+                clean_text = re.sub(r"^```(?:json)?\s*|\s*```$", "", clean_text, flags=re.MULTILINE).strip()
 
-            parsed = json.loads(clean_json.strip())
+            try:
+                parsed = json.loads(clean_text, strict=False)
+            except Exception:
+                # Sanitasi karakter kontrol non-printable jika format JSON sangat berantakan
+                sanitized = re.sub(r"[\x00-\x1f\x7f-\x9f]", lambda m: "\n" if m.group(0) == "\n" else (" " if m.group(0) in "\r\t" else ""), clean_text)
+                parsed = json.loads(sanitized, strict=False)
 
             suggestions = []
             for item in parsed.get("suggestions", []):

@@ -92,7 +92,7 @@
                                 Rekomendasi #{{ $index + 1 }}
                             </span>
                             <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-{{ $scoreColor }}-50 text-{{ $scoreColor }}-700 border border-{{ $scoreColor }}-200 flex items-center gap-1">
-                                <span>🎯 {{ $score }}%</span>
+                                <span>{{ $score }}%</span>
                                 <span class="text-[10px] font-normal">Cocok</span>
                             </span>
                         </div>

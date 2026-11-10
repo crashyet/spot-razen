@@ -69,7 +69,11 @@ class RisetController extends Controller
         if ($request->filled('lead_id')) {
             $lead = Lead::with(['brand', 'business'])->findOrFail($request->lead_id);
             abort_unless($user->canAccessBrand($lead->brand_id), 403, 'Akses brand ditolak.');
-            $templates = ResearchTemplate::active()->accessibleForBrand($lead->brand_id)->get();
+            $templates = ResearchTemplate::active()
+                ->where(function ($q) use ($lead) {
+                    $q->where('tipe_cakupan', 'global')
+                        ->orWhere('merek_id', $lead->brand_id);
+                })->get();
         } else {
             $accessibleBrandIds = $user->isSuperAdmin()
                 ? \App\Models\Brand::pluck('id')
@@ -77,8 +81,8 @@ class RisetController extends Controller
 
             $templates = ResearchTemplate::active()
                 ->where(function ($q) use ($accessibleBrandIds) {
-                    $q->where('scope_type', 'global')
-                        ->orWhereIn('brand_id', $accessibleBrandIds);
+                    $q->where('tipe_cakupan', 'global')
+                        ->orWhereIn('merek_id', $accessibleBrandIds);
                 })->get();
         }
 

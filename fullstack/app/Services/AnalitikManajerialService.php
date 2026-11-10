@@ -81,7 +81,6 @@ class AnalitikManajerialService
         $cpl = ($totalProspek > 0 && $biayaKampanye > 0) ? round($biayaKampanye / $totalProspek, 0) : null;
         $cac = ($prospekMenang > 0 && $biayaKampanye > 0) ? round($biayaKampanye / $prospekMenang, 0) : null;
         $roas = ($biayaKampanye > 0) ? round($pendapatanRiil / $biayaKampanye, 2) : ($pendapatanRiil > 0 ? null : 0);
-
         $durasiHari = $rentang['mulai']->diffInDays($rentang['selesai']) + 1;
         $laluQuery = Lead::whereIn('merek_id', $accessibleBrandIds)
             ->where(fn ($q) => $q->where('apakah_digabung', false)->orWhereNull('apakah_digabung'))
@@ -161,9 +160,7 @@ class AnalitikManajerialService
         $stafUsers = User::whereHas('brands', fn ($b) => $b->whereIn('merek.id', $accessibleBrandIds))
             ->where('role', 'staf_cs_sales');
 
-        if (!empty($filters['user_id'])) {
-            $stafUsers->where('id', $filters['user_id']);
-        }
+        if (!empty($filters['user_id'])) { $stafUsers->where('id', $filters['user_id']); }
 
         return $stafUsers->get()->map(function (User $staf) use ($rentang, $filters, $accessibleBrandIds) {
             $leadQuery = Lead::where('ditugaskan_ke_id', $staf->id)
@@ -206,246 +203,21 @@ class AnalitikManajerialService
     /** Ekspor berkas CSV dengan sanitasi formula injection dan audit log. */
     public function eksporCsvLaporan(string $namaBerkas, array $kolomHeader, array $barisData, string $aktivitas): StreamedResponse
     {
-        AuditLog::record('ekspor_laporan', null, "Melakukan ekspor {$aktivitas} format CSV");
-
-        $callback = function () use ($kolomHeader, $barisData) {
-            $handle = fopen('php://output', 'w');
-            fputcsv($handle, $kolomHeader);
-            foreach ($barisData as $baris) {
-                $sanitized = array_map(function ($val) {
-                    $str = (string) $val;
-                    return ($str !== '' && in_array($str[0], ['=', '+', '-', '@'], true)) ? "'" . $str : $str;
-                }, $baris);
-                fputcsv($handle, $sanitized);
-            }
-            fclose($handle);
-        };
-
-        return response()->streamDownload($callback, $namaBerkas, ['Content-Type' => 'text/csv; charset=UTF-8', 'Cache-Control' => 'no-store, no-cache']);
+        return \App\Support\CsvReportExporter::export($namaBerkas, $kolomHeader, $barisData, $aktivitas);
     }
 
-    /**
-     * Menghitung rincian biaya penggunaan AI (LLM tokens) dan WhatsApp per produk & merek (DB-06).
-     */
+    /** Menghitung rincian biaya penggunaan AI dan WhatsApp per produk & merek (DB-06). */
     public function getBiayaPenggunaanLayanan(User $user, array $filters = []): array
     {
-        $accessibleBrandIds = $this->getAccessibleBrandIds($user);
         $rentang = $this->resolveRentangTanggal($filters);
-
-        // 1. Hitung total pesan WhatsApp outbound terkirim
-        $waMessagesQuery = \App\Models\ProspectInteraction::whereIn('merek_id', $accessibleBrandIds)
-            ->where('tipe_interaksi', 'whatsapp')
-            ->whereBetween('waktu_interaksi', [$rentang['mulai'], $rentang['selesai']]);
-        if (!empty($filters['merek_id'])) {
-            $waMessagesQuery->where('merek_id', $filters['merek_id']);
-        }
-        $totalWaMessages = $waMessagesQuery->count();
-
-        // Broadcast recipients terkirim
-        $broadcastQuery = \App\Models\BroadcastRecipient::whereHas('campaign', function ($cq) use ($accessibleBrandIds, $filters) {
-            $cq->whereIn('merek_id', $accessibleBrandIds);
-            if (!empty($filters['merek_id'])) {
-                $cq->where('merek_id', $filters['merek_id']);
-            }
-        })->where('status', 'sent');
-        $totalBroadcastSent = $broadcastQuery->count();
-
-        $totalWaOutbound = $totalWaMessages + $totalBroadcastSent;
-        $tarifWaPerPesan = 450; // Estimasi tarif percakapan pemasaran Meta Cloud API dalam IDR
-        $totalBiayaWaIdr = $totalWaOutbound * $tarifWaPerPesan;
-
-        // 2. Ambil data penggunaan AI dari microservice
-        $aiService = app(\App\Services\AIService::class);
-        $aiBudget = $aiService->getBudgetStatus();
-        $aiData = $aiBudget['data'] ?? [];
-
-        $totalAiSpentUsd = (float) ($aiData['total_spent_usd'] ?? 0.0);
-        $totalAiSpentIdr = (float) ($aiData['total_spent_idr'] ?? ($totalAiSpentUsd * 16000));
-        $totalAiTokens = (int) ($aiData['total_tokens'] ?? 0);
-        $totalAiRequests = (int) ($aiData['total_requests'] ?? 0);
-
-        return [
-            'whatsapp' => [
-                'total_pesan_terkirim' => $totalWaOutbound,
-                'pesan_interaksi_cs_bot' => $totalWaMessages,
-                'pesan_broadcast' => $totalBroadcastSent,
-                'estimasi_biaya_idr' => $totalBiayaWaIdr,
-                'estimasi_biaya_format' => 'Rp ' . number_format($totalBiayaWaIdr, 0, ',', '.'),
-            ],
-            'ai' => [
-                'total_permintaan' => $totalAiRequests,
-                'total_token' => $totalAiTokens,
-                'total_biaya_usd' => $totalAiSpentUsd,
-                'total_biaya_idr' => $totalAiSpentIdr,
-                'biaya_idr_format' => 'Rp ' . number_format($totalAiSpentIdr, 0, ',', '.'),
-                'rincian_per_layanan' => $aiData['by_service'] ?? [],
-                'rincian_per_brand' => $aiData['by_brand'] ?? [],
-            ],
-            'total_biaya_operasional_idr' => $totalBiayaWaIdr + $totalAiSpentIdr,
-            'total_biaya_operasional_format' => 'Rp ' . number_format($totalBiayaWaIdr + $totalAiSpentIdr, 0, ',', '.'),
-        ];
+        return app(AnalitikBiayaDanAtribusiService::class)->getBiayaPenggunaanLayanan($user, $filters, $this->getAccessibleBrandIds($user), $rentang);
     }
 
-    /**
-     * Menghasilkan analisis model atribusi lanjutan: first-touch, last-touch, dan linear multi-touch (DB-08).
-     */
+    /** Menghasilkan analisis model atribusi lanjutan: first-touch, last-touch, dan linear multi-touch (DB-08). */
     public function getLaporanAtribusiMultiTouch(User $user, array $filters = []): array
     {
-        $accessibleBrandIds = $this->getAccessibleBrandIds($user);
         $rentang = $this->resolveRentangTanggal($filters);
-
-        // Ambil prospek yang berhasil konversi (status won atau memiliki transaksi)
-        $wonLeadsQuery = Lead::whereIn('merek_id', $accessibleBrandIds)
-            ->where(fn ($q) => $q->where('apakah_digabung', false)->orWhereNull('apakah_digabung'))
-            ->where('status', 'won')
-            ->whereBetween('updated_at', [$rentang['mulai'], $rentang['selesai']])
-            ->with(['interactions' => fn ($iq) => $iq->orderBy('created_at'), 'orders' => fn ($oq) => $oq->whereNotIn('status', ['dibatalkan'])]);
-        $this->terapkanFilterProspek($wonLeadsQuery, $filters);
-        $wonLeads = $wonLeadsQuery->get();
-
-        // Jika data prospek won masih sedikit pada rentang waktu, sertakan juga prospek terkualifikasi aktif untuk analisis atribusi
-        if ($wonLeads->count() === 0) {
-            $fallbackQuery = Lead::whereIn('merek_id', $accessibleBrandIds)
-                ->where(fn ($q) => $q->where('apakah_digabung', false)->orWhereNull('apakah_digabung'))
-                ->whereIn('status', ['won', 'proposal', 'negotiation', 'qualified'])
-                ->with(['interactions' => fn ($iq) => $iq->orderBy('created_at'), 'orders']);
-            $this->terapkanFilterProspek($fallbackQuery, $filters);
-            $wonLeads = $fallbackQuery->latest('updated_at')->limit(50)->get();
-        }
-
-        $normalisasiKanal = function (?string $rawKanal, ?Lead $lead = null): string {
-            $raw = strtolower(trim((string) $rawKanal));
-            if (empty($raw) && $lead) {
-                $raw = strtolower(trim(($lead->utm_source ?? '') . ' ' . ($lead->sumber_prospek_id ?? '')));
-            }
-            if (str_contains($raw, 'google') || str_contains($raw, 'gclid')) return 'Google Ads';
-            if (str_contains($raw, 'facebook') || str_contains($raw, 'fb') || str_contains($raw, 'instagram') || str_contains($raw, 'meta')) return 'Meta Ads (FB/IG)';
-            if (str_contains($raw, 'tiktok') || str_contains($raw, 'ttclid')) return 'TikTok Ads';
-            if (str_contains($raw, 'wa') || str_contains($raw, 'whatsapp')) return 'WhatsApp Chat/Bot';
-            if (str_contains($raw, 'email') || str_contains($raw, 'mail')) return 'Email Marketing';
-            if (str_contains($raw, 'landing') || str_contains($raw, 'web') || str_contains($raw, 'organik')) return 'Website Organik';
-            if (str_contains($raw, 'telepon') || str_contains($raw, 'call')) return 'Outbound Telepon CS';
-            if (str_contains($raw, 'proposal')) return 'Proposal Penjualan';
-            if (str_contains($raw, 'referral') || str_contains($raw, 'rekomendasi')) return 'Referral Mitra';
-            return 'Pemasaran Langsung (Direct)';
-        };
-
-        $firstTouchStats = [];
-        $lastTouchStats = [];
-        $linearStats = [];
-        $totalKonversi = $wonLeads->count();
-        $totalNilaiOmzet = 0;
-
-        foreach ($wonLeads as $lead) {
-            $nilaiOmzet = (float) $lead->orders->sum('total_harga');
-            if ($nilaiOmzet <= 0) {
-                // Estimasi nilai dari proposal solusi jika pesanan belum terbentuk
-                $nilaiOmzet = (float) \App\Models\SolutionProposal::where('prospek_id', $lead->id)->whereIn('status', ['accepted', 'approved', 'sent'])->value('total_harga') ?: 500000;
-            }
-            $totalNilaiOmzet += $nilaiOmzet;
-
-            // 1. First Touch: Kanal masuk pertama
-            $firstTouchRaw = $lead->utm_source ?: ($lead->first_touch_atribusi['utm_source'] ?? ($lead->halaman_mendarat ? 'Website Organik' : null));
-            if (!$firstTouchRaw && $lead->interactions->isNotEmpty()) {
-                $firstTouchRaw = $lead->interactions->first()->kanal ?: $lead->interactions->first()->tipe_interaksi;
-            }
-            $firstTouchKanal = $normalisasiKanal($firstTouchRaw, $lead);
-
-            if (!isset($firstTouchStats[$firstTouchKanal])) {
-                $firstTouchStats[$firstTouchKanal] = ['konversi' => 0, 'nilai' => 0];
-            }
-            $firstTouchStats[$firstTouchKanal]['konversi'] += 1;
-            $firstTouchStats[$firstTouchKanal]['nilai'] += $nilaiOmzet;
-
-            // 2. Last Touch: Titik sentuh interaksi/transaksi penutup
-            $lastTouchRaw = null;
-            if ($lead->orders->isNotEmpty()) {
-                $lastTouchRaw = $lead->orders->last()->sumber;
-            }
-            if (!$lastTouchRaw && $lead->interactions->isNotEmpty()) {
-                $lastTouchRaw = $lead->interactions->last()->kanal ?: $lead->interactions->last()->tipe_interaksi;
-            }
-            $lastTouchKanal = $normalisasiKanal($lastTouchRaw ?: $firstTouchRaw, $lead);
-
-            if (!isset($lastTouchStats[$lastTouchKanal])) {
-                $lastTouchStats[$lastTouchKanal] = ['konversi' => 0, 'nilai' => 0];
-            }
-            $lastTouchStats[$lastTouchKanal]['konversi'] += 1;
-            $lastTouchStats[$lastTouchKanal]['nilai'] += $nilaiOmzet;
-
-            // 3. Linear Multi-Touch: Rangkaian semua titik sentuh (first touch + semua interaksi + order)
-            $journeyKanals = [];
-            $journeyKanals[] = $firstTouchKanal;
-
-            foreach ($lead->interactions as $interaksi) {
-                $journeyKanals[] = $normalisasiKanal($interaksi->kanal ?: $interaksi->tipe_interaksi);
-            }
-            if ($lead->orders->isNotEmpty()) {
-                $journeyKanals[] = $normalisasiKanal($lead->orders->last()->sumber);
-            }
-
-            $uniqueKanals = array_values(array_unique(array_filter($journeyKanals)));
-            $touchCount = count($uniqueKanals) ?: 1;
-            $bobotPerKanal = 1 / $touchCount;
-            $nilaiPerKanal = $nilaiOmzet / $touchCount;
-
-            foreach ($uniqueKanals as $kanal) {
-                if (!isset($linearStats[$kanal])) {
-                    $linearStats[$kanal] = ['konversi' => 0.0, 'nilai' => 0.0];
-                }
-                $linearStats[$kanal]['konversi'] += $bobotPerKanal;
-                $linearStats[$kanal]['nilai'] += $nilaiPerKanal;
-            }
-        }
-
-        // Kumpulkan daftar semua kanal unik
-        $semuaKanal = array_unique(array_merge(
-            array_keys($firstTouchStats),
-            array_keys($lastTouchStats),
-            array_keys($linearStats)
-        ));
-        sort($semuaKanal);
-
-        $komparasi = [];
-        foreach ($semuaKanal as $kanal) {
-            $ftKonv = $firstTouchStats[$kanal]['konversi'] ?? 0;
-            $ftNilai = $firstTouchStats[$kanal]['nilai'] ?? 0;
-            $ltKonv = $lastTouchStats[$kanal]['konversi'] ?? 0;
-            $ltNilai = $lastTouchStats[$kanal]['nilai'] ?? 0;
-            $linKonv = round($linearStats[$kanal]['konversi'] ?? 0, 2);
-            $linNilai = round($linearStats[$kanal]['nilai'] ?? 0, 0);
-
-            $komparasi[] = [
-                'kanal' => $kanal,
-                'first_touch' => [
-                    'konversi' => $ftKonv,
-                    'persen_konversi' => $totalKonversi > 0 ? round(($ftKonv / $totalKonversi) * 100, 1) : 0,
-                    'nilai' => $ftNilai,
-                    'nilai_format' => 'Rp ' . number_format($ftNilai, 0, ',', '.'),
-                ],
-                'last_touch' => [
-                    'konversi' => $ltKonv,
-                    'persen_konversi' => $totalKonversi > 0 ? round(($ltKonv / $totalKonversi) * 100, 1) : 0,
-                    'nilai' => $ltNilai,
-                    'nilai_format' => 'Rp ' . number_format($ltNilai, 0, ',', '.'),
-                ],
-                'linear' => [
-                    'konversi' => $linKonv,
-                    'persen_konversi' => $totalKonversi > 0 ? round(($linKonv / $totalKonversi) * 100, 1) : 0,
-                    'nilai' => $linNilai,
-                    'nilai_format' => 'Rp ' . number_format($linNilai, 0, ',', '.'),
-                ],
-            ];
-        }
-
-        return [
-            'total_konversi' => $totalKonversi,
-            'total_omzet' => $totalNilaiOmzet,
-            'total_omzet_format' => 'Rp ' . number_format($totalNilaiOmzet, 0, ',', '.'),
-            'komparasi' => $komparasi,
-            'semua_kanal' => $semuaKanal,
-            'rentang' => $rentang,
-        ];
+        return app(AnalitikBiayaDanAtribusiService::class)->getLaporanAtribusiMultiTouch($user, $filters, $this->getAccessibleBrandIds($user), $rentang, fn ($q, $f) => $this->terapkanFilterProspek($q, $f));
     }
 
     /** Menyaring query prospek berdasarkan filter input. */
@@ -464,5 +236,12 @@ class AnalitikManajerialService
         $mulai = !empty($filters['tanggal_mulai']) ? $tz::localDayRangeToUtc((string) $filters['tanggal_mulai'])[0] : now()->subDays(30)->setTimezone('UTC');
         $selesai = !empty($filters['tanggal_akhir']) ? $tz::localDayRangeToUtc((string) $filters['tanggal_akhir'])[1] : now()->setTimezone('UTC');
         return ['mulai' => $mulai, 'selesai' => $selesai];
+    }
+
+    /** Menghasilkan analisis laporan performa dan tingkat serah-terima chatbot AI (DB-03). */
+    public function getLaporanKinerjaChatbot(User $user, array $filters = []): array
+    {
+        $rentang = $this->resolveRentangTanggal($filters);
+        return app(AnalitikBiayaDanAtribusiService::class)->getLaporanKinerjaChatbot($user, $filters, $this->getAccessibleBrandIds($user), $rentang);
     }
 }

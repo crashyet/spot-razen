@@ -121,6 +121,8 @@ Route::middleware('role:manajer_pemasaran,super_admin')->group(function () {
     Route::prefix('laporan')->name('laporan.')->group(function () {
         Route::get('/kinerja-cs', [\App\Http\Controllers\ManajerPemasaran\Laporan\LaporanKinerjaCSController::class, 'index'])->name('kinerja_cs.index');
         Route::get('/kinerja-cs/ekspor', [\App\Http\Controllers\ManajerPemasaran\Laporan\LaporanKinerjaCSController::class, 'export'])->name('kinerja_cs.export');
+        Route::get('/chatbot', [\App\Http\Controllers\ManajerPemasaran\Laporan\LaporanChatbotController::class, 'index'])->name('chatbot.index');
+        Route::get('/chatbot/ekspor', [\App\Http\Controllers\ManajerPemasaran\Laporan\LaporanChatbotController::class, 'export'])->name('chatbot.export');
         Route::get('/atribusi', [\App\Http\Controllers\ManajerPemasaran\Laporan\LaporanAtribusiController::class, 'index'])->name('atribusi.index');
         Route::get('/atribusi/ekspor', [\App\Http\Controllers\ManajerPemasaran\Laporan\LaporanAtribusiController::class, 'export'])->name('atribusi.export');
         Route::post('/kirim-terjadwal', [\App\Http\Controllers\ManajerPemasaran\Laporan\LaporanAtribusiController::class, 'kirimLaporanSekarang'])->name('kirim_terjadwal');
@@ -142,6 +144,12 @@ Route::middleware('role:manajer_pemasaran,super_admin')->group(function () {
         Route::get('/diagnostik', [\App\Http\Controllers\ManajerPemasaran\Iklan\IklanController::class, 'diagnostik'])->name('diagnostik');
         Route::post('/diagnostik/test-event', [\App\Http\Controllers\ManajerPemasaran\Iklan\IklanController::class, 'testConversionEvent'])->name('diagnostik.test_event');
         Route::post('/sync-biaya', [\App\Http\Controllers\ManajerPemasaran\Iklan\IklanController::class, 'syncBiaya'])->name('sync_biaya');
+    });
+
+    // Penilaian Kualitas Percakapan & Pembinaan Tim CS / Bot (CS-10)
+    Route::prefix('evaluasi-cs')->name('evaluasi_cs.')->group(function () {
+        Route::get('/', [\App\Http\Controllers\ManajerPemasaran\EvaluasiCS\EvaluasiKualitasPercakapanController::class, 'index'])->name('index');
+        Route::post('/', [\App\Http\Controllers\ManajerPemasaran\EvaluasiCS\EvaluasiKualitasPercakapanController::class, 'store'])->name('store');
     });
 
     // Manajemen Pesanan, Pembayaran, Produk Digital, Refund & Pasca-Pembelian (OP-01 s/d OP-08)

@@ -20,9 +20,12 @@
         <div class="flex flex-wrap items-center gap-2">
             <a
                 href="{{ route('manajer_pemasaran.laporan.atribusi.index') }}"
-                class="inline-flex items-center px-3.5 py-2 text-xs font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 hover:bg-emerald-100 rounded-lg shadow-2xs transition-colors"
+                class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 hover:bg-emerald-100 rounded-lg shadow-2xs transition-colors"
             >
-                🎯 Atribusi Multi-Touch (DB-08)
+                <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                </svg>
+                <span>Atribusi Multi-Touch (DB-08)</span>
             </a>
             <a
                 href="{{ route('manajer_pemasaran.laporan.kinerja_cs.index') }}"
@@ -34,10 +37,13 @@
                 @csrf
                 <button
                     type="submit"
-                    class="inline-flex items-center px-3.5 py-2 text-xs font-semibold text-white bg-[#1D2F8C] hover:bg-[#17266F] rounded-lg shadow-2xs transition-colors cursor-pointer"
+                    class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-[#1D2F8C] hover:bg-[#17266F] rounded-lg shadow-2xs transition-colors cursor-pointer"
                     title="Kirimkan rekap laporan terjadwal saat ini langsung ke email Anda (DB-07)"
                 >
-                    📧 Kirim Rekap Terjadwal
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
+                    </svg>
+                    <span>Kirim Rekap Terjadwal</span>
                 </button>
             </form>
         </div>

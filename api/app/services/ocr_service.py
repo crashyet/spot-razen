@@ -49,16 +49,23 @@ class OCRService:
                 service_name="ocr_card",
             )
 
-            # Bersihkan blok markdown json jika ada
-            clean_json = response_text.strip()
-            if clean_json.startswith("```json"):
-                clean_json = clean_json[7:]
-            if clean_json.startswith("```"):
-                clean_json = clean_json[3:]
-            if clean_json.endswith("```"):
-                clean_json = clean_json[:-3]
+            # Ekstraksi dan pembersihan JSON secara tangguh
+            clean_text = response_text.strip()
+            match = re.search(r"(\{.*\})", clean_text, re.DOTALL)
+            if match:
+                clean_text = match.group(1)
+            elif clean_text.startswith("```"):
+                clean_text = re.sub(r"^```(?:json)?\s*|\s*```$", "", clean_text, flags=re.MULTILINE).strip()
 
-            parsed = json.loads(clean_json.strip())
+            try:
+                parsed = json.loads(clean_text, strict=False)
+            except Exception:
+                sanitized = re.sub(r"[\x00-\x1f\x7f-\x9f]", lambda m: "\n" if m.group(0) == "\n" else (" " if m.group(0) in "\r\t" else ""), clean_text)
+                parsed = json.loads(sanitized, strict=False)
+
+            # Jika LLM mendeteksi gambar kosong/tanpa teks kontak (misal gambar uji dummy 1x1)
+            if not parsed.get("name") and float(parsed.get("confidence_score", 0.0)) == 0.0:
+                return self._heuristic_fallback(image_base64)
 
             return BusinessCardOCRResponse(
                 name=parsed.get("name"),

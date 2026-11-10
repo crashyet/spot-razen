@@ -15,10 +15,11 @@ class MigrasiDataCommandR10Test extends TestCase
     /** R10: Mode dry-run berjalan sukses dan tidak memodifikasi data pada target. */
     public function test_r10_dry_run_berhasil_dan_tidak_menulis_data_ke_target(): void
     {
+        $koneksi = config('database.default');
         $this->artisan('app:migrasi-data-sistem-pemasaran', [
             '--dry-run' => true,
-            '--koneksi-sumber' => 'sqlite',
-            '--koneksi-tujuan' => 'sqlite',
+            '--koneksi-sumber' => $koneksi,
+            '--koneksi-tujuan' => $koneksi,
         ])
             ->expectsOutputToContain('MODE DRY-RUN AKTIF: Tidak ada data yang akan ditulis atau diubah')
             ->expectsOutputToContain('Simulasi dry-run selesai: Seluruh dependensi terverifikasi aman.')
@@ -29,10 +30,11 @@ class MigrasiDataCommandR10Test extends TestCase
     public function test_r10_eksekusi_di_production_tanpa_force_diblokir(): void
     {
         App::detectEnvironment(fn () => 'production');
+        $koneksi = config('database.default');
 
         $this->artisan('app:migrasi-data-sistem-pemasaran', [
-            '--koneksi-sumber' => 'sqlite',
-            '--koneksi-tujuan' => 'sqlite',
+            '--koneksi-sumber' => $koneksi,
+            '--koneksi-tujuan' => $koneksi,
         ])
             ->expectsOutputToContain('PERINGATAN: Eksekusi pemindahan data pada lingkungan produksi diblokir tanpa opsi --force.')
             ->assertExitCode(1);
@@ -42,12 +44,13 @@ class MigrasiDataCommandR10Test extends TestCase
     public function test_r10_eksekusi_di_production_dengan_force_diizinkan_dry_run(): void
     {
         App::detectEnvironment(fn () => 'production');
+        $koneksi = config('database.default');
 
         $this->artisan('app:migrasi-data-sistem-pemasaran', [
             '--dry-run' => true,
             '--force' => true,
-            '--koneksi-sumber' => 'sqlite',
-            '--koneksi-tujuan' => 'sqlite',
+            '--koneksi-sumber' => $koneksi,
+            '--koneksi-tujuan' => $koneksi,
         ])
             ->expectsOutputToContain('MODE DRY-RUN AKTIF: Tidak ada data yang akan ditulis atau diubah')
             ->assertExitCode(0);
@@ -56,9 +59,10 @@ class MigrasiDataCommandR10Test extends TestCase
     /** R10: Koneksi sumber yang tidak terkonfigurasi ditolak secara terstruktur. */
     public function test_r10_koneksi_sumber_tidak_valid_ditolak(): void
     {
+        $koneksi = config('database.default');
         $this->artisan('app:migrasi-data-sistem-pemasaran', [
             '--koneksi-sumber' => 'koneksi_palsu_tidak_ada',
-            '--koneksi-tujuan' => 'sqlite',
+            '--koneksi-tujuan' => $koneksi,
         ])
             ->expectsOutputToContain("Koneksi sumber 'koneksi_palsu_tidak_ada' tidak valid atau tidak dapat diakses.")
             ->assertExitCode(1);
@@ -69,11 +73,12 @@ class MigrasiDataCommandR10Test extends TestCase
     {
         $brand = Brand::create(['nama' => 'Brand Uji', 'slug' => 'brand-uji', 'apakah_aktif' => true]);
         $user = User::factory()->create(['email' => 'superadmin.rahasia@example.com']);
+        $koneksi = config('database.default');
 
         $this->artisan('app:migrasi-data-sistem-pemasaran', [
             '--dry-run' => true,
-            '--koneksi-sumber' => 'sqlite',
-            '--koneksi-tujuan' => 'sqlite',
+            '--koneksi-sumber' => $koneksi,
+            '--koneksi-tujuan' => $koneksi,
         ])
             ->doesntExpectOutput('superadmin.rahasia@example.com')
             ->assertExitCode(0);
