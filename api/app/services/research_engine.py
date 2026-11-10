@@ -120,7 +120,7 @@ TEKS SUMBER (SCRAPED SNIPPETS / REVIEWS / ABOUT):
         try:
             match = re.search(r'\{.*\}', text, re.DOTALL)
             if match:
-                return json.loads(match.group(0))
+                return json.loads(match.group(0), strict=False)
         except Exception:
             pass
         return None

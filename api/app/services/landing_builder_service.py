@@ -80,7 +80,7 @@ class LandingBuilderService:
             raw_content = res.get("content", "")
             json_match = re.search(r"\{[\s\S]*\}", raw_content)
             if json_match:
-                parsed_data = json.loads(json_match.group(0))
+                parsed_data = json.loads(json_match.group(0), strict=False)
                 if parsed_data.get("judul") and parsed_data.get("tajuk_utama"):
                     ai_success = True
         except Exception as e:

@@ -56,7 +56,7 @@ class ProposalEngine:
         try:
             match = re.search(r'\{.*\}', content, re.DOTALL)
             if match:
-                data = json.loads(match.group(0))
+                data = json.loads(match.group(0), strict=False)
                 return ProposalSynthesizeResponse(
                     status="SUCCESS",
                     proposal_title=data.get("proposal_title", f"Proposal Solusi {req.product_name} untuk {req.lead_name}"),
