@@ -193,19 +193,19 @@
                 <div class="grid grid-cols-2 gap-2 mt-1">
                     <label class="flex items-center gap-2 p-2 rounded-lg border border-[#E2E8F0] bg-white hover:bg-[#F8FAFC] cursor-pointer text-xs">
                         <input type="checkbox" name="bahasa_aktif[]" value="id" {{ in_array('id', $selectedLangs) ? 'checked' : '' }} class="rounded text-[#1D2F8C] focus:ring-[#1D2F8C]">
-                        <span class="font-medium text-[#0F172A]">🇮🇩 Indonesia (id)</span>
+                        <span class="font-medium text-[#0F172A]">Indonesia (id)</span>
                     </label>
                     <label class="flex items-center gap-2 p-2 rounded-lg border border-[#E2E8F0] bg-white hover:bg-[#F8FAFC] cursor-pointer text-xs">
                         <input type="checkbox" name="bahasa_aktif[]" value="en" {{ in_array('en', $selectedLangs) ? 'checked' : '' }} class="rounded text-[#1D2F8C] focus:ring-[#1D2F8C]">
-                        <span class="font-medium text-[#0F172A]">🇬🇧 English (en)</span>
+                        <span class="font-medium text-[#0F172A]">English (en)</span>
                     </label>
                     <label class="flex items-center gap-2 p-2 rounded-lg border border-[#E2E8F0] bg-white hover:bg-[#F8FAFC] cursor-pointer text-xs">
                         <input type="checkbox" name="bahasa_aktif[]" value="ar" {{ in_array('ar', $selectedLangs) ? 'checked' : '' }} class="rounded text-[#1D2F8C] focus:ring-[#1D2F8C]">
-                        <span class="font-medium text-[#0F172A]">🇸🇦 Arab (ar)</span>
+                        <span class="font-medium text-[#0F172A]">Arab (ar)</span>
                     </label>
                     <label class="flex items-center gap-2 p-2 rounded-lg border border-[#E2E8F0] bg-white hover:bg-[#F8FAFC] cursor-pointer text-xs">
                         <input type="checkbox" name="bahasa_aktif[]" value="zh" {{ in_array('zh', $selectedLangs) ? 'checked' : '' }} class="rounded text-[#1D2F8C] focus:ring-[#1D2F8C]">
-                        <span class="font-medium text-[#0F172A]">🇨🇳 Mandarin (zh)</span>
+                        <span class="font-medium text-[#0F172A]">Mandarin (zh)</span>
                     </label>
                 </div>
                 <p class="text-[11px] text-[#64748B] mt-1">Bot AI akan otomatis mendeteksi dan membalas dalam bahasa pelanggan sesuai pilihan yang diaktifkan.</p>

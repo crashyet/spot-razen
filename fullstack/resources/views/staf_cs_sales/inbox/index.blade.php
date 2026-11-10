@@ -284,16 +284,20 @@
                             <div class="flex items-start gap-2 max-w-[80%] md:max-w-[70%] ml-auto justify-end">
                                 <div class="bg-[#F1F5F9] border border-[#CBD5E1] rounded-2xl rounded-tr-xs p-3 text-xs text-[#1E293B] space-y-1 shadow-2xs">
                                     <div class="flex items-center justify-between gap-3 text-[10px] font-bold text-[#1D2F8C] mb-0.5">
-                                        <span class="flex items-center gap-1">
-                                            <span>🤖</span>
+                                        <span class="flex items-center gap-1.5">
+                                            <svg class="w-3.5 h-3.5 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
+                                            </svg>
                                             <span>Razen AI Virtual Assistant</span>
                                         </span>
                                         <span class="text-[#94A3B8] font-normal">{{ $msg->waktu_interaksi ? $msg->waktu_interaksi->format('H:i') : '' }}</span>
                                     </div>
                                     <p class="leading-relaxed whitespace-pre-wrap">{!! nl2br(e($cleanText)) !!}</p>
                                 </div>
-                                <div class="w-7 h-7 rounded-full bg-[#1D2F8C]/10 text-[#1D2F8C] flex items-center justify-center text-xs shrink-0 mt-1">
-                                    🤖
+                                <div class="w-7 h-7 rounded-full bg-[#1D2F8C]/10 text-[#1D2F8C] flex items-center justify-center shrink-0 mt-1">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
+                                    </svg>
                                 </div>
                             </div>
                         @else
@@ -331,7 +335,7 @@
                     <div class="flex items-center justify-between gap-1.5 overflow-x-auto pb-1 text-xs">
                         <div class="flex items-center gap-1.5 overflow-x-auto">
                             <span class="text-[11px] text-[#94A3B8] font-semibold flex items-center gap-1 shrink-0">
-                                <span>⚡ Balasan:</span>
+                                <span>Balasan:</span>
                             </span>
                             @foreach($quickReplies->take(4) as $qr)
                                 <button
@@ -354,19 +358,25 @@
                                 type="button"
                                 id="btn-ai-draft"
                                 onclick="requestAiDraft('{{ route('staf_cs_sales.inbox.ai_draft', $activeLead->id_publik) }}')"
-                                class="px-2.5 py-1 rounded-md bg-purple-50 hover:bg-purple-100 text-purple-700 text-[11px] font-semibold transition-colors border border-purple-200 flex items-center gap-1"
+                                class="px-2.5 py-1 rounded-md bg-purple-50 hover:bg-purple-100 text-purple-700 text-[11px] font-semibold transition-colors border border-purple-200 flex items-center gap-1.5"
                                 title="Gunakan AI untuk menyusun draf balasan yang bisa Anda edit sebelum kirim (CB-10)"
                             >
-                                <span>✨ Draf Balasan AI</span>
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                                </svg>
+                                <span>Draf Balasan AI</span>
                             </button>
 
                             <button
                                 type="button"
                                 onclick="openCorrectionModal('{{ route('staf_cs_sales.inbox.correct_ai', $activeLead->id_publik) }}')"
-                                class="px-2 py-1 rounded-md bg-amber-50 hover:bg-amber-100 text-amber-700 text-[11px] font-semibold transition-colors border border-amber-200 flex items-center gap-1"
+                                class="px-2 py-1 rounded-md bg-amber-50 hover:bg-amber-100 text-amber-700 text-[11px] font-semibold transition-colors border border-amber-200 flex items-center gap-1.5"
                                 title="Koreksi jawaban bot dan simpan ke basis pengetahuan RAG (CB-11)"
                             >
-                                <span>💡 Koreksi Bot</span>
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                                </svg>
+                                <span>Koreksi Bot</span>
                             </button>
                         </div>
                     </div>
@@ -615,7 +625,7 @@
         if (!btn || !input) return;
 
         const originalText = btn.innerHTML;
-        btn.innerHTML = '<span>⏳ Menyusun...</span>';
+        btn.innerHTML = '<span class="animate-pulse">Menyusun...</span>';
         btn.disabled = true;
 
         try {

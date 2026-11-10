@@ -27,7 +27,10 @@
                     class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition-colors cursor-pointer"
                     title="Kirimkan rekap laporan ini langsung ke email Anda"
                 >
-                    <span>📧 Kirim Rekap ke Email (DB-07)</span>
+                    <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
+                    </svg>
+                    <span>Kirim Rekap ke Email (DB-07)</span>
                 </button>
             </form>
 
@@ -35,7 +38,10 @@
                 href="{{ route('manajer_pemasaran.laporan.atribusi.export', request()->query()) }}"
                 class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-lg bg-[#EAF0FF] text-[#1D2F8C] hover:bg-[#dbe6fd] transition-colors"
             >
-                <span>📥 Unduh CSV</span>
+                <svg class="w-4 h-4 text-[#1D2F8C]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+                </svg>
+                <span>Unduh CSV</span>
             </a>
             <a
                 href="{{ route('manajer_pemasaran.dashboard') }}"
