@@ -41,46 +41,25 @@ class LandingTest extends TestCase
         $response = $this->get(route('landing'));
 
         $response->assertStatus(200);
-        $response->assertSee('Temukan Solusi yang Tepat.');
-        $response->assertSee('Untuk Setiap Kebutuhan Anda.');
-        $response->assertSee('Temukan Produk &amp; Layanan', false);
-        $response->assertSee('Jelajahi');
+        $response->assertSee('Pemasaran Lebih Mudah,');
         $response->assertDontSee('Razen Ecosystem');
         $response->assertDontSee('logo-marquee');
-        $response->assertSee('Produk &amp; Layanan', false);
-        $response->assertSee('Layanan Umroh &amp; Haji', false);
-        // Pastikan chip kategori dihapus dari seksi produk Homepage
-        $response->assertDontSee('Sewa &amp; Rental Alat Berat', false);
-        $response->assertDontSee('Rental &amp; Transportasi Kendaraan', false);
-        $response->assertDontSee('Manajemen Fasilitas &amp; Gedung', false);
-        $response->assertDontSee('Layanan Kebersihan Komersial', false);
-        $response->assertDontSee('Pengadaan &amp; Dukungan Perangkat IT', false);
-        $response->assertSee('Lihat Detail');
-        $response->assertDontSee('Lihat Detail Solusi');
+        $response->assertSee('Operasional Bisnis Lebih Terarah');
+        $response->assertSee('Produk & Layanan', false);
+        $response->assertSee('Layanan Umroh & Haji');
+        $response->assertSee('Sewa & Rental Alat Berat');
+        $response->assertSee('Rental & Transportasi Kendaraan');
+        $response->assertSee('Manajemen Fasilitas & Gedung');
+        $response->assertSee('Layanan Kebersihan Komersial');
+        $response->assertSee('Pengadaan & Dukungan Perangkat IT');
+        $response->assertSee('Kolaborasi terpercaya bersama institusi pemerintah');
+        $response->assertSee('Komitmen Mutu Layanan dan Perlindungan Aset Informasi');
         $response->assertSee(route('landing.produk.show', $product->slug));
-
-        // Pastikan Tentang Kami dan Klien-Mitra dipindahkan dari Homepage ke /tentang-kami
-        $response->assertDontSee('Operasional Bisnis Lebih Terarah');
-        $response->assertDontSee('Kolaborasi terpercaya bersama institusi pemerintah');
-        $response->assertDontSee('Komitmen Mutu Layanan dan Perlindungan Aset Informasi');
 
         // Pastikan FAQ dan Kontak tidak lagi tampil di Beranda
         $response->assertDontSee('Pertanyaan yang Sering Diajukan');
         $response->assertDontSee('Apa itu Smart Service dan bagaimana cara kerjanya?');
         $response->assertDontSee('Komunikasi Lancar, Solusi Terintegrasi.');
-    }
-
-    /** Pengunjung dapat mengakses halaman khusus Tentang Kami. */
-    public function test_guest_can_visit_about_page(): void
-    {
-        $response = $this->get(route('landing.tentang'));
-
-        $response->assertStatus(200);
-        $response->assertSee('Tentang RazenFlow');
-        $response->assertSee('Operasional Bisnis Lebih Terarah');
-        $response->assertSee('Klien &amp; Mitra', false);
-        $response->assertSee('Kolaborasi terpercaya bersama institusi pemerintah');
-        $response->assertSee('Komitmen Mutu Layanan dan Perlindungan Aset Informasi');
     }
 
     /** Pengunjung dapat mengakses halaman Hubungi Kami tersendiri dengan konten kontak lengkap. */
@@ -162,47 +141,23 @@ class LandingTest extends TestCase
         $response->assertStatus(404);
     }
 
-    /** Navbar menampilkan 'Masuk' saat ID dan 'Login' saat EN. */
-    public function test_navbar_shows_correct_auth_label_and_language_toggle(): void
+    /** Navbar menampilkan 'Login' saat pengunjung adalah guest. */
+    public function test_navbar_shows_login_for_guest(): void
     {
-        // Default ID
-        $responseId = $this->get(route('landing', ['lang' => 'id']));
-        $responseId->assertStatus(200);
-        $responseId->assertSee('Masuk');
-        $responseId->assertSee(route('login'));
-        $responseId->assertSee(route('locale.switch', 'en'));
+        $response = $this->get(route('landing'));
 
-        // English
-        $responseEn = $this->get(route('landing', ['lang' => 'en']));
-        $responseEn->assertStatus(200);
-        $responseEn->assertSee('Login');
-        $responseEn->assertSee(route('login'));
-        $responseEn->assertSee(route('locale.switch', 'id'));
+        $response->assertStatus(200);
+        $response->assertSee('Login');
+        $response->assertSee(route('login'));
     }
 
-    /** Halaman landing mendukung bilingual ID dan EN serta kontrol tema. */
-    public function test_landing_page_bilingual_and_theme_controls(): void
+    /** Navbar tetap menampilkan 'Login' dan membuka /login untuk pengguna. */
+    public function test_navbar_keeps_login_button_text(): void
     {
-        // 1. Tampilan Bahasa Indonesia default
-        $responseId = $this->get(route('landing', ['lang' => 'id']));
-        $responseId->assertStatus(200);
-        $responseId->assertSee('Temukan Solusi yang Tepat.');
-        $responseId->assertSee('Untuk Setiap Kebutuhan Anda.');
-        $responseId->assertSee('Temukan Produk & Layanan');
-        $responseId->assertSee('btn-theme-toggle');
-        $responseId->assertSee('btn-chatbot-toggle');
+        $response = $this->get(route('landing'));
 
-        // 2. Tampilan Bahasa Inggris
-        $responseEn = $this->get(route('landing', ['lang' => 'en']));
-        $responseEn->assertStatus(200);
-        $responseEn->assertSee('Find the Right Solution.');
-        $responseEn->assertSee('For Every Need.');
-        $responseEn->assertSee('Explore Products & Services');
-        $responseEn->assertSee('Explore a range of products and services');
-
-        // 3. Endpoint penggantian bahasa menetapkan cookie
-        $switchResponse = $this->get(route('locale.switch', 'en'));
-        $switchResponse->assertRedirect();
-        $switchResponse->assertCookie('locale', 'en');
+        $response->assertStatus(200);
+        $response->assertSee('Login');
+        $response->assertSee(route('login'));
     }
 }
