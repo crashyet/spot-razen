@@ -1,0 +1,12 @@
+{
+  "name": "spot-razen",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Razen Smart Service - Platform Pemasaran Otomatis Terpadu",
+  "scripts": {
+    "dev": "make dev",
+    "install:all": "make install",
+    "stop": "make stop",
+    "test": "make test"
+  }
+}
