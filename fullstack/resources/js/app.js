@@ -1,8 +1,7 @@
 import './landing/index.js';
-import './landing/particle-wave.js';
+import './landing/hero.js';
 import './landing/faq.js';
 import './landing/widget-chatbot.js';
-import './landing/theme.js';
 import './landing/detail-produk.js';
 import './auth/login.js';
 import './dashboard/index.js';
