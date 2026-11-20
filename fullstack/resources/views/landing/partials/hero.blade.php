@@ -86,4 +86,48 @@
 
         </div>
     </div>
+
+    {{-- Marquee 6 Logo Ekosistem Razen — Posisi Paling Bawah di Dalam Hero (Tanpa Heading) --}}
+    <div id="logo-marquee" class="relative w-full mt-8 sm:mt-10 lg:mt-auto pt-6 sm:pt-8 pb-1 overflow-hidden" aria-label="Ekosistem Unit Usaha Razen">
+        <div class="logo-marquee-track relative w-full overflow-hidden" data-logo-marquee>
+            <div class="logo-marquee-inner flex w-max items-center shrink-0">
+                {{-- Set 1 --}}
+                <div class="logo-marquee-set flex shrink-0 items-center gap-12 pr-12">
+                    <img src="{{ asset('images/landing/logos/razen-technology.svg') }}" alt="Razen Technology" class="logo-marquee-item shrink-0" loading="lazy">
+                    <img src="{{ asset('images/landing/logos/razen-studio.svg') }}" alt="Razen Studio" class="logo-marquee-item shrink-0" loading="lazy">
+                    <img src="{{ asset('images/landing/logos/razen-institute.png') }}" alt="Razen Institute" class="logo-marquee-item shrink-0" loading="lazy">
+                    <img src="{{ asset('images/landing/logos/razen-studio-entertainment.png') }}" alt="Razen Studio Entertainment" class="logo-marquee-item shrink-0" loading="lazy">
+                    <img src="{{ asset('images/landing/logos/razen-project.svg') }}" alt="Razen Project" class="logo-marquee-item shrink-0" loading="lazy">
+                    <img src="{{ asset('images/landing/logos/kolhype.png') }}" alt="Kolhype" class="logo-marquee-item shrink-0" loading="lazy">
+                </div>
+                {{-- Set 2 (duplikasi untuk loop mulus) --}}
+                <div class="logo-marquee-set flex shrink-0 items-center gap-12 pr-12" aria-hidden="true">
+                    <img src="{{ asset('images/landing/logos/razen-technology.svg') }}" alt="" class="logo-marquee-item shrink-0" loading="lazy">
+                    <img src="{{ asset('images/landing/logos/razen-studio.svg') }}" alt="" class="logo-marquee-item shrink-0" loading="lazy">
+                    <img src="{{ asset('images/landing/logos/razen-institute.png') }}" alt="" class="logo-marquee-item shrink-0" loading="lazy">
+                    <img src="{{ asset('images/landing/logos/razen-studio-entertainment.png') }}" alt="" class="logo-marquee-item shrink-0" loading="lazy">
+                    <img src="{{ asset('images/landing/logos/razen-project.svg') }}" alt="" class="logo-marquee-item shrink-0" loading="lazy">
+                    <img src="{{ asset('images/landing/logos/kolhype.png') }}" alt="" class="logo-marquee-item shrink-0" loading="lazy">
+                </div>
+                {{-- Set 3 (duplikasi untuk layar lebar) --}}
+                <div class="logo-marquee-set flex shrink-0 items-center gap-12 pr-12" aria-hidden="true">
+                    <img src="{{ asset('images/landing/logos/razen-technology.svg') }}" alt="" class="logo-marquee-item shrink-0" loading="lazy">
+                    <img src="{{ asset('images/landing/logos/razen-studio.svg') }}" alt="" class="logo-marquee-item shrink-0" loading="lazy">
+                    <img src="{{ asset('images/landing/logos/razen-institute.png') }}" alt="" class="logo-marquee-item shrink-0" loading="lazy">
+                    <img src="{{ asset('images/landing/logos/razen-studio-entertainment.png') }}" alt="" class="logo-marquee-item shrink-0" loading="lazy">
+                    <img src="{{ asset('images/landing/logos/razen-project.svg') }}" alt="" class="logo-marquee-item shrink-0" loading="lazy">
+                    <img src="{{ asset('images/landing/logos/kolhype.png') }}" alt="" class="logo-marquee-item shrink-0" loading="lazy">
+                </div>
+                {{-- Set 4 (duplikasi penutup loop tanpa jeda) --}}
+                <div class="logo-marquee-set flex shrink-0 items-center gap-12 pr-12" aria-hidden="true">
+                    <img src="{{ asset('images/landing/logos/razen-technology.svg') }}" alt="" class="logo-marquee-item shrink-0" loading="lazy">
+                    <img src="{{ asset('images/landing/logos/razen-studio.svg') }}" alt="" class="logo-marquee-item shrink-0" loading="lazy">
+                    <img src="{{ asset('images/landing/logos/razen-institute.png') }}" alt="" class="logo-marquee-item shrink-0" loading="lazy">
+                    <img src="{{ asset('images/landing/logos/razen-studio-entertainment.png') }}" alt="" class="logo-marquee-item shrink-0" loading="lazy">
+                    <img src="{{ asset('images/landing/logos/razen-project.svg') }}" alt="" class="logo-marquee-item shrink-0" loading="lazy">
+                    <img src="{{ asset('images/landing/logos/kolhype.png') }}" alt="" class="logo-marquee-item shrink-0" loading="lazy">
+                </div>
+            </div>
+        </div>
+    </div>
 </section>

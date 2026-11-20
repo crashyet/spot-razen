@@ -43,7 +43,8 @@ class LandingTest extends TestCase
         $response->assertStatus(200);
         $response->assertSee('Pemasaran Lebih Mudah,');
         $response->assertDontSee('Razen Ecosystem');
-        $response->assertDontSee('logo-marquee');
+        $response->assertDontSee('Razen Ekosistem');
+        $response->assertSee('logo-marquee');
         $response->assertSee('Operasional Bisnis Lebih Terarah');
         $response->assertSee('Produk & Layanan', false);
         $response->assertSee('Layanan Umroh & Haji');
@@ -141,23 +142,39 @@ class LandingTest extends TestCase
         $response->assertStatus(404);
     }
 
-    /** Navbar menampilkan 'Login' saat pengunjung adalah guest. */
-    public function test_navbar_shows_login_for_guest(): void
+    /** Navbar menampilkan 'Masuk' saat pengunjung adalah guest. */
+    public function test_navbar_shows_masuk_for_guest(): void
     {
         $response = $this->get(route('landing'));
 
         $response->assertStatus(200);
-        $response->assertSee('Login');
+        $response->assertSee('Masuk');
         $response->assertSee(route('login'));
     }
 
-    /** Navbar tetap menampilkan 'Login' dan membuka /login untuk pengguna. */
-    public function test_navbar_keeps_login_button_text(): void
+    /** Navbar tetap menampilkan 'Masuk' dan membuka /login untuk pengguna. */
+    public function test_navbar_keeps_masuk_button_text(): void
     {
         $response = $this->get(route('landing'));
 
         $response->assertStatus(200);
-        $response->assertSee('Login');
+        $response->assertSee('Masuk');
         $response->assertSee(route('login'));
+    }
+
+    /** Footer menampilkan logo RazenFlow, 4 tautan media sosial/email, dan copyright bersih. */
+    public function test_footer_displays_razenflow_logo_and_social_links(): void
+    {
+        $response = $this->get(route('landing'));
+
+        $response->assertStatus(200);
+        $response->assertSee('images/branding/RazenFlow_logo_background_removed.png');
+        $response->assertDontSee('PT. RAZEN SMART SERVICE');
+        $response->assertDontSee('Platform Terpadu Pengelolaan Layanan & Operasional Bisnis');
+        $response->assertSee('mailto:official@razen.co.id');
+        $response->assertSee('https://tiktok.com/@razenflow');
+        $response->assertSee('https://linkedin.com');
+        $response->assertSee('https://instagram.com');
+        $response->assertSee('PT. Razen Smart Service. Seluruh hak cipta dilindungi.');
     }
 }

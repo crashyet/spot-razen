@@ -85,6 +85,69 @@
     position: relative;
 }
 
+/* Deretan logo marquee ekosistem Razen berulang tanpa henti */
+.logo-marquee-track {
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+    mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
+    -webkit-mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
+}
+
+.logo-marquee-inner {
+    display: flex;
+    flex-wrap: nowrap;
+    width: max-content;
+    flex-shrink: 0;
+    animation: logo-scroll 45s linear infinite;
+}
+
+.logo-marquee-set {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 3rem;
+    padding-right: 3rem;
+    flex-shrink: 0;
+}
+
+.logo-marquee-track:hover .logo-marquee-inner {
+    animation-play-state: paused;
+}
+
+.logo-marquee-item {
+    height: 36px;
+    max-width: 170px;
+    width: auto;
+    object-fit: contain;
+    flex-shrink: 0;
+    opacity: 0.85;
+    transition: opacity 0.3s ease, transform 0.2s ease;
+}
+
+.logo-marquee-item:hover {
+    opacity: 1;
+    transform: scale(1.05);
+}
+
+@keyframes logo-scroll {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+}
+
+/* Penyesuaian ukuran logo pada layar kecil */
+@media (max-width: 639px) {
+    .logo-marquee-set {
+        gap: 2rem;
+        padding-right: 2rem;
+    }
+
+    .logo-marquee-item {
+        height: 24px;
+        max-width: 120px;
+    }
+}
+
 .hero-illustration-glow {
     position: absolute;
     inset: -15% -8%;
@@ -151,6 +214,10 @@
     .hero-illustration-glow {
         transition: none;
         transform: none;
+    }
+
+    .logo-marquee-inner {
+        animation: none;
     }
 
     .mockup-container {

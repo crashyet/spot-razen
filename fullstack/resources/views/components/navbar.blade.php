@@ -18,7 +18,7 @@
     {{-- Tombol Login Desktop --}}
     <div class="hidden md:flex items-center">
         <a href="{{ route('login') }}" class="inline-flex items-center justify-center rounded-full bg-[#1D2F8C] px-5 py-2 text-sm font-medium text-white transition-colors duration-200 hover:bg-[#17266F] focus:outline-none focus:ring-2 focus:ring-[#1D2F8C] focus:ring-offset-2 shadow-xs">
-            Login
+            Masuk
         </a>
     </div>
 
@@ -54,7 +54,7 @@
 
         <div class="pt-4 border-t border-[#E2E8F0]">
             <a href="{{ route('login') }}" class="inline-flex w-full items-center justify-center rounded-xl bg-[#1D2F8C] px-5 py-3 text-sm font-medium text-white transition-colors duration-200 hover:bg-[#17266F]">
-                Login
+                Masuk
             </a>
         </div>
     </div>
