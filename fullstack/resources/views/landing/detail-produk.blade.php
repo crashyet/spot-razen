@@ -6,12 +6,12 @@
 @section('content')
 <x-header />
 
-<main class="min-h-screen pt-28 sm:pt-32 pb-16 bg-slate-50 dark:bg-[#090A0D] transition-colors duration-200">
+<main class="min-h-screen pt-28 sm:pt-32 pb-16 bg-slate-50">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
         {{-- Navigasi Kembali ke Katalog Layanan --}}
         <div class="mb-5">
-            <a href="{{ route('landing.produk.index') }}" class="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1D2F8C] dark:text-[#60A5FA] hover:text-[#17266F] dark:hover:text-blue-300 transition-colors">
+            <a href="{{ route('landing.produk.index') }}" class="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1D2F8C] hover:text-[#17266F] transition-colors">
                 <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
                 </svg>
@@ -20,7 +20,7 @@
         </div>
 
         {{-- Section Utama Detail Produk Bergaya Shopee (Kiri: Galeri Gambar, Kanan: Info & Varian) --}}
-        <div class="bg-white dark:bg-[#0E172B] rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs overflow-hidden p-6 sm:p-8 lg:p-10 mb-10 transition-colors">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden p-6 sm:p-8 lg:p-10 mb-10">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
                 {{-- Kolom Kiri: Galeri Gambar Produk --}}
                 @include('landing.partials.produk.galeri-produk')

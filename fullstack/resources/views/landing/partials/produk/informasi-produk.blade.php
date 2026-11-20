@@ -2,26 +2,26 @@
 <div class="lg:col-span-7 space-y-6">
     <div>
         <div class="flex items-center gap-2 mb-2">
-            <span class="inline-block px-2.5 py-0.5 rounded text-[11px] font-semibold bg-blue-50 dark:bg-blue-950/70 text-[#1D2F8C] dark:text-[#93C5FD] border border-blue-100 dark:border-blue-900/60">
+            <span class="inline-block px-2.5 py-0.5 rounded text-[11px] font-semibold bg-blue-50 text-[#1D2F8C] border border-blue-100">
                 {{ $product->brand?->name ?? 'PT. Razen Smart Service' }}
             </span>
-            <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 px-2 py-0.5 rounded border border-emerald-100 dark:border-emerald-900/60">
+            <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-100">
                 <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
                 Tersedia untuk Dipesan
             </span>
         </div>
-        <h1 class="text-2xl sm:text-3xl font-extrabold text-[#07194F] dark:text-white tracking-tight leading-tight">
+        <h1 class="text-2xl sm:text-3xl font-extrabold text-[#07194F] tracking-tight leading-tight">
             {{ $product->name }}
         </h1>
     </div>
 
     {{-- Kotak Harga Bergaya Marketplace --}}
-    <div class="p-4 sm:p-5 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 transition-colors">
+    <div class="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200/80 flex flex-col sm:flex-row sm:items-baseline justify-between gap-2">
         <div>
-            <span class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">
+            <span class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">
                 Estimasi Biaya / Nilai Penawaran
             </span>
-            <div class="text-2xl sm:text-3xl font-black text-[#1D2F8C] dark:text-[#60A5FA]" id="display-harga-produk">
+            <div class="text-2xl sm:text-3xl font-black text-[#1D2F8C]" id="display-harga-produk">
                 @if(isset($product->base_price) && $product->base_price > 0)
                     Rp {{ number_format($product->base_price, 0, ',', '.') }}
                 @else
@@ -29,34 +29,34 @@
                 @endif
             </div>
         </div>
-        <div class="text-xs text-slate-500 dark:text-slate-400 font-medium sm:text-right">
+        <div class="text-xs text-slate-500 font-medium sm:text-right">
             <span>SLA Tanggapan: &le; 1x24 Jam</span>
         </div>
     </div>
 
     {{-- Deskripsi Ringkas Produk --}}
-    <p class="text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+    <p class="text-sm leading-relaxed text-slate-600">
         {{ $product->description ?? 'Solusi operasional terintegrasi resmi dari PT. Razen Smart Service untuk mendukung efisiensi alur kerja dan akselerasi bisnis Anda.' }}
     </p>
 
     {{-- Pemilihan Varian / Paket Layanan --}}
     @if($product->variants && $product->variants->isNotEmpty())
         <div class="space-y-3 pt-2">
-            <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-700">
                 Pilihan Paket / Varian Layanan:
             </label>
             <div class="flex flex-wrap gap-2.5" id="container-varian-chips">
                 @foreach($product->variants as $index => $variant)
                     <button
                         type="button"
-                        class="varian-chip px-4 py-2.5 rounded-xl border text-xs font-semibold transition-all focus:outline-none cursor-pointer {{ $index === 0 ? 'border-[#1D2F8C] dark:border-blue-500 bg-blue-50/70 dark:bg-blue-950/60 text-[#1D2F8C] dark:text-[#60A5FA] shadow-2xs' : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:border-slate-300 dark:hover:border-slate-600' }}"
+                        class="varian-chip px-4 py-2.5 rounded-xl border text-xs font-semibold transition-all focus:outline-none cursor-pointer {{ $index === 0 ? 'border-[#1D2F8C] bg-blue-50/70 text-[#1D2F8C] shadow-2xs' : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300' }}"
                         data-varian-id="{{ $variant->id }}"
                         data-varian-nama="{{ $variant->nama }}"
                         data-varian-harga="{{ $variant->harga }}"
                         data-varian-harga-format="Rp {{ number_format((float) $variant->harga, 0, ',', '.') }}"
                     >
                         {{ $variant->nama }}
-                        <span class="block text-[11px] font-normal text-slate-500 dark:text-slate-400 mt-0.5">
+                        <span class="block text-[11px] font-normal text-slate-500 mt-0.5">
                             Rp {{ number_format((float) $variant->harga, 0, ',', '.') }}
                         </span>
                     </button>
@@ -66,7 +66,7 @@
     @endif
 
     {{-- Tombol Aksi Utama --}}
-    <div class="pt-4 flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 border-t border-slate-100 dark:border-slate-800">
+    <div class="pt-4 flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 border-t border-slate-100">
         {{-- Tombol Chat WhatsApp --}}
         <a
             href="https://wa.me/6281225888805?text={{ urlencode('Halo PT. Razen Smart Service, saya tertarik dengan layanan: ' . $product->name) }}"
@@ -94,7 +94,7 @@
         <button
             type="button"
             data-modal-open="modal-checkout-produk"
-            class="inline-flex items-center justify-center rounded-xl bg-[#1D2F8C] dark:bg-blue-600 px-8 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-[#17266F] dark:hover:bg-blue-700 shadow-xs cursor-pointer"
+            class="inline-flex items-center justify-center rounded-xl bg-[#1D2F8C] px-8 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-[#17266F] shadow-xs cursor-pointer"
         >
             Pesan Layanan Sekarang
         </button>
