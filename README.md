@@ -34,31 +34,36 @@
 
 <br/>
 
-**[Hub Dokumentasi](docs/README.md) · [Mulai Cepat](#instalasi--quick-start-5-menit) · [Mengapa SPOT?](#mengapa-spot-solusi-vs-cara-lama) · [Arsitektur](#arsitektur-sistem--topologi-monorepo) · [Fitur Utama](#fitur-unggulan) · [FAQ](#pertanyaan-sering-diajukan-faq)**
+**[Hub Dokumentasi](docs/README.md) · [Mulai Cepat](#prasyarat-sistem--panduan-instalasi-quick-start) · [Perintah Makefile](#kamus-perintah-task-runner-makefile-reference) · [Arsitektur](#arsitektur-sistem--topologi-monorepo) · [Fitur Utama](#fitur-unggulan) · [FAQ](#pertanyaan-sering-diajukan-faq)**
 
 </div>
 
 ---
 
 ## Daftar Isi
+
 1. [Mengapa SPOT? (Solusi vs Cara Lama)](#mengapa-spot-solusi-vs-cara-lama)
-2. [Sekilas Platform](#sekilas-platform)
+2. [Sekilas Platform & Tiga Pilar Desain](#sekilas-platform--tiga-pilar-desain)
 3. [Arsitektur Sistem & Topologi Monorepo](#arsitektur-sistem--topologi-monorepo)
-4. [Fitur Unggulan](#fitur-unggulan)
+4. [Alur Operasional End-to-End (Sequence Diagram)](#alur-operasional-end-to-end-sequence-diagram)
+5. [Fitur Unggulan](#fitur-unggulan)
    - [A. Inbound Marketing & Server-Side Tracking](#1-inbound-marketing--server-side-attribution)
    - [B. Outbound AI Lead Hunter & Proposal Engine](#2-outbound-ai-lead-hunter--proposal-engine)
    - [C. Omnichannel CS & Hybrid RAG Chatbot](#3-omnichannel-cs--hybrid-rag-chatbot)
    - [D. Dynamic Product Catalog (Zero-Migration)](#4-dynamic-product-catalog-zero-migration)
    - [E. Kepatuhan Privasi Data (UU PDP No. 27/2022)](#5-kepatuhan-privasi-data-uu-pdp-no-272022)
-5. [Perbandingan: SPOT vs Ekosistem Konvensional](#perbandingan-spot-vs-ekosistem-konvensional)
-6. [Instalasi & Quick Start (5 Menit)](#instalasi--quick-start-5-menit)
-7. [Kredensial Akun Demo & Matriks Port](#kredensial-akun-demo--matriks-port)
-8. [Struktur Kode & Pembagian Tanggung Jawab](#struktur-kode-monorepo)
-9. [Dokumentasi Lengkap (Folder docs/)](#indeks-dokumentasi-lengkap-docs)
-10. [Panduan Mengatasi Masalah (Troubleshooting)](#panduan-mengatasi-masalah-troubleshooting)
-11. [Pertanyaan Sering Diajukan (FAQ)](#pertanyaan-sering-diajukan-faq)
-12. [Tata Kelola & Kontribusi](#tata-kelola-repositori--kontribusi)
-13. [Lisensi](#lisensi--hak-cipta)
+6. [Perbandingan: SPOT vs Ekosistem Konvensional](#perbandingan-spot-vs-ekosistem-konvensional)
+7. [Matriks Port & URL Akses Layanan Lokal](#matriks-port--url-akses-layanan-lokal)
+8. [Prasyarat Sistem & Panduan Instalasi (Quick Start)](#prasyarat-sistem--panduan-instalasi-quick-start)
+9. [Kamus Perintah Task Runner (Makefile Reference)](#kamus-perintah-task-runner-makefile-reference)
+10. [Ringkasan Variabel Lingkungan Inti (.env)](#ringkasan-variabel-lingkungan-inti-env)
+11. [Kredensial Akun Pengujian & Matriks Hak Akses RBAC](#kredensial-akun-pengujian--matriks-hak-akses-rbac)
+12. [Struktur Kode Monorepo & Tanggung Jawab Modul](#struktur-kode-monorepo--tanggung-jawab-modul)
+13. [Indeks Dokumentasi Lengkap (Folder docs/)](#indeks-dokumentasi-lengkap-folder-docs)
+14. [Panduan Mengatasi Masalah (Troubleshooting)](#panduan-mengatasi-masalah-troubleshooting)
+15. [Pertanyaan Sering Diajukan (FAQ)](#pertanyaan-sering-diajukan-faq)
+16. [Tata Kelola Repositori & Kontribusi](#tata-kelola-repositori--kontribusi)
+17. [Lisensi & Hak Cipta](#lisensi--hak-cipta)
 
 ---
 
@@ -77,9 +82,10 @@ Mengelola operasional pemasaran multi-brand saat ini umumnya melibatkan tumpukan
 
 ---
 
-## Sekilas Platform
+## Sekilas Platform & Tiga Pilar Desain
 
 **SPOT (Sistem Pemasaran Otomatis Terpadu)** adalah enterprise-grade marketing automation platform yang dirancang khusus untuk memfasilitasi bisnis multi-brand. Sistem ini menggabungkan:
+
 1. **Core Backend & UI Portal (`fullstack/`)** bertenaga Laravel 13, Tailwind CSS v4, dan Vite 6.
 2. **AI Intelligence Microservice (`api/`)** berbasis FastAPI Python dengan integrasi LLM (Gemini, OpenAI, Claude) dan Qdrant Vector Search.
 3. **WhatsApp Multi-Device Gateway (`wa-service/`)** berbasis Node.js TypeScript dan Baileys socket engine.
@@ -87,15 +93,15 @@ Mengelola operasional pemasaran multi-brand saat ini umumnya melibatkan tumpukan
 Dengan SPOT, satu organisasi dapat mengelola puluhan brand, kampanye iklan, dan lini produk secara terisolasi namun terpusat dalam satu dasbor eksekutif.
 
 ### Tiga Pilar Desain Utama:
-- **Multi-Brand Data Isolation** — Setiap brand memiliki isolasi data penuh pada level query dan middleware, memungkinkan satu instance melayani beberapa brand secara aman.
-- **Dynamic Product Engine** — Skema produk sepenuhnya dinamis berbasis `ProductType` + `ProductTypeField`, tanpa perlu migrasi database untuk menambah tipe produk baru.
-- **Kepatuhan Privasi UU PDP No. 27/2022** — Mekanisme pencatatan consent, hak hapus/anonimisasi data, kebijakan retensi, dan immutable Audit Log tertanam di lapisan domain.
+- **Multi-Brand Data Isolation** — Setiap brand memiliki isolasi data penuh pada level query dan middleware (`ScopeBrand`), memungkinkan satu instance melayani beberapa brand secara aman.
+- **Dynamic Product Engine** — Skema produk sepenuhnya dinamis berbasis `ProductType` + `ProductTypeField`, tanpa perlu migrasi database untuk menambah tipe produk atau atribut baru.
+- **Kepatuhan Privasi UU PDP No. 27/2022** — Mekanisme pencatatan consent, hak hapus/anonimisasi data, enkripsi PII AES-256, dan immutable Audit Log tertanam langsung di lapisan domain.
 
 ---
 
 ## Arsitektur Sistem & Topologi Monorepo
 
-Sistem dibangun menggunakan paradigma **Distributed Monorepo** dengan pemisahan beban komputasi yang jelas:
+Sistem dibangun menggunakan paradigma **Distributed Monorepo** dengan pemisahan beban komputasi yang terstruktur:
 
 ```mermaid
 flowchart TD
@@ -131,6 +137,53 @@ flowchart TD
 
 ---
 
+## Alur Operasional End-to-End (Sequence Diagram)
+
+Berikut adalah urutan transaksi data sejak prospek pertama kali berinteraksi hingga closing dan pelaporan atribusi:
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor User as Prospek / Klien
+    participant LP as Landing Page (:8000)
+    participant Core as Core Laravel (:8000)
+    participant AI as AI Microservice (:8001)
+    participant WA as WA Gateway (:8002)
+    participant CS as Staf CS / Sales
+    participant Pay as Duitku Payment GW
+    participant Meta as Meta CAPI / Google
+
+    User->>LP: Klik Iklan (Membawa fbclid/utm)
+    LP->>Core: Submit Form / Consent Tersimpan
+    Core->>AI: Analisis Profil & ICP Scoring
+    AI-->>Core: Skor Kelayakan & Fakta Terverifikasi
+    
+    alt Interaksi via WhatsApp
+        User->>WA: Pesan WhatsApp Masuk
+        WA->>Core: Forward Webhook Pesan Masuk
+        Core->>AI: Query Hybrid RAG (Harga Terkunci)
+        AI-->>Core: Respon Kualifikasi + Cek Handover
+        Core->>WA: Kirim Respon (dengan typing jitter)
+        WA-->>User: Jawaban Akurat Tanpa Halusinasi
+    end
+
+    opt Penanganan Khusus / Nego
+        AI-->>Core: Pemicu Smart Handover Aktif
+        Core->>CS: Notifikasi di Omnichannel Inbox
+        CS->>User: Komunikasi Personal Langsung
+    end
+
+    Core->>AI: Generate Proposal PDF & Rincian Biaya
+    AI-->>Core: Blok Solusi Kustom Terbentuk
+    Core->>User: Tautan Proposal PDF Berbatas Waktu
+    User->>Pay: Pembayaran Invoice (QRIS / VA)
+    Pay->>Core: Webhook Callback Transaksi Sukses
+    Core->>Meta: Kirim Server-Side Event Konversi (Purchase)
+    Core->>CS: Update Status Closing di Kanban Pipeline
+```
+
+---
+
 ## Fitur Unggulan
 
 ### 1. Inbound Marketing & Server-Side Attribution
@@ -161,7 +214,7 @@ flowchart TD
 - **Pencatatan Persetujuan (Consent Registry):** Merekam bukti persetujuan eksplisit, waktu persetujuan, dan versi klausul kebijakan privasi.
 - **Hak Subjek Data:** Fasilitas satu-klik untuk ekspor seluruh data (*Data Portability*) dan hak penghapusan/anonimisasi (*Right to Erasure*).
 - **Immutable Audit Trail:** Log aktivitas terstruktur dan terlindungi dari manipulasi untuk keperluan audit keamanan berkala.
-- **Enkripsi Data Sensitif:** Nomor WhatsApp dan email pengguna terenkripsi pada level database.
+- **Enkripsi Data Sensitif:** Nomor WhatsApp dan email pengguna terenkripsi menggunakan AES-256 pada level database.
 
 ---
 
@@ -182,100 +235,156 @@ flowchart TD
 
 ---
 
-## Instalasi & Quick Start (5 Menit)
+## Matriks Port & URL Akses Layanan Lokal
+
+Setelah seluruh layanan diaktifkan, komponen-komponen SPOT dapat diakses melalui browser pada port berikut:
+
+| Layanan / Modul | Port | URL Akses | Keterangan & Tujuan |
+|:---|:---:|:---|:---|
+| **Portal Web & Dasbor Utama** | `8000` | [`http://localhost:8000`](http://localhost:8000) | Antarmuka pengguna, staf CS, manajer, dan superadmin |
+| **Dokumentasi REST API AI** | `8001` | [`http://localhost:8001/docs`](http://localhost:8001/docs) | Swagger UI interaktif microservice FastAPI Python |
+| **WhatsApp Gateway Service** | `8002` | [`http://localhost:8002`](http://localhost:8002) | Endpoint socket Baileys & pairing code/QR scanner |
+| **Vite Dev Server (HMR)** | `5173` | [`http://localhost:5173`](http://localhost:5173) | Server kompilasi aset frontend Tailwind CSS v4 |
+| **Nginx Web Server (Opsional)**| `8990` | [`http://localhost:8990`](http://localhost:8990) | Reverse proxy produksi lokal / tunnel publik |
+
+---
+
+## Prasyarat Sistem & Panduan Instalasi (Quick Start)
 
 ### Prasyarat Sistem
 - **PHP** `>= 8.3` dengan Composer `>= 2.7`
 - **Node.js** `>= 22.x` & **npm** `>= 10.x`
-- **Python** `>= 3.11` dengan modul `venv`
-- **SQLite3** atau **MySQL** `>= 8.0`
+- **Python** `>= 3.11` dengan modul `venv` & `pip`
+- **Basis Data**: **SQLite3** (default pengujian cepat) atau **MySQL** `>= 8.0`
 - **Git** `>= 2.30`
 
 ---
 
-### Alur Instalasi Menggunakan Makefile (Rekomendasi)
+### Alur Instalasi 5 Menit (Menggunakan Makefile)
 
 ```bash
 # 1. Kloning repositori proyek
 git clone https://github.com/crashyet/spot-razen.git
 cd spot-razen
 
-# 2. Siapkan file konfigurasi lingkungan (.env)
+# 2. Siapkan file konfigurasi lingkungan (.env) untuk ketiga layanan
 cp fullstack/.env.example fullstack/.env
 cp api/.env.example api/.env
 cp wa-service/.env.example wa-service/.env
 
-# 3. Pasang semua dependensi secara otomatis (Composer, npm, Python venv)
+# 3. Pasang seluruh dependensi secara otomatis (Composer, npm, Python venv)
 make install
 
-# 4. Buat kunci enkripsi aplikasi Laravel
+# 4. Buat kunci enkripsi aplikasi Laravel (AES-256)
 cd fullstack && php artisan key:generate && cd ..
 
-# 5. Jalankan migrasi tabel basis data
+# 5. Jalankan migrasi basis data
 make migrate
 
 # 6. Masukkan data seeder pengujian awal (Role, Akun Demo, Katalog Contoh)
 make seed
 
-# 7. Jalankan seluruh layanan sekaligus dalam satu perintah
+# 7. Jalankan seluruh layanan sekaligus dalam satu perintah terpadu
 make dev-all
 ```
 
----
-
-## Kredensial Akun Demo & Matriks Port
-
-Setelah `make dev-all` aktif, seluruh layanan dapat diakses melalui browser:
-
-| Layanan | Alamat URL | Keterangan |
-|:---|:---|:---|
-| **Portal Web & Dasbor Utama** | [`http://localhost:8000`](http://localhost:8000) | Antarmuka pengguna, staf, dan admin |
-| **Dokumentasi REST API AI** | [`http://localhost:8001/docs`](http://localhost:8001/docs) | Swagger UI interaktif microservice FastAPI |
-| **WhatsApp Gateway Service** | [`http://localhost:8002`](http://localhost:8002) | Endpoint koneksi Baileys WhatsApp socket |
-| **Vite Dev Server** | [`http://localhost:5173`](http://localhost:5173) | Hot Module Replacement (HMR) styling |
-
-### Akun Uji Coba Bawaan:
-> [!NOTE]
-> Akun di bawah ini otomatis dibuat saat menjalankan `make seed` melalui `UserRoleSeeder`.
-
-| Peran Pengguna | Email Default | Akses Menu Utama |
-|:---|:---|:---|
-| **Super Admin** | `superadmin@razen.co.id` | Pengaturan sistem, audit log, manajemen brand & user |
-| **Manajer Pemasaran** | `manajer@razen.co.id` | Dasbor ROAS, konfigurasi kampanye iklan, rule engine |
-| **Staf CS & Sales** | `cs@razen.co.id` | Omnichannel inbox, kualifikasi prospek, kanban CRM |
-| **Staf Riset & Data** | `riset@razen.co.id` | Lead discovery Serper/Places, verifikasi data riset AI |
-| **Desainer Konten** | `desainer@razen.co.id` | Katalog produk dinamis, template proposal, aset visual |
+Buka peramban Anda di **[`http://localhost:8000`](http://localhost:8000)** untuk mulai menjelajah.
 
 ---
 
-## Struktur Kode Monorepo
+## Kamus Perintah Task Runner (Makefile Reference)
+
+Seluruh proses operasional pengembangan diotomasi melalui `Makefile` di root direktori:
+
+| Perintah Makefile | Deskripsi Tugas | Port / Lingkup |
+|:---|:---|:---:|
+| `make install` | Memasang dependensi ketiga service (`fullstack`, `api`, `wa-service`) | Semua |
+| `make dev-all` | Menjalankan seluruh service serentak (Laravel, Vite, AI API, WA Gateway) | 8000, 5173, 8001, 8002 |
+| `make dev` | Menjalankan service background AI Microservice & WA Gateway | 8001, 8002 |
+| `make dev-fullstack` | Menjalankan server Laravel secara mandiri (`php artisan serve`) | 8000 |
+| `make dev-vite` | Menjalankan Vite Dev Server untuk Hot Module Replacement UI | 5173 |
+| `make dev-api` | Menjalankan microservice AI FastAPI dengan hot-reload | 8001 |
+| `make dev-wa` | Menjalankan WhatsApp Multi-Device Gateway Baileys | 8002 |
+| `make migrate` | Menjalankan migrasi skema tabel basis data Laravel | Fullstack DB |
+| `make seed` | Memasukkan data seeder pengujian (User, Role, Produk) | Fullstack DB |
+| `make test` | Menjalankan seluruh pengujian unit & integrasi (Laravel + Python) | Fullstack + API |
+| `make test-fullstack` | Menjalankan automated test suite Laravel via PHPUnit/Pest | Fullstack |
+| `make test-api` | Menjalankan automated test suite Python via pytest | API |
+| `make stop` | Mematikan seluruh proses yang aktif pada port 8000, 8001, 8002, dan 5173 | Semua |
+| `make tunnel` | Menjalankan Cloudflare Tunnel cepat untuk akses publik | 8990 |
+
+---
+
+## Ringkasan Variabel Lingkungan Inti (.env)
+
+Berikut adalah parameter konfigurasi inti yang menghubungkan ketiga microservice SPOT:
+
+| Layanan | Nama Variabel | Nilai Default / Contoh | Keterangan Penting |
+|:---|:---|:---|:---|
+| **Core Laravel** | `APP_URL` | `http://localhost:8000` | URL dasar portal web |
+| **Core Laravel** | `DB_CONNECTION` | `sqlite` atau `mysql` | Driver penyimpanan database |
+| **Core Laravel** | `AI_SERVICE_URL` | `http://localhost:8001` | Endpoint microservice AI FastAPI |
+| **Core Laravel** | `AI_SERVICE_SECRET_KEY` | `razen_ai_secret_random_token_98374827364` | Token otentikasi internal (harus sama dengan di `api/.env`) |
+| **Core Laravel** | `WA_GATEWAY_URL` | `http://localhost:8002` | Endpoint WhatsApp Gateway Baileys |
+| **Core Laravel** | `WA_GATEWAY_API_KEY` | `429683C4C977415CAAFCCE10F7D57E11` | API Key pengiriman pesan WA |
+| **Core Laravel** | `LEAD_DISCOVERY_PROVIDER` | `serper` | Provider pencarian prospek (`serper` / `google_places`) |
+| **AI FastAPI** | `PORT` | `8001` | Port microservice kecerdasan buatan |
+| **AI FastAPI** | `AI_SERVICE_SECRET_KEY` | `razen_ai_secret_random_token_98374827364` | Kunci verifikasi otorisasi Bearer Token |
+| **AI FastAPI** | `DEFAULT_FAST_MODEL` | `gemini/gemini-1.5-flash` | LLM model untuk percakapan kualifikasi chat |
+| **AI FastAPI** | `DEFAULT_REASONING_MODEL` | `gemini/gemini-1.5-flash` | LLM model untuk riset mendalam & proposal |
+| **AI FastAPI** | `QDRANT_URL` | `""` (kosong = local path) | Mode penyimpanan vektor lokal di `data/qdrant_storage` |
+| **WA Gateway** | `SERVER_PORT` | `8002` | Port listening gateway WhatsApp |
+| **WA Gateway** | `WEBHOOK_GLOBAL_URL` | `http://localhost:8000/api/webhook/whatsapp` | Endpoint forwarder pesan masuk ke Laravel |
+| **WA Gateway** | `AUTHENTICATION_API_KEY` | `429683C4C977415CAAFCCE10F7D57E11` | Header autentikasi `apikey` |
+
+> [!TIP]
+> Rincian lengkap seluruh variabel lingkungan, parameter webhook, dan konfigurasi staging tersedia di [docs/02-installation-and-setup.md](docs/02-installation-and-setup.md).
+
+---
+
+## Kredensial Akun Pengujian & Matriks Hak Akses RBAC
+
+Setelah menjalankan `make seed`, basis data akan memiliki 5 akun pengujian bawaan dengan password default: **`password`**:
+
+| Peran Pengguna | Email Login Default | Hak Akses Utama & Menu |
+|:---|:---|:---|
+| **Super Admin** | `superadmin@razen.co.id` | Pengaturan sistem, audit log immutable, manajemen brand, user, & role |
+| **Manajer Pemasaran** | `manajer@razen.co.id` | Dasbor ROAS/CAC, konfigurasi kampanye iklan, Rule Engine otomasi |
+| **Staf CS & Sales** | `cs@razen.co.id` | Omnichannel inbox, kualifikasi prospek, kanban stage CRM, follow-up WA |
+| **Staf Riset & Data** | `riset@razen.co.id` | Lead discovery Serper/Places, verifikasi data riset AI, ICP scoring |
+| **Desainer Konten** | `desainer@razen.co.id` | Katalog produk dinamis, template proposal PDF, aset visual landing page |
+
+---
+
+## Struktur Kode Monorepo & Tanggung Jawab Modul
 
 ```text
 spot-razen/
 ├── fullstack/                  # CORE SERVICE: Laravel 13 (PHP 8.3+) + Vite (lihat fullstack/README.md)
-│   ├── app/Http/Controllers/   # Controller terpisah per peran (SuperAdmin, MP, CS, dll.)
-│   ├── app/Models/             # 50+ Model Eloquent (Brand, Lead, Product, dll.)
-│   ├── app/Services/           # Service Layer (Duitku, AI, Broadcast, Compliance)
-│   ├── database/migrations/    # 72+ file migrasi skema terpadu
-│   └── resources/views/        # Blade UI (Landing, Dashboard, Partials, Emails)
+│   ├── app/Http/Controllers/   # Controller terpisah per peran (SuperAdmin, MP, CS, Riset, Desainer)
+│   ├── app/Models/             # 50+ Model Eloquent (Brand, Lead, Product, Campaign, Order, Consent)
+│   ├── app/Services/           # Service Layer (DuitkuService, AIService, Broadcast, Compliance)
+│   ├── database/migrations/    # 72+ file migrasi skema basis data terpadu
+│   └── resources/views/        # Blade UI (Landing Pages, Dashboard Eksekutif, Partials, PDF)
 │
 ├── api/                        # AI SERVICE: FastAPI Python 3.11+ (lihat api/README.md)
-│   ├── app/api/v1/             # Endpoint REST API (Research, RAG, Proposal, Compliance)
-│   ├── app/services/           # Engine RAG (Qdrant), ICP Scorer, Narrative Synthesizer
-│   └── requirements.txt        # Dependensi Python (LiteLLM, Pydantic v2, Qdrant)
+│   ├── app/api/v1/             # Endpoint REST API (Research, Knowledge/RAG, Proposal, Compliance)
+│   ├── app/services/           # Engine RAG (Qdrant), ICP Scorer, Narrative Synthesizer, LLM Service
+│   └── requirements.txt        # Dependensi Python (LiteLLM, Pydantic v2, Qdrant, Uvicorn)
 │
 ├── wa-service/                 # WHATSAPP SERVICE: Node.js 22 + TypeScript (lihat wa-service/README.md)
 │   ├── src/server.ts           # Server Express + Manajemen Sesi Baileys Multi-Device
-│   └── package.json            # Dependensi Baileys & Socket handler
+│   └── package.json            # Dependensi Baileys, Express, & Socket handler
 │
 ├── docs/                       # DOKUMENTASI TEKNIS (10 Bab Lengkap + Reading Path)
 │   └── DOCUMENTATION_STYLE_GUIDE.md # Standar Penulisan & Formatting Dokumen Teknis
 ├── .github/                    # TEMPLATE KOMUNITAS (Issue Bug/Feature & Checklist PR)
 ├── Makefile                    # Task Runner Perintah Operasional
 ├── CLAUDE.md                   # Panduan AI Coding Assistant & Orchestrasi
+├── AGENTS.md                   # Pointer Context AI Agent
 ├── CHANGELOG.md                # Riwayat Versi Proyek
 ├── CONTRIBUTING.md             # Panduan Kontribusi Pengembang
-├── SECURITY.md                 # Kebijakan Keamanan & UU PDP
+├── SECURITY.md                 # Kebijakan Keamanan & UU PDP No. 27/2022
 ├── CODE_OF_CONDUCT.md          # Pedoman Etika Komunitas
 └── LICENSE                     # Lisensi Perangkat Lunak
 ```
@@ -287,9 +396,9 @@ spot-razen/
 
 ---
 
-## Indeks Dokumentasi Lengkap (`docs/`)
+## Indeks Dokumentasi Lengkap (Folder docs/)
 
-Setiap komponen SPOT didokumentasikan secara mendalam pada direktori [`docs/`](docs/):
+Setiap modul didokumentasikan secara mendalam pada direktori [`docs/`](docs/):
 
 | Bab | Berkas Dokumen | Pembahasan Utama |
 |:---:|:---|:---|
@@ -310,17 +419,18 @@ Setiap komponen SPOT didokumentasikan secara mendalam pada direktori [`docs/`](d
 
 ## Panduan Mengatasi Masalah (Troubleshooting)
 
-Berikut adalah daftar kendala yang sering ditemui selama pengembangan dan solusinya:
+Berikut adalah matriks kendala umum yang sering dihadapi selama proses pengembangan beserta solusi langkah cepatnya:
 
-| Gejala Masalah | Penyebab Umum | Langkah Solusi Cepat |
+| Gejala Masalah | Penyebab Utama | Solusi Perbaikan Cepat |
 |:---|:---|:---|
-| **Port 8000 / 8001 / 8002 bentrok** | Proses service sebelumnya masih berjalan di background | Jalankan `make stop` di root project untuk membersihkan port. |
-| **"No application encryption key specified"** | File `fullstack/.env` belum memiliki `APP_KEY` | Jalankan `cd fullstack && php artisan key:generate`. |
-| **Gagal migrasi database (`SQLSTATE` error)** | Koneksi MySQL belum aktif atau file `.env` belum sesuai | Pastikan daemon MySQL aktif, atau set `DB_CONNECTION=sqlite` di `fullstack/.env`. |
-| **WhatsApp Gateway terputus / QR expired** | Sesi WhatsApp di ponsel terputus atau sesi korup | Hapus sesi lama dengan `rm -rf wa-service/sessions/*` lalu jalankan kembali `make dev-wa`. |
-| **Microservice AI Connection Refused (8001)** | Virtual environment Python belum terpasang atau service mati | Jalankan `make dev-api` dan pastikan dependensi terpasang via `make install-api`. |
-| **Error `401 Unauthorized` dari AI Service** | `AI_SERVICE_SECRET_KEY` tidak cocok | Samakan nilai `AI_SERVICE_SECRET_KEY` di `fullstack/.env` dan `api/.env`. |
-| **Tampilan CSS/JS berantakan pada browser** | Vite Dev Server HMR belum dijalankan | Jalankan `make dev-vite` atau gunakan perintah menyeluruh `make dev-all`. |
+| **Port bentrok (8000, 8001, 8002, 5173)** | Instance service sebelumnya masih berjalan di background | Jalankan `make stop` di root project. Jika masih terkunci, jalankan: `fuser -k 8000/tcp 8001/tcp 8002/tcp 5173/tcp`. |
+| **"No application encryption key specified"** | Kunci enkripsi Laravel belum terisi di `fullstack/.env` | Jalankan `cd fullstack && php artisan key:generate`. |
+| **Gagal migrasi database (`SQLSTATE` error)** | Database MySQL belum berjalan atau konfigurasi `.env` salah | Jalankan daemon MySQL Anda, atau ubah konfigurasi ke `DB_CONNECTION=sqlite` di `fullstack/.env` untuk pengujian lokal cepat. |
+| **WhatsApp Gateway terputus / QR Expired** | Sesi WhatsApp di ponsel terputus atau file sesi korup | Hapus folder sesi lama via `rm -rf wa-service/sessions/*`, lalu restart gateway via `make dev-wa` dan lakukan scan ulang. |
+| **Microservice AI Connection Refused (`:8001`)** | Virtual environment Python belum aktif atau service mati | Jalankan `make install-api` untuk memastikan dependensi terpasang, lalu jalankan `make dev-api`. |
+| **Error `401 Unauthorized` pada Request AI** | Nilai `AI_SERVICE_SECRET_KEY` tidak sinkron antar-service | Samakan nilai `AI_SERVICE_SECRET_KEY` antara `fullstack/.env` dan `api/.env`. |
+| **Tampilan CSS/JS hancur atau berantakan** | Vite development server belum dijalankan | Pastikan `make dev-vite` aktif atau gunakan `make dev-all` agar kompilasi Tailwind v4 otomatis berjalan. |
+| **Queue Job tidak berjalan** | Worker antrean belum dijalankan | Jalankan `cd fullstack && php artisan queue:work` untuk memproses antrean webhook, riset AI, dan pengiriman pesan. |
 
 ---
 
@@ -329,14 +439,14 @@ Berikut adalah daftar kendala yang sering ditemui selama pengembangan dan solusi
 <details>
 <summary><strong>Apakah integrasi WhatsApp memerlukan nomor resmi WhatsApp Business API (BSP)?</strong></summary>
 <br/>
-Tidak wajib. SPOT menggunakan gateway berbasis <strong>Baileys Multi-Device</strong>, sehingga Anda dapat menggunakan nomor WhatsApp standar atau WhatsApp Business biasa dengan memindai kode QR. Hal ini menghilangkan biaya bulanan per-template yang biasanya dikenakan oleh WhatsApp BSP resmi. Sistem juga telah dilengkapi pengatur jeda acak (*jitter*) dan jadwal pemanasan nomor untuk mencegah pemblokiran.
+Tidak wajib. SPOT menggunakan gateway berbasis <strong>Baileys Multi-Device</strong>, sehingga Anda dapat menggunakan nomor WhatsApp standar atau WhatsApp Business biasa dengan memindai kode QR atau 8-digit pairing code. Hal ini menghilangkan biaya bulanan per-template yang biasanya dikenakan oleh WhatsApp BSP resmi. Sistem juga telah dilengkapi pengatur jeda acak (*typing jitter*) dan jadwal pemanasan nomor untuk mencegah pemblokiran.
 </details>
 
 <details>
 <summary><strong>Bagaimana cara kerja jaminan Anti-Halusinasi Harga pada Chatbot?</strong></summary>
 <br/>
 Sistem menggunakan pendekatan <em>Zero-Price Hallucination</em> bertingkat:
-1. <strong>Retriever Filter:</strong> Model LLM hanya diberikan konteks data dari katalog harga produk yang berstatus aktif di database.
+1. <strong>Retriever Filter:</strong> Model LLM hanya diberikan konteks data dari katalog harga produk yang berstatus aktif di database untuk brand yang bersangkutan.
 2. <strong>Prompt Guardrail:</strong> Instruksi sistem tegas yang melarang penyebutan angka jika tidak ada di dokumen rujukan.
 3. <strong>Post-Generation Parser:</strong> Respon bot divalidasi oleh lapisan kode sebelum diteruskan ke pengguna. Jika terdeteksi angka di luar data resmi, pesan otomatis diganti dengan tautan konsultasi langsung ke staf sales.
 </details>
@@ -351,6 +461,12 @@ Sangat aman. Isolasi data diterapkan pada tingkat model dan query menggunakan mi
 <summary><strong>Bagaimana sistem memastikan kepatuhan terhadap UU PDP No. 27/2022?</strong></summary>
 <br/>
 Setiap kontak yang masuk dicatat status persetujuannya (<em>Consent Log</em>). Tersedia tombol satu-klik untuk ekspor seluruh data riwayat klien (<em>Right to Data Portability</em>) dan penghapusan data secara permanen (<em>Right to Erasure</em>). Selain itu, nomor telepon dan email dienkripsi menggunakan AES-256 pada lapisan penyimpanan basis data.
+</details>
+
+<details>
+<summary><strong>Bagaimana jika kuota Serper API / Google Places API habis?</strong></summary>
+<br/>
+Sistem memiliki mekanisme batas harian (<em>Daily Quota Guard</em>). Jika kuota harian tercapai, sistem akan menghentikan penjadwalan pencarian otomatis dan mencatat notifikasi peringatan di dasbor staf riset tanpa mengganggu operasional inbound lainnya.
 </details>
 
 ---
@@ -373,7 +489,7 @@ Perangkat lunak ini didistribusikan di bawah lisensi internal resmi. Silakan tin
 
 <div align="center">
   <br/>
-  <strong>(c) 2024 PT. Razen Smart Service. Hak cipta dilindungi undang-undang.</strong>
+  <strong>(c) 2025 PT. Razen Smart Service. Hak cipta dilindungi undang-undang.</strong>
   <br/>
   <em>Membangun ekosistem pemasaran otomatis cerdas, terukur, dan aman untuk era digital.</em>
   <br/><br/>
