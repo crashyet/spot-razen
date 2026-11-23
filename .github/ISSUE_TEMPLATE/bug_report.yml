@@ -1,0 +1,55 @@
+name: 🐛 Laporan Bug
+description: Laporkan kendala, galat, atau perilaku tidak diharapkan pada sistem SPOT
+title: "fix: [Deskripsi singkat bug]"
+labels: ["bug", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Terima kasih telah melaporkan bug. Mohon isi form berikut secara lengkap untuk membantu kami mereproduksi dan memperbaikinya.
+  - type: dropdown
+    id: service
+    attributes:
+      label: Komponen / Service Terdampak
+      description: Pilih service yang mengalami kendala
+      options:
+        - Fullstack (Laravel / UI Dashboard / Landing)
+        - AI Microservice (FastAPI / RAG / Proposal)
+        - WA Gateway (Baileys / Node.js)
+        - Database / Queue Worker
+        - Dokumentasi
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: Deskripsi Bug
+      description: Jelaskan apa yang terjadi secara rinci
+      placeholder: Terjadi error saat mengekspor proposal PDF pada brand XYZ...
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Langkah-Langkah Reproduksi
+      description: Tuliskan tahapan langkah untuk memicu bug
+      placeholder: |
+        1. Buka halaman '/dashboard/prospects'
+        2. Klik tombol 'Generate Proposal'
+        3. Lihat pesan error di konsol/log
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Perilaku yang Diharapkan
+      description: Apa yang seharusnya terjadi?
+      placeholder: Proposal PDF ter-generate dan tersimpan di storage dalam 3 detik.
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Cuplikan Log / Screenshot
+      description: Sertakan log error dari `storage/logs/laravel.log` atau terminal konsol
+      render: shell

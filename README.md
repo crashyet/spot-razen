@@ -55,9 +55,10 @@
 7. [Kredensial Akun Demo & Matriks Port](#kredensial-akun-demo--matriks-port)
 8. [Struktur Kode & Pembagian Tanggung Jawab](#struktur-kode-monorepo)
 9. [Dokumentasi Lengkap (Folder docs/)](#indeks-dokumentasi-lengkap-docs)
-10. [Pertanyaan Sering Diajukan (FAQ)](#pertanyaan-sering-diajukan-faq)
-11. [Tata Kelola & Kontribusi](#tata-kelola-repositori--kontribusi)
-12. [Lisensi](#lisensi--hak-cipta)
+10. [Panduan Mengatasi Masalah (Troubleshooting)](#panduan-mengatasi-masalah-troubleshooting)
+11. [Pertanyaan Sering Diajukan (FAQ)](#pertanyaan-sering-diajukan-faq)
+12. [Tata Kelola & Kontribusi](#tata-kelola-repositori--kontribusi)
+13. [Lisensi](#lisensi--hak-cipta)
 
 ---
 
@@ -251,31 +252,38 @@ Setelah `make dev-all` aktif, seluruh layanan dapat diakses melalui browser:
 
 ```text
 spot-razen/
-├── fullstack/                  # CORE SERVICE: Laravel 13 (PHP 8.3+) + Vite
+├── fullstack/                  # CORE SERVICE: Laravel 13 (PHP 8.3+) + Vite (lihat fullstack/README.md)
 │   ├── app/Http/Controllers/   # Controller terpisah per peran (SuperAdmin, MP, CS, dll.)
 │   ├── app/Models/             # 50+ Model Eloquent (Brand, Lead, Product, dll.)
 │   ├── app/Services/           # Service Layer (Duitku, AI, Broadcast, Compliance)
 │   ├── database/migrations/    # 72+ file migrasi skema terpadu
 │   └── resources/views/        # Blade UI (Landing, Dashboard, Partials, Emails)
 │
-├── api/                        # AI SERVICE: FastAPI Python 3.11+
+├── api/                        # AI SERVICE: FastAPI Python 3.11+ (lihat api/README.md)
 │   ├── app/api/v1/             # Endpoint REST API (Research, RAG, Proposal, Compliance)
 │   ├── app/services/           # Engine RAG (Qdrant), ICP Scorer, Narrative Synthesizer
 │   └── requirements.txt        # Dependensi Python (LiteLLM, Pydantic v2, Qdrant)
 │
-├── wa-service/                 # WHATSAPP SERVICE: Node.js 22 + TypeScript
+├── wa-service/                 # WHATSAPP SERVICE: Node.js 22 + TypeScript (lihat wa-service/README.md)
 │   ├── src/server.ts           # Server Express + Manajemen Sesi Baileys Multi-Device
 │   └── package.json            # Dependensi Baileys & Socket handler
 │
 ├── docs/                       # DOKUMENTASI TEKNIS (10 Bab Lengkap + Reading Path)
+│   └── DOCUMENTATION_STYLE_GUIDE.md # Standar Penulisan & Formatting Dokumen Teknis
 ├── .github/                    # TEMPLATE KOMUNITAS (Issue Bug/Feature & Checklist PR)
 ├── Makefile                    # Task Runner Perintah Operasional
+├── CLAUDE.md                   # Panduan AI Coding Assistant & Orchestrasi
 ├── CHANGELOG.md                # Riwayat Versi Proyek
 ├── CONTRIBUTING.md             # Panduan Kontribusi Pengembang
 ├── SECURITY.md                 # Kebijakan Keamanan & UU PDP
 ├── CODE_OF_CONDUCT.md          # Pedoman Etika Komunitas
 └── LICENSE                     # Lisensi Perangkat Lunak
 ```
+
+- **[Panduan Lengkap Fullstack (Laravel)](fullstack/README.md)**: Konfigurasi Eloquent, UI Blade, dan antarmuka web.
+- **[Panduan AI Microservice (FastAPI)](api/README.md)**: Setup Python, Qdrant, LiteLLM, dan endpoint AI.
+- **[Panduan WhatsApp Gateway (Baileys)](wa-service/README.md)**: Setup koneksi nomor WA, webhook, dan anti-ban jitter.
+- **[Panduan AI Assistant (CLAUDE.md)](CLAUDE.md)**: Referensi perintah dan instruksi arsitektur untuk agen AI.
 
 ---
 
@@ -296,6 +304,23 @@ Setiap komponen SPOT didokumentasikan secara mendalam pada direktori [`docs/`](d
 | **08** | [**Keamanan & Kepatuhan**](docs/08-security-compliance-and-ops.md) | Matriks 6 peran RBAC, implementasi teknis UU PDP, strategi cadangan. |
 | **09** | [**Alur Otomasi & Risiko**](docs/09-workflow-and-risk-mitigation.md) | Mesin aturan visual (Trigger-Action), mitigasi risiko anti-halusinasi. |
 | **10** | [**Panduan Pengguna & SRS**](docs/10-user-guide-and-traceability.md) | SOP operasional per peran dan matriks keterlacakan spesifikasi sistem. |
+| **Standard** | [**Style Guide Dokumentasi**](docs/DOCUMENTATION_STYLE_GUIDE.md) | Pedoman penulisan, diagram Mermaid, dan checklist review. |
+
+---
+
+## Panduan Mengatasi Masalah (Troubleshooting)
+
+Berikut adalah daftar kendala yang sering ditemui selama pengembangan dan solusinya:
+
+| Gejala Masalah | Penyebab Umum | Langkah Solusi Cepat |
+|:---|:---|:---|
+| **Port 8000 / 8001 / 8002 bentrok** | Proses service sebelumnya masih berjalan di background | Jalankan `make stop` di root project untuk membersihkan port. |
+| **"No application encryption key specified"** | File `fullstack/.env` belum memiliki `APP_KEY` | Jalankan `cd fullstack && php artisan key:generate`. |
+| **Gagal migrasi database (`SQLSTATE` error)** | Koneksi MySQL belum aktif atau file `.env` belum sesuai | Pastikan daemon MySQL aktif, atau set `DB_CONNECTION=sqlite` di `fullstack/.env`. |
+| **WhatsApp Gateway terputus / QR expired** | Sesi WhatsApp di ponsel terputus atau sesi korup | Hapus sesi lama dengan `rm -rf wa-service/sessions/*` lalu jalankan kembali `make dev-wa`. |
+| **Microservice AI Connection Refused (8001)** | Virtual environment Python belum terpasang atau service mati | Jalankan `make dev-api` dan pastikan dependensi terpasang via `make install-api`. |
+| **Error `401 Unauthorized` dari AI Service** | `AI_SERVICE_SECRET_KEY` tidak cocok | Samakan nilai `AI_SERVICE_SECRET_KEY` di `fullstack/.env` dan `api/.env`. |
+| **Tampilan CSS/JS berantakan pada browser** | Vite Dev Server HMR belum dijalankan | Jalankan `make dev-vite` atau gunakan perintah menyeluruh `make dev-all`. |
 
 ---
 

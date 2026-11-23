@@ -1,0 +1,38 @@
+name: 💡 Usulan Fitur Baru
+description: Ajukan ide pengembangan atau peningkatan fitur untuk sistem SPOT
+title: "feat: [Deskripsi singkat fitur baru]"
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Sampaikan gagasan fitur atau penyempurnaan sistem yang dapat meningkatkan efisiensi SPOT.
+  - type: dropdown
+    id: target-module
+    attributes:
+      label: Modul Target
+      options:
+        - Inbound & Ads Automation (Meta, Google, TikTok)
+        - Outbound Discovery & Research Engine
+        - Omnichannel CS & Hybrid RAG Chatbot
+        - Dynamic Product Engine & Pipeline Penjualan
+        - Kepatuhan Privasi (UU PDP) & Audit Log
+        - Infrastruktur & DevOps
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Masalah yang Ingin Diselesaikan
+      description: Masalah atau batasan apa yang melatarbelakangi usulan ini?
+      placeholder: Saat ini pengelompokan prospek pada tahap negosiasi masih memerlukan klik manual...
+    validations:
+      required: true
+  - type: textarea
+    id: proposed-solution
+    attributes:
+      label: Usulan Solusi / Desain Fitur
+      description: Bagaimana alur kerja fitur baru yang Anda bayangkan?
+      placeholder: Tambahkan automation trigger saat status prospek berubah menjadi 'Negotiation'...
+    validations:
+      required: true
