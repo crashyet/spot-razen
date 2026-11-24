@@ -44,19 +44,10 @@ class SegmenController extends Controller
         return view('staf_riset_data.segmen.index', compact('segments', 'brands', 'campaigns', 'products'));
     }
 
-    /** Menampilkan form tambah segmen (fallback route). */
-    public function create(Request $request): View
+    /** Menampilkan form tambah segmen (dialihkan ke modal pada indeks). */
+    public function create(Request $request): RedirectResponse
     {
-        $user = $request->user();
-        $brandIds = $user->isSuperAdmin()
-            ? Brand::where('apakah_aktif', true)->pluck('id')
-            : $user->brands()->where('merek.apakah_aktif', true)->pluck('merek.id');
-
-        $brands = Brand::whereIn('id', $brandIds)->orderBy('nama')->get();
-        $campaigns = Campaign::whereIn('merek_id', $brandIds)->orderBy('nama')->get();
-        $products = Product::whereIn('merek_id', $brandIds)->where('status', 'active')->orderBy('nama')->get();
-
-        return view('staf_riset_data.segmen.create', compact('brands', 'campaigns', 'products'));
+        return redirect()->route('staf_riset_data.segmen.index', ['action' => 'create']);
     }
 
     /** Menyimpan konfigurasi segmen baru. */
@@ -133,15 +124,12 @@ class SegmenController extends Controller
         return view('staf_riset_data.segmen.show', compact('segmen', 'leads', 'totalMatched', 'whatsappEligible', 'emailEligible'));
     }
 
-    /** Menampilkan form ubah segmen (fallback route). */
-    public function edit(Request $request, Segment $segmen): View
+    /** Menampilkan form ubah segmen (dialihkan ke modal pada indeks). */
+    public function edit(Request $request, Segment $segmen): RedirectResponse
     {
         $this->authorize('update', $segmen);
 
-        $campaigns = Campaign::where('merek_id', $segmen->brand_id)->orderBy('nama')->get();
-        $products = Product::where('merek_id', $segmen->brand_id)->where('status', 'active')->orderBy('nama')->get();
-
-        return view('staf_riset_data.segmen.edit', compact('segmen', 'campaigns', 'products'));
+        return redirect()->route('staf_riset_data.segmen.index', ['action' => 'edit', 'edit_id' => $segmen->id]);
     }
 
     /** Memperbarui konfigurasi segmen prospek. */

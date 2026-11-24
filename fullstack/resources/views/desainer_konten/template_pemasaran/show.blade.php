@@ -92,7 +92,7 @@
             </a>
 
             <a
-                href="{{ route('desainer_konten.template_pemasaran.edit', $template) }}"
+                href="{{ route('desainer_konten.template_pemasaran.index', ['action' => 'edit', 'edit_id' => $template->id]) }}"
                 class="px-3.5 py-2 rounded-xl text-xs font-semibold text-[#1D2F8C] bg-[#EAF0FF] hover:bg-[#D5E2FF] transition-colors"
             >
                 Ubah Konten

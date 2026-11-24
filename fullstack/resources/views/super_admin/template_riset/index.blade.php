@@ -7,19 +7,20 @@
     {{-- Header --}}
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
         <div>
-            <h1 class="text-xl sm:text-2xl font-bold text-[#0F172A] tracking-tight">Template Riset Prospek</h1>
-            <p class="text-xs sm:text-sm text-[#64748B] mt-1">Kelola kerangka pertanyaan baku untuk riset kebutuhan prospek.</p>
+            <h1 class="text-xl sm:text-2xl font-bold text-[#0F172A] tracking-tight">{{ __('modules.research_config.template_title') }}</h1>
+            <p class="text-xs sm:text-sm text-[#64748B] mt-1">{{ __('modules.research_config.template_subtitle') }}</p>
         </div>
         <div>
-            <a
-                href="{{ route('super_admin.template-riset.create') }}"
-                class="inline-flex items-center gap-2 px-4 py-2 bg-[#1D2F8C] hover:bg-[#17266F] text-white text-xs sm:text-sm font-semibold rounded-xl shadow-xs transition-colors"
+            <button
+                type="button"
+                data-modal-open="modal-tambah-template-riset"
+                class="inline-flex items-center gap-2 px-4 py-2 bg-[#1D2F8C] hover:bg-[#17266F] text-white text-xs sm:text-sm font-semibold rounded-xl shadow-xs transition-colors cursor-pointer"
             >
                 <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
                 </svg>
-                <span>Tambah Template</span>
-            </a>
+                <span>{{ __('modules.research_config.add_template') }}</span>
+            </button>
         </div>
     </div>
 
@@ -52,30 +53,30 @@
             </div>
             <div class="w-full sm:w-60 shrink-0">
                 <label for="filter-scope" class="block text-xs font-semibold text-[#0F172A] mb-1.5">Cakupan Template</label>
-                <select
+                <x-custom-select
                     id="filter-scope"
                     name="scope_type"
-                    class="w-full h-10 px-3 text-xs sm:text-sm bg-white border border-[#E2E8F0] rounded-lg text-[#0F172A] focus:outline-none focus:border-[#1D2F8C] focus:ring-1 focus:ring-[#1D2F8C] transition-colors cursor-pointer"
-                >
-                    <option value="">Semua Cakupan</option>
-                    <option value="global" {{ request('scope_type') === 'global' ? 'selected' : '' }}>Global (Semua Brand)</option>
-                    <option value="brand" {{ request('scope_type') === 'brand' ? 'selected' : '' }}>Khusus Brand Tertentu</option>
-                </select>
+                    :options="['global' => 'Global (Semua Brand)', 'brand' => 'Khusus Brand Tertentu']"
+                    :value="request('scope_type')"
+                    placeholder="Semua Cakupan"
+                />
             </div>
             <div class="shrink-0 flex items-center gap-2">
                 <button
                     type="submit"
-                    class="h-10 px-4 bg-[#1D2F8C] hover:bg-[#17266F] text-white text-xs sm:text-sm font-semibold rounded-lg transition-colors shadow-xs flex items-center justify-center cursor-pointer"
+                    class="h-10 w-10 flex items-center justify-center rounded-xl bg-[#1D2F8C] text-white hover:bg-[#152369] transition-colors shadow-xs shrink-0 cursor-pointer"
+                    aria-label="Filter"
+                    title="Filter"
                 >
-                    Terapkan
+                    <svg class="w-4.5 h-4.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
+                    </svg>
                 </button>
-                @if (request()->hasAny(['search', 'scope_type', 'brand_id']))
-                    <x-button-reset
-                        :href="route('super_admin.template-riset.index')"
-                        title="Reset Filter"
-                        label="Reset filter template riset"
-                    />
-                @endif
+                <x-button-reset
+                    :href="route('super_admin.template-riset.index')"
+                    title="Reset Filter"
+                    label="Reset filter template riset"
+                />
             </div>
         </form>
     </div>
@@ -149,5 +150,8 @@
             </div>
         @endif
     </div>
+
+    {{-- Modal Tambah Template Riset --}}
+    @include('super_admin.template_riset.partials.modal')
 </div>
 @endsection

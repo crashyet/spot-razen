@@ -8,8 +8,8 @@
     {{-- Header Modul Kepatuhan --}}
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-            <h1 class="text-2xl font-bold tracking-tight text-[#0F172A]">Peninjauan Kepatuhan Konten</h1>
-            <p class="text-sm text-[#64748B] mt-1">Audit kepatuhan materi pemasaran terhadap panduan merek dan regulasi.</p>
+            <h1 class="text-2xl font-bold tracking-tight text-[#0F172A]">{{ __('modules.content.compliance_title') }}</h1>
+            <p class="text-sm text-[#64748B] mt-1">{{ __('modules.content.compliance_subtitle') }}</p>
         </div>
     </div>
 
@@ -47,16 +47,21 @@
                 </select>
             </div>
             <div class="flex items-end gap-2">
-                <button type="submit" class="w-full px-4 py-2 text-xs font-semibold rounded-lg bg-[#1D2F8C] text-white hover:bg-[#15236b] transition">
-                    Terapkan Filter
+                <button
+                    type="submit"
+                    class="h-9 sm:h-10 w-9 sm:w-10 flex items-center justify-center rounded-xl bg-[#1D2F8C] text-white hover:bg-[#152369] transition-colors shadow-xs shrink-0 cursor-pointer"
+                    aria-label="Filter"
+                    title="Filter"
+                >
+                    <svg class="w-4.5 h-4.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
+                    </svg>
                 </button>
-                @if(request()->anyFilled(['q', 'merek_id', 'status']))
-                    <x-button-reset
-                        :href="route('desainer_konten.kepatuhan_konten.index')"
-                        title="Reset Filter"
-                        label="Reset filter kepatuhan konten"
-                    />
-                @endif
+                <x-button-reset
+                    :href="route('desainer_konten.kepatuhan_konten.index')"
+                    title="Reset Filter"
+                    label="Reset filter kepatuhan konten"
+                />
             </div>
         </form>
     </div>

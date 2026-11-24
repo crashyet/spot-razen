@@ -34,7 +34,7 @@
                 Kembali
             </a>
             <a
-                href="{{ route('super_admin.tipe_produk.edit', $tipe_produk) }}"
+                href="{{ route('super_admin.tipe_produk.index', ['action' => 'edit', 'edit_slug' => $tipe_produk->slug]) }}"
                 class="px-4 py-1.5 text-xs font-semibold rounded-lg bg-[#1D2F8C] text-white hover:bg-[#17266F] transition-colors"
             >
                 Ubah Konfigurasi

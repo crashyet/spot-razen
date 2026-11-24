@@ -39,10 +39,10 @@ class TipeProdukController extends Controller
         return view('super_admin.tipe_produk.index', compact('productTypes', 'tipeProdukList'));
     }
 
-    /** Menampilkan formulir penambahan tipe produk baru. */
-    public function create(): View
+    /** Menampilkan formulir penambahan tipe produk baru (dialihkan ke modal pada indeks). */
+    public function create(): RedirectResponse
     {
-        return view('super_admin.tipe_produk.create');
+        return redirect()->route('super_admin.tipe_produk.index', ['action' => 'create']);
     }
 
     /** Menyimpan data tipe produk dan definisi field dinamis baru. */
@@ -112,12 +112,10 @@ class TipeProdukController extends Controller
         return view('super_admin.tipe_produk.show', compact('tipe_produk'));
     }
 
-    /** Menampilkan formulir edit tipe produk. */
-    public function edit(ProductType $tipe_produk): View
+    /** Menampilkan formulir edit tipe produk (dialihkan ke modal pada indeks). */
+    public function edit(ProductType $tipe_produk): RedirectResponse
     {
-        $tipe_produk->load('fields');
-
-        return view('super_admin.tipe_produk.edit', compact('tipe_produk'));
+        return redirect()->route('super_admin.tipe_produk.index', ['action' => 'edit', 'edit_slug' => $tipe_produk->slug]);
     }
 
     /** Memperbarui tipe produk dan definisi field dinamis secara non-destruktif terhadap data produk tersimpan. */

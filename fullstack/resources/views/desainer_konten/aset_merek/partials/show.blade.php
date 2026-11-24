@@ -146,7 +146,7 @@
         <div class="bg-white rounded-xl border border-[#E2E8F0] p-4 flex flex-wrap items-center justify-between gap-3 shadow-xs">
             <div class="flex items-center gap-2">
                 <a
-                    href="{{ route('desainer_konten.aset_merek.edit', $asset) }}"
+                    href="{{ route('desainer_konten.aset_merek.index', ['action' => 'edit', 'edit_id' => $asset->id]) }}"
                     class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-[#1D2F8C] bg-[#EAF0FF] hover:bg-[#D5E2FF] transition-colors"
                 >
                     Ubah Metadata

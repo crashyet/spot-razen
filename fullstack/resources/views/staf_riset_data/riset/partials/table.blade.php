@@ -80,13 +80,14 @@
                                 </a>
 
                                 @if ($res->isEditable())
-                                    <a
-                                        href="{{ route('staf_riset_data.riset.edit', $res) }}"
-                                        class="px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-[#1D2F8C] text-white hover:bg-[#17266F] transition-colors"
+                                    <button
+                                        type="button"
+                                        data-modal-open="modal-ubah-riset-{{ $res->id }}"
+                                        class="px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-[#1D2F8C] text-white hover:bg-[#17266F] transition-colors cursor-pointer"
                                         title="Lengkapi Analisis & Kuesioner"
                                     >
-                                        Edit
-                                    </a>
+                                        {{ __('dashboard.edit') }}
+                                    </button>
                                 @endif
                             </div>
                         </td>

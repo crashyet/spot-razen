@@ -3,10 +3,10 @@
 {{-- Modal Tambah Brand --}}
 <x-modal
     id="modal-tambah-brand"
-    title="Pendaftaran Brand Baru"
-    description="Lengkapi identitas visual, legalitas perusahaan, dan otorisasi akses staf."
+    :title="__('forms.brand_registration_title')"
+    :description="__('forms.brand_registration_desc')"
     size="3xl"
-    :autoOpen="$errors->any() && old('_action') === 'create_brand'"
+    :autoOpen="request('action') === 'create' || ($errors->any() && old('_action') === 'create_brand')"
 >
     <form method="POST" action="{{ route('super_admin.brand.store') }}" enctype="multipart/form-data" class="space-y-4">
         @csrf
@@ -19,10 +19,10 @@
 @foreach ($brands as $brandItem)
     <x-modal
         id="modal-ubah-brand-{{ $brandItem->slug }}"
-        title="Ubah Brand — {{ $brandItem->name }}"
-        description="Perbarui informasi identitas visual, legalitas perusahaan, dan otorisasi akses staf."
+        :title="__('forms.brand_edit_title', ['name' => $brandItem->name])"
+        :description="__('forms.brand_edit_desc')"
         size="3xl"
-        :autoOpen="$errors->any() && old('_action') === 'edit_brand' && old('_edit_slug') === $brandItem->slug"
+        :autoOpen="(request('action') === 'edit' && request('edit_slug') === $brandItem->slug) || ($errors->any() && old('_action') === 'edit_brand' && old('_edit_slug') === $brandItem->slug)"
     >
         <form method="POST" action="{{ route('super_admin.brand.update', $brandItem->slug) }}" enctype="multipart/form-data" class="space-y-4">
             @csrf

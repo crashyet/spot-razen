@@ -12,14 +12,14 @@
 {{-- Input Nama --}}
 <div>
     <label for="{{ $prefix }}name" class="block text-xs font-semibold text-[#0F172A] mb-1">
-        Nama Lengkap <span class="text-rose-600">*</span>
+        {{ __('forms.full_name') }} <span class="text-rose-600">*</span>
     </label>
     <input
         type="text"
         id="{{ $prefix }}name"
         name="name"
         value="{{ old('name', $pengguna->name ?? '') }}"
-        placeholder="Masukkan nama lengkap"
+        placeholder="{{ __('forms.full_name_placeholder') }}"
         required
         class="block w-full h-10 rounded-lg border @error('name') border-rose-400 bg-rose-50/20 @else border-[#E2E8F0] bg-white @enderror px-3 text-xs sm:text-sm text-[#0F172A] placeholder:text-[#94A3B8] focus:border-[#1D2F8C] focus:ring-1 focus:ring-[#1D2F8C] focus:outline-none transition"
     />
@@ -31,14 +31,14 @@
 {{-- Input Email --}}
 <div>
     <label for="{{ $prefix }}email" class="block text-xs font-semibold text-[#0F172A] mb-1">
-        Alamat Email <span class="text-rose-600">*</span>
+        {{ __('forms.email_address') }} <span class="text-rose-600">*</span>
     </label>
     <input
         type="email"
         id="{{ $prefix }}email"
         name="email"
         value="{{ old('email', $pengguna->email ?? '') }}"
-        placeholder="nama@smartservice.id"
+        placeholder="{{ __('forms.email_placeholder') }}"
         required
         class="block w-full h-10 rounded-lg border @error('email') border-rose-400 bg-rose-50/20 @else border-[#E2E8F0] bg-white @enderror px-3 text-xs sm:text-sm text-[#0F172A] placeholder:text-[#94A3B8] focus:border-[#1D2F8C] focus:ring-1 focus:ring-[#1D2F8C] focus:outline-none transition"
     />
@@ -51,17 +51,17 @@
 @if ($isEdit)
     <div class="p-3 sm:p-3.5 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] space-y-3">
         <div>
-            <h3 class="text-xs font-semibold text-[#0F172A]">Atur Ulang Kata Sandi (Opsional)</h3>
-            <p class="text-[11px] text-[#64748B]">Biarkan kosong jika tidak ingin mengubah kata sandi pengguna.</p>
+            <h3 class="text-xs font-semibold text-[#0F172A]">{{ __('forms.password_reset_optional') }}</h3>
+            <p class="text-[11px] text-[#64748B]">{{ __('forms.password_reset_help') }}</p>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-                <label for="{{ $prefix }}password" class="block text-xs font-semibold text-[#0F172A] mb-1">Kata Sandi Baru</label>
+                <label for="{{ $prefix }}password" class="block text-xs font-semibold text-[#0F172A] mb-1">{{ __('forms.password_new') }}</label>
                 <input
                     type="password"
                     id="{{ $prefix }}password"
                     name="password"
-                    placeholder="Minimal 8 karakter"
+                    placeholder="{{ __('forms.password_min_help') }}"
                     class="block w-full h-10 rounded-lg border @error('password') border-rose-400 bg-white @else border-[#E2E8F0] bg-white @enderror px-3 text-xs sm:text-sm text-[#0F172A] focus:border-[#1D2F8C] focus:ring-1 focus:ring-[#1D2F8C] focus:outline-none transition"
                 />
                 @error('password')
@@ -69,12 +69,12 @@
                 @enderror
             </div>
             <div>
-                <label for="{{ $prefix }}password_confirmation" class="block text-xs font-semibold text-[#0F172A] mb-1">Ulangi Kata Sandi</label>
+                <label for="{{ $prefix }}password_confirmation" class="block text-xs font-semibold text-[#0F172A] mb-1">{{ __('forms.password_repeat') }}</label>
                 <input
                     type="password"
                     id="{{ $prefix }}password_confirmation"
                     name="password_confirmation"
-                    placeholder="Ulangi kata sandi baru"
+                    placeholder="{{ __('forms.password_repeat_placeholder') }}"
                     class="block w-full h-10 rounded-lg border border-[#E2E8F0] bg-white px-3 text-xs sm:text-sm text-[#0F172A] focus:border-[#1D2F8C] focus:ring-1 focus:ring-[#1D2F8C] focus:outline-none transition"
                 />
             </div>
@@ -84,13 +84,13 @@
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div>
             <label for="{{ $prefix }}password" class="block text-xs font-semibold text-[#0F172A] mb-1">
-                Kata Sandi <span class="text-rose-600">*</span>
+                {{ __('forms.password') }} <span class="text-rose-600">*</span>
             </label>
             <input
                 type="password"
                 id="{{ $prefix }}password"
                 name="password"
-                placeholder="Minimal 8 karakter"
+                placeholder="{{ __('forms.password_min_help') }}"
                 required
                 class="block w-full h-10 rounded-lg border @error('password') border-rose-400 bg-rose-50/20 @else border-[#E2E8F0] bg-white @enderror px-3 text-xs sm:text-sm text-[#0F172A] placeholder:text-[#94A3B8] focus:border-[#1D2F8C] focus:ring-1 focus:ring-[#1D2F8C] focus:outline-none transition"
             />
@@ -100,13 +100,13 @@
         </div>
         <div>
             <label for="{{ $prefix }}password_confirmation" class="block text-xs font-semibold text-[#0F172A] mb-1">
-                Konfirmasi Kata Sandi <span class="text-rose-600">*</span>
+                {{ __('forms.password_confirmation') }} <span class="text-rose-600">*</span>
             </label>
             <input
                 type="password"
                 id="{{ $prefix }}password_confirmation"
                 name="password_confirmation"
-                placeholder="Ulangi kata sandi"
+                placeholder="{{ __('forms.password_repeat') }}"
                 required
                 class="block w-full h-10 rounded-lg border border-[#E2E8F0] bg-white px-3 text-xs sm:text-sm text-[#0F172A] placeholder:text-[#94A3B8] focus:border-[#1D2F8C] focus:ring-1 focus:ring-[#1D2F8C] focus:outline-none transition"
             />
@@ -117,7 +117,7 @@
 {{-- Pilihan Role --}}
 <div>
     <label for="{{ $prefix }}role" class="block text-xs font-semibold text-[#0F172A] mb-1">
-        Role Kewenangan <span class="text-rose-600">*</span>
+        {{ __('forms.role_authority') }} <span class="text-rose-600">*</span>
     </label>
     <select
         id="{{ $prefix }}role"
@@ -126,7 +126,7 @@
         class="block w-full h-10 rounded-lg border @error('role') border-rose-400 bg-rose-50/20 @else border-[#E2E8F0] bg-white @enderror px-3 text-xs sm:text-sm text-[#0F172A] focus:border-[#1D2F8C] focus:ring-1 focus:ring-[#1D2F8C] focus:outline-none transition"
     >
         @if (!$isEdit)
-            <option value="">Pilih Role...</option>
+            <option value="">{{ __('forms.select_role') }}</option>
         @endif
         @foreach ($roles as $roleCase)
             <option value="{{ $roleCase->value }}" {{ old('role', $pengguna->role ?? '') === $roleCase->value ? 'selected' : '' }}>
@@ -142,10 +142,10 @@
 {{-- Hak Akses Multi-Brand --}}
 <div>
     <label class="block text-xs font-semibold text-[#0F172A] mb-0.5">
-        Alokasi Hak Akses Brand
+        {{ __('forms.brand_access_alloc') }}
     </label>
     <p class="text-xs text-[#64748B] mb-2">
-        {{ $isEdit ? 'Pilih brand yang diizinkan untuk diakses. Perubahan akses berlaku seketika pada sesi berikutnya.' : 'Pilih brand yang diizinkan untuk diakses pengguna (Super Admin otomatis memiliki otoritas ke semua brand).' }}
+        {{ $isEdit ? __('forms.brand_access_help_edit') : __('forms.brand_access_help_create') }}
     </p>
 
     @if ($brands->isNotEmpty())
@@ -165,7 +165,7 @@
         </div>
     @else
         <div class="p-3 rounded-lg border border-dashed border-[#E2E8F0] bg-[#F8FAFC] text-center text-xs text-[#64748B]">
-            Belum ada brand terdaftar di sistem.
+            {{ __('forms.no_brands_registered') }}
         </div>
     @endif
     @error('brand_ids')
@@ -183,7 +183,7 @@
             {{ $isActive ? 'checked' : '' }}
             class="h-4 w-4 rounded border-[#CBD5E1] text-[#1D2F8C] focus:ring-[#1D2F8C]"
         />
-        <span class="text-xs font-semibold text-[#0F172A]">{{ $isEdit ? 'Akun Aktif' : 'Akun Aktif Langsung' }}</span>
+        <span class="text-xs font-semibold text-[#0F172A]">{{ $isEdit ? __('forms.account_active') : __('forms.account_active_direct') }}</span>
     </label>
     @error('is_active')
         <p class="mt-1 text-xs text-rose-600 font-medium">{{ $message }}</p>
@@ -197,12 +197,12 @@
         data-modal-close
         class="px-3.5 py-2 rounded-lg bg-[#EAF0FF] text-xs font-semibold text-[#1D2F8C] hover:bg-[#d5e2ff] transition-colors"
     >
-        Batal
+        {{ __('dashboard.cancel') }}
     </a>
     <button
         type="submit"
         class="px-4 py-2 rounded-lg bg-[#1D2F8C] text-white text-xs sm:text-sm font-semibold hover:bg-[#17266F] transition-colors shadow-xs focus:outline-none focus:ring-2 focus:ring-[#1D2F8C] cursor-pointer"
     >
-        {{ $isEdit ? 'Perbarui Pengguna' : 'Simpan Pengguna' }}
+        {{ $isEdit ? __('forms.update_user') : __('forms.save_user') }}
     </button>
 </div>

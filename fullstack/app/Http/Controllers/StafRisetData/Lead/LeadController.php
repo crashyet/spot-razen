@@ -65,19 +65,10 @@ class LeadController extends Controller
         return view('staf_riset_data.lead.index', compact('leads', 'brands', 'businesses', 'products', 'campaigns'));
     }
 
-    /** Menampilkan form tambah lead (fallback route). */
-    public function create(Request $request): View
+    /** Menampilkan form tambah lead (dialihkan ke modal pada indeks). */
+    public function create(Request $request): RedirectResponse
     {
-        $user = $request->user();
-        $brandIds = $user->isSuperAdmin()
-            ? Brand::where('apakah_aktif', true)->pluck('id')
-            : $user->brands()->where('merek.apakah_aktif', true)->pluck('merek.id');
-
-        $brands = Brand::whereIn('id', $brandIds)->orderBy('nama')->get();
-        $businesses = LeadBusiness::whereIn('merek_id', $brandIds)->orderBy('nama')->get();
-        $products = Product::whereIn('merek_id', $brandIds)->where('status', 'active')->orderBy('nama')->get();
-        $campaigns = Campaign::whereIn('merek_id', $brandIds)->orderBy('nama')->get();
-        return view('staf_riset_data.lead.create', compact('brands', 'businesses', 'products', 'campaigns'));
+        return redirect()->route('staf_riset_data.lead.index', ['action' => 'create']);
     }
 
     /** Menyimpan lead baru beserta histori sumber dan persetujuan awal (LD-02, LD-07). */
@@ -189,21 +180,12 @@ class LeadController extends Controller
         return view('staf_riset_data.lead.show', compact('lead', 'auditLogs'));
     }
 
-    /** Menampilkan form ubah lead (fallback route). */
-    public function edit(Request $request, Lead $lead): View
+    /** Menampilkan form ubah lead (dialihkan ke modal pada indeks). */
+    public function edit(Request $request, Lead $lead): RedirectResponse
     {
         $this->authorize('update', $lead);
 
-        $user = $request->user();
-        $brandIds = $user->isSuperAdmin()
-            ? Brand::where('apakah_aktif', true)->pluck('id')
-            : $user->brands()->where('merek.apakah_aktif', true)->pluck('merek.id');
-
-        $businesses = LeadBusiness::where('merek_id', $lead->brand_id)->orderBy('nama')->get();
-        $products = Product::where('merek_id', $lead->brand_id)->where('status', 'active')->orderBy('nama')->get();
-        $campaigns = Campaign::where('merek_id', $lead->brand_id)->orderBy('nama')->get();
-
-        return view('staf_riset_data.lead.edit', compact('lead', 'businesses', 'products', 'campaigns'));
+        return redirect()->route('staf_riset_data.lead.index', ['action' => 'edit', 'edit_id' => $lead->id]);
     }
 
     /** Memperbarui data profil prospek. */

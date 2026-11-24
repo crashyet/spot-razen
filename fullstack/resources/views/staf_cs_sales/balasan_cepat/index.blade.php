@@ -1,6 +1,6 @@
 @extends('layouts.dashboard')
 
-@section('title', 'Pustaka Balasan Cepat')
+@section('title', __('modules.sales.quick_reply_header'))
 
 @section('content')
 <div class="space-y-6">
@@ -26,10 +26,10 @@
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
             <h1 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
-                Pustaka Balasan Cepat
+                {{ __('modules.sales.quick_reply_header') }}
             </h1>
             <p class="text-xs sm:text-sm text-slate-500 mt-1">
-                Koleksi template teks tanggapan standar untuk mempercepat penanganan prospek.
+                {{ __('modules.sales.quick_reply_header_sub') }}
             </p>
         </div>
         <div class="shrink-0">
@@ -43,7 +43,7 @@
                 <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
                 </svg>
-                <span>Tambah Balasan Cepat</span>
+                <span>{{ __('modules.sales.add_quick_reply') }}</span>
             </button>
         </div>
     </div>
@@ -71,10 +71,22 @@
                     @endforeach
                 </select>
             </div>
-            <div class="sm:col-span-2">
-                <button type="submit" class="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer">
-                    <span>Terapkan</span>
+            <div class="sm:col-span-2 flex items-end gap-2">
+                <button
+                    type="submit"
+                    class="h-10 w-10 flex items-center justify-center rounded-xl bg-[#1D2F8C] text-white hover:bg-[#152369] transition-colors shadow-xs shrink-0 cursor-pointer"
+                    aria-label="Filter"
+                    title="Filter"
+                >
+                    <svg class="w-4.5 h-4.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
+                    </svg>
                 </button>
+                <x-button-reset
+                    :href="route('staf_cs_sales.balasan_cepat.index')"
+                    title="Reset Filter"
+                    label="Reset filter balasan cepat"
+                />
             </div>
         </form>
     </div>

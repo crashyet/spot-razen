@@ -6,8 +6,8 @@
 <div class="space-y-6">
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-            <h1 class="text-2xl font-bold text-slate-900">Penilaian Kualitas Percakapan</h1>
-            <p class="text-sm text-slate-500 mt-1">Evaluasi kualitas pelayanan percakapan tim CS dan bot untuk pembinaan berkelanjutan.</p>
+            <h1 class="text-2xl font-bold text-slate-900">{{ __('modules.marketing.cs_eval_title') }}</h1>
+            <p class="text-sm text-slate-500 mt-1">{{ __('modules.marketing.cs_eval_subtitle') }}</p>
         </div>
         <div class="flex items-center gap-3">
             <button type="button"
@@ -61,9 +61,21 @@
                 <div class="w-40">
                     <x-custom-select name="tipe_subjek" id="filter_subjek" :options="['cs' => 'Staf CS', 'bot' => 'Bot Otomatis']" :value="request('tipe_subjek')" placeholder="Semua Subjek" />
                 </div>
-                <button type="submit" class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-xl transition-colors shrink-0">
-                    Filter
+                <button
+                    type="submit"
+                    class="h-10 w-10 flex items-center justify-center rounded-xl bg-[#1D2F8C] text-white hover:bg-[#152369] transition-colors shadow-xs shrink-0 cursor-pointer"
+                    aria-label="Filter"
+                    title="Filter"
+                >
+                    <svg class="w-4.5 h-4.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
+                    </svg>
                 </button>
+                <x-button-reset
+                    :href="route('manajer_pemasaran.evaluasi_cs.index')"
+                    title="Reset Filter"
+                    label="Reset filter evaluasi cs"
+                />
             </form>
         </div>
 

@@ -132,32 +132,37 @@ class AuditLog extends Model
         return $sanitized;
     }
 
-    /** Mendapatkan label aktivitas yang mudah dipahami dalam Bahasa Indonesia. */
+    /** Mendapatkan label aktivitas yang mudah dipahami dalam Bahasa Indonesia / Inggris. */
     public function actionLabel(): string
     {
         $tindakan = $this->tindakan ?? $this->action ?? '';
+        $normalized = strtolower(trim((string) $tindakan));
+
+        if ($normalized === 'auth login success' || $normalized === 'auth_login_success' || $normalized === 'auth.login.success' || $normalized === 'login_success') {
+            return __('dashboard.audit.login_success');
+        }
 
         return match ($tindakan) {
-            'create_brand' => 'Brand Dibuat',
-            'update_brand' => 'Brand Diperbarui',
-            'toggle_brand_status' => 'Status Brand Diubah',
-            'create_user' => 'Pengguna Dibuat',
-            'update_user' => 'Pengguna Diperbarui',
-            'toggle_user_status' => 'Status Pengguna Diubah',
-            'provision_super_admin' => 'Akun Super Admin Dibuat',
-            'two_factor_verified' => 'Verifikasi 2FA Berhasil',
-            'two_factor_enabled' => '2FA Diaktifkan',
-            'two_factor_disabled' => '2FA Dinonaktifkan',
-            'deletion_request_submitted' => 'Permintaan Penghapusan Diajukan',
-            'deletion_request_verified' => 'Permintaan Penghapusan Diverifikasi',
-            'deletion_request_rejected' => 'Permintaan Penghapusan Ditolak',
-            'deletion_request_executed' => 'Permintaan Penghapusan Dieksekusi',
-            'template_approved' => 'Template Disetujui',
-            'template_rejected' => 'Template Ditolak',
-            'template_published' => 'Template Dipublikasikan',
-            'template_unpublished' => 'Publikasi Template Ditarik',
-            'login' => 'Masuk Sistem',
-            'logout' => 'Keluar Sistem',
+            'create_brand' => __('dashboard.audit.create_brand'),
+            'update_brand' => __('dashboard.audit.update_brand'),
+            'toggle_brand_status' => __('dashboard.audit.toggle_brand_status'),
+            'create_user' => __('dashboard.audit.create_user'),
+            'update_user' => __('dashboard.audit.update_user'),
+            'toggle_user_status' => __('dashboard.audit.toggle_user_status'),
+            'provision_super_admin' => __('dashboard.audit.provision_super_admin'),
+            'two_factor_verified' => __('dashboard.audit.two_factor_verified'),
+            'two_factor_enabled' => __('dashboard.audit.two_factor_enabled'),
+            'two_factor_disabled' => __('dashboard.audit.two_factor_disabled'),
+            'deletion_request_submitted' => __('dashboard.audit.deletion_request_submitted'),
+            'deletion_request_verified' => __('dashboard.audit.deletion_request_verified'),
+            'deletion_request_rejected' => __('dashboard.audit.deletion_request_rejected'),
+            'deletion_request_executed' => __('dashboard.audit.deletion_request_executed'),
+            'template_approved' => __('dashboard.audit.template_approved'),
+            'template_rejected' => __('dashboard.audit.template_rejected'),
+            'template_published' => __('dashboard.audit.template_published'),
+            'template_unpublished' => __('dashboard.audit.template_unpublished'),
+            'login' => __('dashboard.audit.login'),
+            'logout' => __('dashboard.audit.logout'),
             default => ucwords(str_replace(['_', '-'], ' ', (string) $tindakan)),
         };
     }
@@ -168,25 +173,26 @@ class AuditLog extends Model
         $tipe = $this->tipe_entitas ?? $this->auditable_type ?? null;
         if ($tipe) {
             return match (class_basename($tipe)) {
-                'Brand' => 'Brand',
-                'User' => 'Pengguna',
-                'ProductType' => 'Tipe Produk',
-                'Product' => 'Produk',
-                'ProductVariant' => 'Varian Produk',
-                'Campaign' => 'Kampanye',
-                'LeadBusiness' => 'Perusahaan Prospek',
-                'Lead' => 'Prospek',
-                'Segment' => 'Segmen Prospek',
-                'MarketingTemplate' => 'Template Pemasaran',
-                'PermintaanPenghapusanData' => 'Permintaan Penghapusan Data',
-                'KebijakanRetensi' => 'Kebijakan Retensi',
+                'Brand' => __('dashboard.audit.obj_brand'),
+                'User' => __('dashboard.audit.obj_user'),
+                'Role' => __('dashboard.audit.obj_role'),
+                'ProductType' => __('dashboard.audit.obj_product_type'),
+                'Product' => __('dashboard.audit.obj_product'),
+                'ProductVariant' => __('dashboard.audit.obj_product_variant'),
+                'Campaign' => __('dashboard.audit.obj_campaign'),
+                'LeadBusiness' => __('dashboard.audit.obj_lead_business'),
+                'Lead' => __('dashboard.audit.obj_lead'),
+                'Segment' => __('dashboard.audit.obj_segment'),
+                'MarketingTemplate' => __('dashboard.audit.obj_marketing_template'),
+                'PermintaanPenghapusanData' => __('dashboard.audit.obj_deletion_request'),
+                'KebijakanRetensi' => __('dashboard.audit.obj_retention_policy'),
                 default => class_basename($tipe),
             };
         }
 
         $tindakan = $this->tindakan ?? $this->action ?? '';
         return match (true) {
-            str_contains($tindakan, 'two_factor') => 'Keamanan 2FA',
+            str_contains($tindakan, 'two_factor') => __('dashboard.audit.obj_2fa'),
             str_contains($tindakan, 'deletion') => 'Penghapusan Data PDP',
             str_contains($tindakan, 'template') => 'Template Pemasaran',
             str_contains($tindakan, 'segment') => 'Segmen Prospek',
@@ -203,7 +209,18 @@ class AuditLog extends Model
         $new = (array) ($this->nilai_baru ?? $this->new_values ?? []);
         $keys = array_unique(array_merge(array_keys($old), array_keys($new)));
         $diff = [];
-        $labels = ['is_active' => 'Status Aktif', 'apakah_aktif' => 'Status Aktif', 'name' => 'Nama', 'nama' => 'Nama'];
+        $labels = [
+            'is_active' => 'Status Aktif',
+            'apakah_aktif' => 'Status Aktif',
+            'name' => 'Nama',
+            'nama' => 'Nama',
+            'role' => 'Peran',
+            'peran' => 'Peran',
+            'email' => 'Email',
+            'phone' => 'Nomor Telepon',
+            'password' => 'Kata Sandi',
+            'status' => 'Status',
+        ];
 
         foreach ($keys as $key) {
             $oldVal = $old[$key] ?? null;

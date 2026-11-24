@@ -70,13 +70,14 @@
                                     Rincian
                                 </a>
                                 @if ($p->isDraft())
-                                    <a
-                                        href="{{ route('staf_cs_sales.proposal.edit', $p) }}"
-                                        class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-[#0F172A] text-xs font-medium transition-colors"
-                                        title="Edit Draf"
+                                    <button
+                                        type="button"
+                                        data-modal-open="modal-ubah-proposal-{{ $p->id }}"
+                                        class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-[#0F172A] text-xs font-medium transition-colors cursor-pointer"
+                                        title="{{ __('dashboard.edit') }}"
                                     >
-                                        Edit
-                                    </a>
+                                        {{ __('dashboard.edit') }}
+                                    </button>
                                 @endif
                             </div>
                         </td>

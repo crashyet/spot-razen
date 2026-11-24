@@ -6,7 +6,7 @@
     title="Definisikan Segmen Prospek Baru"
     description="Segmen dinamis memperbarui daftar prospek otomatis berdasarkan kriteria filter."
     size="3xl"
-    :autoOpen="$errors->any() && old('_action') === 'create_segment'"
+    :autoOpen="request('action') === 'create' || ($errors->any() && old('_action') === 'create_segment')"
 >
     <form method="POST" action="{{ route('staf_riset_data.segmen.store') }}">
         @csrf
@@ -27,7 +27,7 @@
         title="Ubah Segmen — {{ $segmenItem->name }}"
         description="Perbarui nama, deskripsi, dan kriteria filter dinamis segmen."
         size="3xl"
-        :autoOpen="$errors->any() && old('_action') === 'edit_segment' && (string)old('_edit_segmen_id') === (string)$segmenItem->id"
+        :autoOpen="(request('action') === 'edit' && request('edit_id') == $segmenItem->id) || ($errors->any() && old('_action') === 'edit_segment' && (string)old('_edit_segmen_id') === (string)$segmenItem->id)"
     >
         <form method="POST" action="{{ route('staf_riset_data.segmen.update', $segmenItem) }}">
             @csrf

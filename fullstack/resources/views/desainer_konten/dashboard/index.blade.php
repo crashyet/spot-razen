@@ -17,10 +17,10 @@
         </div>
 
         <div class="flex items-center gap-3">
-            <a href="{{ route('desainer_konten.template_pemasaran.create') }}" class="px-4 py-2 text-xs font-semibold rounded-lg bg-[#1D2F8C] text-white hover:bg-[#15236b] transition">
+            <a href="{{ route('desainer_konten.template_pemasaran.index', ['action' => 'create']) }}" class="px-4 py-2 text-xs font-semibold rounded-lg bg-[#1D2F8C] text-white hover:bg-[#15236b] transition">
                 Buat Template Baru
             </a>
-            <a href="{{ route('desainer_konten.aset_merek.create') }}" class="px-4 py-2 text-xs font-semibold rounded-lg bg-[#EAF0FF] text-[#1D2F8C] hover:bg-[#dbe7ff] transition">
+            <a href="{{ route('desainer_konten.aset_merek.index', ['action' => 'create']) }}" class="px-4 py-2 text-xs font-semibold rounded-lg bg-[#EAF0FF] text-[#1D2F8C] hover:bg-[#dbe7ff] transition">
                 Unggah Aset
             </a>
         </div>

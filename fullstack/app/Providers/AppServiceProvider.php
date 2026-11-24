@@ -31,5 +31,8 @@ class AppServiceProvider extends ServiceProvider
 
         // Registrasi Observer Atribusi & Konversi Iklan (AD-02, AD-08)
         \App\Models\Lead::observe(\App\Observers\LeadObserver::class);
+
+        // Standarisasi paginasi berbasis Tailwind CSS
+        \Illuminate\Pagination\Paginator::useTailwind();
     }
 }

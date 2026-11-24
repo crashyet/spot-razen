@@ -66,22 +66,10 @@ class ProdukController extends Controller
         return view('manajer_pemasaran.produk.index', compact('products', 'brands', 'productTypes', 'types', 'owners'));
     }
 
-    /** Menampilkan formulir pembuatan produk baru. */
-    public function create(Request $request): View
+    /** Menampilkan formulir pembuatan produk baru (dialihkan ke modal pada indeks). */
+    public function create(Request $request): RedirectResponse
     {
-        $user = $request->user();
-        $brands = $user->accessibleBrands()->orderBy('nama')->get();
-        $productTypes = ProductType::active()->with('fields')->orderBy('nama')->get();
-
-        // Pengguna aktif yang relevan sebagai penanggung jawab produk
-        $owners = $user->isSuperAdmin()
-            ? User::where('is_active', true)->orderBy('name')->get()
-            : User::where('is_active', true)
-                ->whereHas('brands', fn ($q) => $q->whereIn('merek.id', $brands->pluck('id')))
-                ->orderBy('name')
-                ->get();
-
-        return view('manajer_pemasaran.produk.create', compact('brands', 'productTypes', 'owners'));
+        return redirect()->route('manajer_pemasaran.produk.index', ['action' => 'create']);
     }
 
     /** Menyimpan data master produk baru. */
@@ -147,24 +135,12 @@ class ProdukController extends Controller
         return view('manajer_pemasaran.produk.show', compact('produk', 'missingFields'));
     }
 
-    /** Menampilkan formulir edit produk. */
-    public function edit(Request $request, Product $produk): View
+    /** Menampilkan formulir edit produk (dialihkan ke modal pada indeks). */
+    public function edit(Request $request, Product $produk): RedirectResponse
     {
         $this->authorize('update', $produk);
 
-        $user = $request->user();
-        $brands = $user->accessibleBrands()->orderBy('nama')->get();
-        $productTypes = ProductType::with('fields')->orderBy('nama')->get();
-        $owners = $user->isSuperAdmin()
-            ? User::where('is_active', true)->orderBy('name')->get()
-            : User::where('is_active', true)
-                ->whereHas('brands', fn ($q) => $q->whereIn('merek.id', $brands->pluck('id')))
-                ->orderBy('name')
-                ->get();
-
-        $produk->load(['productType.fields']);
-
-        return view('manajer_pemasaran.produk.edit', compact('produk', 'brands', 'productTypes', 'owners'));
+        return redirect()->route('manajer_pemasaran.produk.index', ['action' => 'edit', 'edit_slug' => $produk->slug]);
     }
 
     /** Memperbarui data produk dan nilai atribut dinamisnya. */

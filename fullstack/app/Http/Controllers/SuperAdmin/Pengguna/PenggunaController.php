@@ -50,13 +50,10 @@ class PenggunaController extends Controller
         return view('super_admin.pengguna.index', compact('users', 'totalUsers', 'activeUsers', 'roles', 'brands'));
     }
 
-    /** Menampilkan formulir penambahan pengguna baru. */
-    public function create(): View
+    /** Menampilkan formulir penambahan pengguna baru (dialihkan ke modal pada indeks). */
+    public function create(): RedirectResponse
     {
-        $roles = Role::cases();
-        $brands = Brand::active()->orderBy('nama')->get();
-
-        return view('super_admin.pengguna.create', compact('roles', 'brands'));
+        return redirect()->route('super_admin.pengguna.index', ['action' => 'create']);
     }
 
     /** Menyimpan data pengguna baru beserta alokasi brand dan audit log. */
@@ -106,14 +103,10 @@ class PenggunaController extends Controller
         return view('super_admin.pengguna.show', compact('pengguna', 'auditLogs'));
     }
 
-    /** Menampilkan formulir pengubahan data pengguna. */
-    public function edit(User $pengguna): View
+    /** Menampilkan formulir pengubahan data pengguna (dialihkan ke modal pada indeks). */
+    public function edit(User $pengguna): RedirectResponse
     {
-        $pengguna->load('brands');
-        $roles = Role::cases();
-        $brands = Brand::orderBy('nama')->get();
-
-        return view('super_admin.pengguna.edit', compact('pengguna', 'roles', 'brands'));
+        return redirect()->route('super_admin.pengguna.index', ['action' => 'edit', 'edit_id' => $pengguna->id]);
     }
 
     /** Memperbarui data pengguna, role, status, kata sandi, dan alokasi brand. */

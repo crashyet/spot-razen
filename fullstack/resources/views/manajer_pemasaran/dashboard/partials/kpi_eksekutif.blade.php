@@ -3,7 +3,7 @@
     {{-- Total Prospek --}}
     <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-xs">
         <div class="flex items-center justify-between">
-            <span class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Total Prospek</span>
+            <span class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">{{ __('modules.marketing.total_prospects') }}</span>
             @if ($ringkasan['tren_prospek_persen'] > 0)
                 <span class="text-[11px] font-medium text-emerald-600 flex items-center gap-0.5">
                     +{{ $ringkasan['tren_prospek_persen'] }}%
@@ -22,18 +22,18 @@
         </div>
         <div class="mt-2 pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
             <span>Tahap Baru Awal:</span>
-            <span class="font-semibold text-slate-800">{{ number_format($ringkasan['prospek_baru'], 0, ',', '.') }} kontak</span>
+            <span class="font-semibold text-slate-800">{{ number_format($ringkasan['prospek_baru'], 0, ',', '.') }}</span>
         </div>
     </div>
 
     {{-- Prospek Terkualifikasi --}}
     <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-xs">
         <div class="flex items-center justify-between">
-            <span class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Terkualifikasi</span>
+            <span class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">{{ __('modules.marketing.qualified') }}</span>
             @php
                 $rasioKualifikasi = $ringkasan['total_prospek'] > 0 ? round(($ringkasan['prospek_terkualifikasi'] / $ringkasan['total_prospek']) * 100, 1) : 0;
             @endphp
-            <span class="text-[11px] font-semibold text-emerald-600">{{ $rasioKualifikasi }}% rasio</span>
+            <span class="text-[11px] font-semibold text-emerald-600">{{ $rasioKualifikasi }}%</span>
         </div>
         <div class="mt-2 flex items-baseline justify-between">
             <span class="text-2xl font-bold text-slate-900">{{ number_format($ringkasan['prospek_terkualifikasi'], 0, ',', '.') }}</span>
@@ -48,7 +48,7 @@
     {{-- Proposal Diterbitkan --}}
     <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-xs">
         <div class="flex items-center justify-between">
-            <span class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Proposal Terbit</span>
+            <span class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">{{ __('modules.marketing.proposals_issued') }}</span>
             <span class="text-[11px] font-medium text-indigo-600">Solusi Produk</span>
         </div>
         <div class="mt-2 flex items-baseline justify-between">
@@ -64,7 +64,7 @@
     {{-- Prospek Menang & Rasio Konversi --}}
     <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-xs">
         <div class="flex items-center justify-between">
-            <span class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Prospek Menang</span>
+            <span class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">{{ __('modules.marketing.won_leads') }}</span>
             <span class="inline-flex items-center px-1.5 py-0.2 rounded text-[10px] font-bold bg-[#EAF0FF] text-[#1D2F8C]">
                 {{ $ringkasan['tingkat_konversi'] }}% Konversi
             </span>

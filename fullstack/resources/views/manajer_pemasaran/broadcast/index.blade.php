@@ -18,12 +18,16 @@
             </p>
         </div>
         <div class="flex items-center gap-2">
-            <a href="{{ route('manajer_pemasaran.broadcast.create') }}" class="inline-flex items-center px-4 py-2 text-xs font-semibold text-white bg-blue-700 hover:bg-blue-800 rounded-lg shadow-sm transition">
+            <button
+                type="button"
+                data-modal-open="modal-tambah-broadcast"
+                class="inline-flex items-center px-4 py-2 text-xs font-semibold text-white bg-blue-700 hover:bg-blue-800 rounded-lg shadow-sm transition cursor-pointer"
+            >
                 <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
                 </svg>
-                Buat Kampanye Broadcast
-            </a>
+                <span>Buat Kampanye Broadcast</span>
+            </button>
         </div>
     </div>
 
@@ -212,5 +216,7 @@
         @endif
     </div>
 
+    {{-- Modal Tambah Kampanye Broadcast --}}
+    @include('manajer_pemasaran.broadcast.partials.modal')
 </div>
 @endsection
