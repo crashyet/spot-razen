@@ -4,6 +4,7 @@ import dotenv from 'dotenv';
 import pino from 'pino';
 import fs from 'fs';
 import path from 'path';
+import dns from 'dns';
 import axios from 'axios';
 import QRCode from 'qrcode';
 import makeWASocket, {
@@ -16,6 +17,9 @@ import makeWASocket, {
   ConnectionState,
   Browsers,
 } from 'baileys';
+
+// Prioritize IPv4 for DNS lookups to avoid IPv6 timeout (ENETUNREACH) on web.whatsapp.com
+dns.setDefaultResultOrder('ipv4first');
 
 dotenv.config();
 
@@ -45,9 +49,11 @@ interface InstanceData {
 }
 
 const instances: Map<string, InstanceData> = new Map();
+const connectingPromises: Map<string, Promise<InstanceData>> = new Map();
+const reconnectTimers: Map<string, NodeJS.Timeout> = new Map();
 
 // Helper to sanitize phone numbers into jid format
-function toJid(number: string): string {
+function toJid(number: string, instanceName?: string): string {
   if (typeof number === 'string' && (number.includes('@s.whatsapp.net') || number.includes('@lid') || number.includes('@g.us'))) {
     return number;
   }
@@ -55,6 +61,16 @@ function toJid(number: string): string {
   if (cleaned.startsWith('0')) {
     cleaned = '62' + cleaned.slice(1);
   }
+
+  // Check if this cleaned number is an LID (reverse mapping exists)
+  if (instanceName) {
+    const instanceDir = path.join(SESSIONS_DIR, instanceName);
+    const lidReverseFile = path.join(instanceDir, `lid-mapping-${cleaned}_reverse.json`);
+    if (fs.existsSync(lidReverseFile)) {
+      return `${cleaned}@lid`;
+    }
+  }
+
   return `${cleaned}@s.whatsapp.net`;
 }
 
@@ -72,8 +88,32 @@ function authMiddleware(req: Request, res: Response, next: NextFunction): void {
   next();
 }
 
-// Function to initialize a Baileys session
+// Function to initialize a Baileys session (Thread-safe with connection deduplication)
 async function createOrConnectSocket(
+  instanceName: string,
+  options: { phoneNumber?: string; webhookUrl?: string } = {}
+): Promise<InstanceData> {
+  // If connection is already in progress, return the existing promise to prevent duplicate sockets & race conditions
+  if (connectingPromises.has(instanceName)) {
+    return connectingPromises.get(instanceName)!;
+  }
+
+  // Clear any pending reconnect timer so it does not trigger duplicate connections
+  if (reconnectTimers.has(instanceName)) {
+    clearTimeout(reconnectTimers.get(instanceName)!);
+    reconnectTimers.delete(instanceName);
+  }
+
+  const promise = _executeCreateOrConnectSocket(instanceName, options);
+  connectingPromises.set(instanceName, promise);
+  try {
+    return await promise;
+  } finally {
+    connectingPromises.delete(instanceName);
+  }
+}
+
+async function _executeCreateOrConnectSocket(
   instanceName: string,
   options: { phoneNumber?: string; webhookUrl?: string } = {}
 ): Promise<InstanceData> {
@@ -82,12 +122,28 @@ async function createOrConnectSocket(
     fs.mkdirSync(instanceDir, { recursive: true });
   }
 
+  // Clean up corrupted or uncompleted credentials (hanya jika belum pernah scan QR / belum ada user id)
+  const credsFile = path.join(instanceDir, 'creds.json');
+  if (fs.existsSync(credsFile)) {
+    try {
+      const parsedCreds = JSON.parse(fs.readFileSync(credsFile, 'utf-8'));
+      const existingInst = instances.get(instanceName);
+      // Sesi sah jika sudah memiliki identitas nomor/akun (me.id) atau registered: true
+      const isPaired = Boolean(parsedCreds && (parsedCreds.me?.id || parsedCreds.account || parsedCreds.registered === true));
+      if (!isPaired && (!existingInst || existingInst.state === 'close')) {
+        logger.warn(`[${instanceName}] Sesi sebelumnya belum pernah ditautkan (belum scan QR). Membersihkan session directory agar QR baru bersih.`);
+        fs.rmSync(instanceDir, { recursive: true, force: true });
+        fs.mkdirSync(instanceDir, { recursive: true });
+      }
+    } catch (_) {}
+  }
+
   const { state, saveCreds } = await useMultiFileAuthState(instanceDir);
-  let version = [2, 3000, 1027934701] as [number, number, number];
+  let version = [2, 3000, 1043857760] as [number, number, number];
   try {
     const v = await Promise.race([
       fetchLatestBaileysVersion(),
-      new Promise<any>((_, reject) => setTimeout(() => reject(new Error('timeout')), 2000)),
+      new Promise<any>((_, reject) => setTimeout(() => reject(new Error('timeout')), 4000)),
     ]);
     if (v && v.version) {
       version = v.version;
@@ -113,6 +169,9 @@ async function createOrConnectSocket(
     instanceObj.pairingCode = null;
     if (instanceObj.sock) {
       try {
+        instanceObj.sock.ev.removeAllListeners('connection.update');
+        instanceObj.sock.ev.removeAllListeners('creds.update');
+        instanceObj.sock.ev.removeAllListeners('messages.upsert');
         instanceObj.sock.end(undefined);
       } catch (_) {}
     }
@@ -133,7 +192,7 @@ async function createOrConnectSocket(
     syncFullHistory: false, // Prevents loading giant historical group logs that cause decryption crashes
     fireInitQueries: false, // Prevents Baileys crash on fetchPrivacySettings (Cannot destructure content)
     markOnlineOnConnect: false,
-    browser: Browsers.ubuntu('Chrome'),
+    browser: Browsers.macOS('Desktop'),
     defaultQueryTimeoutMs: 60000,
     connectTimeoutMs: 60000,
     keepAliveIntervalMs: 25000,
@@ -141,8 +200,14 @@ async function createOrConnectSocket(
 
   instanceObj.sock = sock;
 
-  // Listen to credentials update
-  sock.ev.on('creds.update', saveCreds);
+  // Listen to credentials update with safe async execution
+  sock.ev.on('creds.update', async () => {
+    try {
+      await saveCreds();
+    } catch (e: any) {
+      logger.error(`[${instanceName}] Error saving creds: ${e.message}`);
+    }
+  });
 
   // Listen to connection state updates
   sock.ev.on('connection.update', async (update: Partial<ConnectionState>) => {
@@ -170,6 +235,14 @@ async function createOrConnectSocket(
       instanceObj!.reconnectAttempts = 0;
       logger.info(`[${instanceName}] WhatsApp Connection OPEN & Ready!`);
 
+      // Pastikan status registered tersimpan true agar sesi permanen
+      if (sock.authState?.creds) {
+        sock.authState.creds.registered = true;
+        try {
+          await saveCreds();
+        } catch (_) {}
+      }
+
       // Dispatch webhook
       dispatchWebhook(instanceObj!, 'connection.update', {
         instance: instanceName,
@@ -179,36 +252,56 @@ async function createOrConnectSocket(
     }
 
     if (connection === 'close') {
-      instanceObj!.state = 'close';
       const statusCode = (lastDisconnect?.error as any)?.output?.statusCode;
-      const shouldReconnect = statusCode !== DisconnectReason.loggedOut;
-      logger.warn(`[${instanceName}] Connection closed. StatusCode: ${statusCode}. Reconnecting: ${shouldReconnect}`);
+      const isRestartRequired = statusCode === DisconnectReason.restartRequired || statusCode === 515;
+      const isLoggedOut = statusCode === DisconnectReason.loggedOut;
+      const shouldReconnect = !isLoggedOut;
 
-      dispatchWebhook(instanceObj!, 'connection.update', {
-        instance: instanceName,
-        state: 'close',
-        reason: statusCode,
-      });
+      logger.warn(`[${instanceName}] Connection closed. StatusCode: ${statusCode}. Reconnecting: ${shouldReconnect} (RestartRequired: ${isRestartRequired})`);
 
       if (shouldReconnect) {
-        if (state.creds.registered || instanceObj!.reconnectAttempts < 3) {
-          const delay = Math.min(5000 * Math.pow(1.5, instanceObj!.reconnectAttempts), 60000);
+        // Keep state as 'connecting' during restart so UI polling doesn't restart socket prematurely
+        instanceObj!.state = 'connecting';
+
+        // Critical: immediately reconnect on restartRequired (QR scan finished!)
+        const delay = isRestartRequired
+          ? 300
+          : Math.min(2000 * Math.pow(1.5, instanceObj!.reconnectAttempts), 30000);
+
+        if (!isRestartRequired) {
           instanceObj!.reconnectAttempts += 1;
-          logger.info(`[${instanceName}] Reconnecting in ${(delay / 1000).toFixed(1)}s (Attempt ${instanceObj!.reconnectAttempts})...`);
-          setTimeout(() => {
-            createOrConnectSocket(instanceName).catch((err) =>
-              logger.error(`[${instanceName}] Reconnect failed: ${err.message}`)
-            );
-          }, delay);
         } else {
-          logger.info(`[${instanceName}] Sesi belum terhubung. Menunggu aksi scan / connect dari pengguna.`);
+          logger.info(`[${instanceName}] QR Scan berhasil terdeteksi (restartRequired). Menyelesaikan proses penautan WhatsApp...`);
         }
+
+        logger.info(`[${instanceName}] Reconnecting in ${(delay / 1000).toFixed(1)}s (Attempt ${instanceObj!.reconnectAttempts})...`);
+
+        if (reconnectTimers.has(instanceName)) {
+          clearTimeout(reconnectTimers.get(instanceName)!);
+        }
+
+        const timer = setTimeout(() => {
+          reconnectTimers.delete(instanceName);
+          createOrConnectSocket(instanceName).catch((err) =>
+            logger.error(`[${instanceName}] Reconnect failed: ${err.message}`)
+          );
+        }, delay);
+
+        reconnectTimers.set(instanceName, timer);
       } else {
+        instanceObj!.state = 'close';
+        instanceObj!.qrCode = null;
         logger.warn(`[${instanceName}] Logged out. Clearing credentials.`);
         try {
           fs.rmSync(instanceDir, { recursive: true, force: true });
         } catch (_) { }
       }
+
+      dispatchWebhook(instanceObj!, 'connection.update', {
+        instance: instanceName,
+        state: instanceObj!.state,
+        reason: statusCode,
+      });
     }
   });
 
@@ -244,7 +337,19 @@ async function createOrConnectSocket(
 
       if (!text || text.trim() === '') continue;
 
-      logger.info(`[${instanceName}] Message from ${msg.key.remoteJid}: "${text.slice(0, 50)}"`);
+      let senderPhone = '';
+      if (msg.key.remoteJid?.endsWith('@lid')) {
+        const lidNum = msg.key.remoteJid.split('@')[0];
+        const instanceDir = path.join(SESSIONS_DIR, instanceName);
+        const lidReverseFile = path.join(instanceDir, `lid-mapping-${lidNum}_reverse.json`);
+        if (fs.existsSync(lidReverseFile)) {
+          try {
+            senderPhone = JSON.parse(fs.readFileSync(lidReverseFile, 'utf-8'));
+          } catch (_) {}
+        }
+      }
+
+      logger.info(`[${instanceName}] Message from ${msg.key.remoteJid}${senderPhone ? ` (${senderPhone})` : ''}: "${text.slice(0, 50)}"`);
 
       // Dispatch Evolution-compatible webhook
       dispatchWebhook(instanceObj!, 'messages.upsert', {
@@ -252,6 +357,8 @@ async function createOrConnectSocket(
         data: {
           key: msg.key,
           pushName: msg.pushName || 'Customer',
+          senderPhone: senderPhone || undefined,
+          senderJid: msg.key.remoteJid,
           message: msg.message,
           messageType: Object.keys(msg.message)[0] || 'conversation',
           messageTimestamp: msg.messageTimestamp,
@@ -306,7 +413,11 @@ app.get('/', (_req: Request, res: Response) => {
 app.get('/scan-data/:instance?', async (req: Request, res: Response) => {
   const instanceName = req.params.instance || 'razen-cs';
   let instance = instances.get(instanceName);
-  if (!instance || !instance.sock || instance.state === 'close') {
+  if (
+    !instance ||
+    (!instance.sock && instance.state !== 'connecting') ||
+    (instance.state === 'close' && !reconnectTimers.has(instanceName) && !connectingPromises.has(instanceName))
+  ) {
     instance = await createOrConnectSocket(instanceName);
   }
   res.json({
@@ -439,7 +550,11 @@ app.get('/instance/connect/:instance', authMiddleware, async (req: Request, res:
     const phoneNumber = req.query.number as string;
 
     let instance = instances.get(instanceName);
-    if (!instance || !instance.sock || instance.state === 'close') {
+    if (
+      !instance ||
+      (!instance.sock && instance.state !== 'connecting') ||
+      (instance.state === 'close' && !reconnectTimers.has(instanceName) && !connectingPromises.has(instanceName))
+    ) {
       instance = await createOrConnectSocket(instanceName, { phoneNumber });
     }
 
@@ -491,7 +606,11 @@ app.post('/instance/pairing-code/:instance', authMiddleware, async (req: Request
     }
 
     let instance = instances.get(instanceName);
-    if (!instance || !instance.sock || instance.state === 'close') {
+    if (
+      !instance ||
+      (!instance.sock && instance.state !== 'connecting') ||
+      (instance.state === 'close' && !reconnectTimers.has(instanceName) && !connectingPromises.has(instanceName))
+    ) {
       instance = await createOrConnectSocket(instanceName, { phoneNumber });
     }
 
@@ -545,7 +664,13 @@ app.get('/instance/fetchInstances', authMiddleware, (_req: Request, res: Respons
 
 // 6. Logout Instance
 app.delete('/instance/logout/:instance', authMiddleware, async (req: Request, res: Response) => {
-  const instance = instances.get(req.params.instance);
+  const instanceName = req.params.instance;
+  if (reconnectTimers.has(instanceName)) {
+    clearTimeout(reconnectTimers.get(instanceName)!);
+    reconnectTimers.delete(instanceName);
+  }
+
+  const instance = instances.get(instanceName);
   if (!instance) {
     res.status(404).json({ error: 'Instance not found' });
     return;
@@ -568,20 +693,26 @@ app.delete('/instance/logout/:instance', authMiddleware, async (req: Request, re
 
 // 7. Delete Instance
 app.delete('/instance/delete/:instance', authMiddleware, async (req: Request, res: Response) => {
-  const instance = instances.get(req.params.instance);
+  const instanceName = req.params.instance;
+  if (reconnectTimers.has(instanceName)) {
+    clearTimeout(reconnectTimers.get(instanceName)!);
+    reconnectTimers.delete(instanceName);
+  }
+
+  const instance = instances.get(instanceName);
   if (instance && instance.sock) {
     try {
       await instance.sock.end(new Error('Instance Deleted'));
     } catch (_) { }
   }
 
-  const instanceDir = path.join(SESSIONS_DIR, req.params.instance);
+  const instanceDir = path.join(SESSIONS_DIR, instanceName);
   try {
     fs.rmSync(instanceDir, { recursive: true, force: true });
   } catch (_) { }
 
-  instances.delete(req.params.instance);
-  res.json({ status: 'SUCCESS', message: `Instance ${req.params.instance} deleted.` });
+  instances.delete(instanceName);
+  res.json({ status: 'SUCCESS', message: `Instance ${instanceName} deleted.` });
 });
 
 // ==========================================
@@ -605,7 +736,7 @@ app.post('/message/sendText/:instance', authMiddleware, async (req: Request, res
       return;
     }
 
-    const jid = toJid(number);
+    const jid = toJid(number, instanceName);
 
     // Human Emulation Engine (PRD 05): Simulate typing and dynamic jitter
     const delayMs = options?.delay || Math.floor(Math.random() * (2500 - 1200 + 1)) + 1200;
@@ -646,7 +777,7 @@ app.post('/message/sendMedia/:instance', authMiddleware, async (req: Request, re
       return;
     }
 
-    const jid = toJid(number);
+    const jid = toJid(number, instanceName);
     let payload: any = {};
 
     // Support both URL or Base64 Buffer
@@ -709,7 +840,7 @@ app.post('/chat/whatsappNumbers/:instance', authMiddleware, async (req: Request,
 
     const results = [];
     for (const num of numbers) {
-      const jid = toJid(num);
+      const jid = toJid(num, instanceName);
       try {
         const [onWa] = await instance.sock.onWhatsApp(jid);
         results.push({
@@ -757,6 +888,25 @@ async function autoRestoreSessions() {
     }
   }
 }
+
+// Graceful shutdown to prevent Baileys connection wipe on Ctrl+C / kill
+const handleShutdown = async (signal: string) => {
+  logger.info(`Received ${signal}. Menutup koneksi WhatsApp secara aman tanpa menghapus sesi...`);
+  for (const [name, inst] of instances.entries()) {
+    if (inst.sock) {
+      try {
+        inst.sock.ev.removeAllListeners('connection.update');
+        inst.sock.ev.removeAllListeners('creds.update');
+        inst.sock.ev.removeAllListeners('messages.upsert');
+        inst.sock.end(undefined);
+      } catch (_) {}
+    }
+  }
+  process.exit(0);
+};
+
+process.on('SIGINT', () => handleShutdown('SIGINT'));
+process.on('SIGTERM', () => handleShutdown('SIGTERM'));
 
 // Process Error Handlers to prevent abrupt crash
 process.on('uncaughtException', (err: any) => {
