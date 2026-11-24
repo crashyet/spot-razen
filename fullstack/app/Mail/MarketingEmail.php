@@ -37,14 +37,16 @@ class MarketingEmail extends Mailable
         );
     }
 
-    /** Menambahkan header kepatuhan RFC 8058 List-Unsubscribe 1-klik (BC-04). */
+    /** Menambahkan header kepatuhan RFC 8058 & RFC 2369 List-Unsubscribe 1-klik (BC-04). */
     public function headers(): Headers
     {
         $unsubscribeUrl = $this->lead->unsubscribe_url;
+        $fromEmail = $this->brand?->email_pengirim ?: config('mail.from.address', 'noreply@crashyet.tech');
+        $mailto = "mailto:{$fromEmail}?subject=Unsubscribe%20" . urlencode($this->lead->email);
 
         return new Headers(
             text: [
-                'List-Unsubscribe' => "<{$unsubscribeUrl}>",
+                'List-Unsubscribe' => "<{$unsubscribeUrl}>, <{$mailto}>",
                 'List-Unsubscribe-Post' => 'List-Unsubscribe=One-Click',
             ]
         );
