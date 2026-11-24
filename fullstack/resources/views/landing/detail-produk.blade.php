@@ -11,11 +11,8 @@
 
         {{-- Navigasi Kembali ke Katalog Layanan --}}
         <div class="mb-5">
-            <a href="{{ route('landing.produk.index') }}" class="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1D2F8C] hover:text-[#17266F] transition-colors">
-                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-                </svg>
-                <span>Kembali ke Katalog Layanan</span>
+            <a href="{{ route('landing.produk.index') }}" class="inline-flex items-center text-xs font-semibold text-[#1D2F8C] hover:text-[#17266F] transition-colors">
+                <span>{{ __('products.back_to_catalog') }}</span>
             </a>
         </div>
 

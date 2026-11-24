@@ -20,8 +20,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const bukaPanel = () => {
         panel.classList.remove('hidden');
-        if (ikonBuka) ikonBuka.classList.add('hidden');
-        if (ikonTutup) ikonTutup.classList.remove('hidden');
+        if (ikonBuka) ikonBuka.classList.remove('hidden');
+        if (ikonTutup) ikonTutup.classList.add('hidden');
         toggleBtn.setAttribute('aria-expanded', 'true');
         isPanelOpen = true;
 

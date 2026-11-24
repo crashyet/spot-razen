@@ -181,4 +181,10 @@ class User extends Authenticatable
     {
         return $this->hasMany(Lead::class, 'ditugaskan_ke_id');
     }
+
+    /** Mengirim notifikasi reset kata sandi khusus RazenFlow. */
+    public function sendPasswordResetNotification($token): void
+    {
+        $this->notify(new \App\Notifications\ResetPasswordNotification($token));
+    }
 }

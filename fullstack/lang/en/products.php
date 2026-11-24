@@ -1,0 +1,103 @@
+<?php
+
+// Terjemahan Bahasa Inggris untuk Modul Produk & Transaksi RazenFlow
+return [
+    'meta' => [
+        'title' => 'Product Catalog & Service Solutions - PT. Razen Smart Service',
+        'description' => 'Explore the complete catalog of premium products and services of PT. Razen Smart Service. Integrated solutions for pilgrimage, fleet, operations, and business technology.',
+    ],
+    'all_products' => 'Products & Services Catalog',
+    'all_categories' => 'All Categories',
+    'all_types' => 'All Categories',
+    'catalog_subtitle' => 'Explore RazenFlow products and services.',
+    'search_placeholder' => 'Search products or services...',
+    'back_to_catalog' => 'Back to Service Catalog',
+    'available_to_order' => 'Available to Order',
+    'cost_estimate' => 'Estimated Cost / Offer Value',
+    'partner_package' => 'Partner Proposal Package',
+    'sla_response' => 'Response SLA: ≤ 24 Hours',
+    'choose_variant' => 'Package / Service Variant Options:',
+    'btn_wa' => 'Official WhatsApp Chat',
+    'btn_order' => 'Order Service Now',
+    'btn_consult' => 'Schedule Consultation',
+    'specs_title' => 'Technical Specifications & Details',
+    'related_title' => 'Related Services',
+    'no_specs' => 'Technical specifications are undergoing routine updates.',
+    'order_modal_title' => 'Service Order Form',
+    'order_modal_desc' => 'Complete your details for official payment link and order invoice generation.',
+    'consult_modal_title' => 'Schedule Consultation Meeting',
+    'consult_modal_desc' => 'Choose a date and meeting medium to consult directly with our specialists.',
+    'full_name' => 'Full Name *',
+    'phone_wa' => 'WhatsApp Number *',
+    'email' => 'Email Address *',
+    'address' => 'Delivery Address / Operation Location',
+    'notes' => 'Additional Notes',
+    'btn_cancel' => 'Cancel',
+    'btn_submit_order' => 'Proceed to Payment',
+    'btn_submit_consult' => 'Confirm Schedule',
+    'tab_specs' => 'Specifications',
+    'tab_description' => 'Description',
+    'view_detail' => 'View Details',
+    'empty_title' => 'No Products Found',
+    'empty_desc' => 'No products match the selected filter criteria.',
+    'reset_filter' => 'Reset Search Filter',
+
+    // Official Detailed Information for 5 RazenFlow Featured Products
+    'items' => [
+        'layanan-umroh-haji' => [
+            'name' => 'Umrah & Hajj Pilgrimage Services',
+            'category' => 'Travel & Pilgrimage',
+            'description' => 'Comprehensive Umrah and specialized Hajj pilgrimage programs featuring 5-star accommodations within walking distance to holy mosques in Makkah and Madinah. Complete with experienced spiritual guidance and premium flight facilities for your family.',
+            'features' => [
+                '5-star hotels with direct walking access to Masjidil Haram & Nabawi courtyards',
+                'Haramain High Speed Railway connectivity and executive air-conditioned transport',
+                'Certified muthawif spiritual guidance with thorough manasik preparation',
+                'Includes direct round-trip flights, official pilgrimage visas, and comprehensive travel insurance',
+            ],
+        ],
+        'sewa-rental-alat-berat' => [
+            'name' => 'Heavy Equipment Rental & Leasing',
+            'category' => 'Heavy Equipment & Construction',
+            'description' => 'Reliable rental and provisioning of well-maintained heavy machinery for infrastructure, mining, and civil construction projects. Each unit is backed by certified K3 operators and regular preventative maintenance to ensure on-site productivity.',
+            'features' => [
+                'Excavators, bulldozers, and dump trucks in prime operational condition ready for deployment',
+                'Operated by licensed, certified K3 professionals with extensive on-site experience',
+                'Flexible rental schemes (weekly, monthly, or long-term project contract terms)',
+                'Responsive on-site maintenance and swift spare part replacement by dedicated mechanics',
+            ],
+        ],
+        'rental-transportasi-kendaraan' => [
+            'name' => 'Commercial Vehicle Rental & Fleet',
+            'category' => 'Transportation & Logistics',
+            'description' => 'Corporate fleet leasing and commercial transport solutions featuring premium passenger vehicles and operational commercial cars. Tailored for corporate mobility, executive delegations, group travel, and reliable logistical distribution.',
+            'features' => [
+                'Diverse fleet ranging from modern MPVs and HiAce Premio vans to commercial utility vehicles',
+                'Flexible self-drive corporate leasing or chauffeured by courteous professional drivers',
+                'Comprehensive all-risk insurance coverage and 24/7 emergency roadside assistance',
+                'Strict cleanliness standards and comprehensive mechanical safety inspection before handover',
+            ],
+        ],
+        'pengembangan-aplikasi-kustom' => [
+            'name' => 'Custom Application Development',
+            'category' => 'Technology & Digital Solutions',
+            'description' => 'Custom software engineering and end-to-end development of integrated web and mobile applications (Android & iOS). Designed for public sector digital transformation (Smart Service), enterprise workflow automation, and unified business portals.',
+            'features' => [
+                'Custom scalable system architecture designed around your unique organizational workflows',
+                'Intuitive, user-friendly UI/UX design with responsive performance across all screen sizes',
+                'Secure REST API integration, data encryption, and centralized database synchronization',
+                'Post-launch maintenance warranty, routine security optimization, and dedicated technical support',
+            ],
+        ],
+        'strategi-digital-marketing' => [
+            'name' => 'Strategic Digital Marketing & Branding',
+            'category' => 'Creative Media & Branding',
+            'description' => 'Integrated digital marketing management designed to accelerate brand visibility and online revenue growth. Combining strategic social media account management, visual brand identity, targeted paid ad campaigns, and creative media production.',
+            'features' => [
+                'Monthly content calendar planning and targeted audience demographic research',
+                'Professional visual feed design and engaging 2D video/reels creative production',
+                'Data-driven paid advertisement management across Meta Ads and Google Ads platforms',
+                'Comprehensive monthly performance metric reports and actionable engagement growth reviews',
+            ],
+        ],
+    ],
+];

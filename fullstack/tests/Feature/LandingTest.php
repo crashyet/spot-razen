@@ -41,42 +41,31 @@ class LandingTest extends TestCase
         $response = $this->get(route('landing'));
 
         $response->assertStatus(200);
-        $response->assertSee('Pemasaran Lebih Mudah,');
+        $response->assertSee('Temukan Solusi Tepat');
+        $response->assertSee('untuk Kebutuhan');
+        $response->assertSee('Bisnis Anda.');
         $response->assertDontSee('Razen Ecosystem');
         $response->assertDontSee('Razen Ekosistem');
-        $response->assertSee('logo-marquee');
-        $response->assertSee('Operasional Bisnis Lebih Terarah');
-        $response->assertSee('Produk & Layanan', false);
-        $response->assertSee('Layanan Umroh & Haji');
-        $response->assertSee('Sewa & Rental Alat Berat');
-        $response->assertSee('Rental & Transportasi Kendaraan');
-        $response->assertSee('Manajemen Fasilitas & Gedung');
-        $response->assertSee('Layanan Kebersihan Komersial');
-        $response->assertSee('Pengadaan & Dukungan Perangkat IT');
-        $response->assertSee('Kolaborasi terpercaya bersama institusi pemerintah');
-        $response->assertSee('Komitmen Mutu Layanan dan Perlindungan Aset Informasi');
+        $response->assertSee('skyshi-marquee-track');
+        $response->assertSee('Operasional Bisnis');
+        $response->assertSee('Produk &amp; Layanan', false);
+        $response->assertSee('Layanan Umroh &amp; Haji', false);
+        $response->assertSee('Kepercayaan Mitra');
         $response->assertSee(route('landing.produk.show', $product->slug));
-
-        // Pastikan FAQ dan Kontak tidak lagi tampil di Beranda
-        $response->assertDontSee('Pertanyaan yang Sering Diajukan');
-        $response->assertDontSee('Apa itu Smart Service dan bagaimana cara kerjanya?');
-        $response->assertDontSee('Komunikasi Lancar, Solusi Terintegrasi.');
     }
 
-    /** Pengunjung dapat mengakses halaman Hubungi Kami tersendiri dengan konten kontak lengkap. */
+    /** Pengunjung yang mengakses route kontak lama dialihkan 301 ke section Hubungi Kami di Landing Page. */
     public function test_guest_can_visit_contact_page(): void
     {
         $response = $this->get(route('landing.kontak'));
 
-        $response->assertStatus(200);
-        $response->assertSee('HUBUNGI KAMI');
-        $response->assertSee('Komunikasi Lancar, Solusi Terintegrasi.');
-        $response->assertSee('INFORMASI KONTAK');
-        $response->assertSee('Layanan Dukungan & Kemitraan', false);
-        $response->assertSee('Kantor Operasional');
-        $response->assertSee('Surel Bantuan');
-        $response->assertSee('Hubungi Kami');
-        $response->assertSee(route('landing.kontak.store'));
+        $response->assertStatus(301);
+        $response->assertRedirect(route('landing') . '#hubungi-kami');
+
+        $follow = $this->followRedirects($response);
+        $follow->assertStatus(200);
+        $follow->assertSee('hubungi-kami');
+        $follow->assertSee(route('landing.kontak.store'));
     }
 
     /** Pengunjung dapat melihat halaman detail publik produk aktif. */
@@ -176,5 +165,39 @@ class LandingTest extends TestCase
         $response->assertSee('https://linkedin.com');
         $response->assertSee('https://instagram.com');
         $response->assertSee('PT. Razen Smart Service. Seluruh hak cipta dilindungi.');
+    }
+
+    /** Language switcher dapat beralih ke Bahasa Inggris dan menampilkan konten EN. */
+    public function test_language_switcher_toggles_to_english(): void
+    {
+        $response = $this->get('/lang/en');
+
+        $response->assertRedirect();
+        $response->assertSessionHas('locale', 'en');
+        $response->assertCookie('locale', 'en');
+
+        $follow = $this->withSession(['locale' => 'en'])->get(route('landing'));
+        $follow->assertStatus(200);
+        $follow->assertSee('Sign In');
+        $follow->assertSee('Explore Solutions');
+        $follow->assertSee('images/flags/en.svg');
+        $follow->assertSee('EN');
+    }
+
+    /** Language switcher dapat beralih kembali ke Bahasa Indonesia dan menampilkan konten ID. */
+    public function test_language_switcher_toggles_to_indonesian(): void
+    {
+        $response = $this->withSession(['locale' => 'en'])->get('/lang/id');
+
+        $response->assertRedirect();
+        $response->assertSessionHas('locale', 'id');
+        $response->assertCookie('locale', 'id');
+
+        $follow = $this->withSession(['locale' => 'id'])->get(route('landing'));
+        $follow->assertStatus(200);
+        $follow->assertSee('Masuk');
+        $follow->assertSee('Jelajahi Solusi');
+        $follow->assertSee('images/flags/id.svg');
+        $follow->assertSee('ID');
     }
 }

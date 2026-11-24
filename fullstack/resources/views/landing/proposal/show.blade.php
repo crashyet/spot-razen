@@ -223,9 +223,8 @@
                                 <textarea name="catatan" id="catatan" rows="2" class="w-full text-xs rounded-xl border-slate-200 focus:border-teal-500 focus:ring-teal-500 placeholder-slate-400" placeholder="Contoh: Lampirkan tanda tangan atas nama PT Maju Bersama"></textarea>
                             </div>
 
-                            <button type="submit" id="btn-setujui-proposal" class="w-full py-3 px-4 bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white font-bold text-sm rounded-xl shadow-md shadow-teal-600/20 transition-all flex items-center justify-center space-x-2">
+                            <button type="submit" id="btn-setujui-proposal" class="w-full py-3 px-4 bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white font-bold text-sm rounded-xl shadow-md shadow-teal-600/20 transition-all flex items-center justify-center text-center">
                                 <span>Setujui & Bayar via Duitku</span>
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
                             </button>
 
                             <div class="flex items-center justify-center space-x-2 text-[11px] text-slate-400 pt-2">

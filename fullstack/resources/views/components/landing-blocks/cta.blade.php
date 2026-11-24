@@ -1,7 +1,7 @@
 @php
     $textMuted = $isDark ? 'text-slate-200' : 'text-slate-600';
     $btnClass = $isDark ? 'bg-white text-[#1D2F8C] hover:bg-slate-100' : 'bg-[#1D2F8C] text-white hover:bg-[#17266F]';
-    $targetUrl = !empty($b['tautan_tombol']) ? $b['tautan_tombol'] : (($template && $template->product) ? route('landing.produk.show', $template->product->slug) : route('landing.kontak'));
+    $targetUrl = !empty($b['tautan_tombol']) ? $b['tautan_tombol'] : (($template && $template->product) ? route('landing.produk.show', $template->product->slug) : route('landing') . '#hubungi-kami');
     $btnLabel = !empty($b['teks_tombol']) ? $b['teks_tombol'] : ($template->ajakan_bertindak ?? 'Daftar Sekarang');
 @endphp
 

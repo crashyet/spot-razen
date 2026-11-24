@@ -7,13 +7,13 @@ use App\Http\Controllers\Api\WhatsAppWebhookController;
 use App\Http\Controllers\Api\DuitkuCallbackController;
 use Illuminate\Support\Facades\Route;
 
-// Halaman Publik & Transaksi Produk (LP-04, OP-01, R02, R05)
+// Pengalihan bahasa aktif aplikasi (ID / EN) dengan validasi ketat
 Route::get('/lang/{locale}', function (string $locale) {
     if (in_array($locale, ['id', 'en'], true)) {
         session(['locale' => $locale]);
         cookie()->queue(cookie('locale', $locale, 60 * 24 * 365, null, null, false, false));
     }
-    return redirect()->back();
+    return redirect()->back(fallback: route('landing'));
 })->name('locale.switch');
 
 Route::get('/', [LandingController::class, 'index'])->name('landing');
@@ -90,6 +90,17 @@ Route::post('/keamanan/two-factor/reset-pending', [\App\Http\Controllers\Auth\Tw
 
 Route::middleware('guest')->group(function () {
     Route::post('/login', [LoginController::class, 'login'])->name('login.store');
+
+    // Alur Lupa Kata Sandi & Pengaturan Ulang Kata Sandi
+    Route::get('/forgot-password', [\App\Http\Controllers\Auth\ForgotPasswordController::class, 'showLinkRequestForm'])->name('password.request');
+    Route::post('/forgot-password', [\App\Http\Controllers\Auth\ForgotPasswordController::class, 'sendResetLinkEmail'])
+        ->middleware('throttle:6,1')
+        ->name('password.email');
+
+    Route::get('/reset-password/{token}', [\App\Http\Controllers\Auth\ResetPasswordController::class, 'showResetForm'])->name('password.reset');
+    Route::post('/reset-password', [\App\Http\Controllers\Auth\ResetPasswordController::class, 'reset'])
+        ->middleware('throttle:10,1')
+        ->name('password.update');
 });
 
 // Sesi Pengguna Terautentikasi

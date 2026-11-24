@@ -139,7 +139,88 @@ class ProdukLayananSeeder extends Seeder
             ]
         );
 
-        // 6. Template Pemasaran Demo untuk Desainer Konten & Pengujian LP
+        // 6. Kategori Tambahan Resmi Ekosistem Razen
+        $tipeTeknologi = ProductType::firstOrCreate(
+            ['slug' => 'teknologi-solusi-digital'],
+            [
+                'nama' => 'Teknologi & Solusi Digital',
+                'deskripsi' => 'Pengembangan perangkat lunak kustom, sistem pemerintahan Smart Service, website profil, dan aplikasi mobile.',
+                'apakah_aktif' => true,
+            ]
+        );
+
+        $tipeKreatif = ProductType::firstOrCreate(
+            ['slug' => 'media-kreatif-branding'],
+            [
+                'nama' => 'Media Kreatif & Branding',
+                'deskripsi' => 'Manajemen media sosial bisnis, identitas merek, kampanye iklan digital, dan produksi video konten kreatif.',
+                'apakah_aktif' => true,
+            ]
+        );
+
+        // 7. Produk 4: Pengembangan Aplikasi Kustom (Divisi Razen Teknologi)
+        $p4 = Product::firstOrCreate(
+            ['merek_id' => $brand->id, 'slug' => 'pengembangan-aplikasi-kustom'],
+            [
+                'tipe_produk_id' => $tipeTeknologi->id,
+                'nama' => 'Pengembangan Aplikasi Kustom',
+                'deskripsi' => 'Layanan perancangan dan rekayasa perangkat lunak kustom berbasis website dan mobile apps (Android & iOS) yang terintegrasi untuk otomatisasi alur bisnis, sistem instansi pemerintahan, dan portal usaha.',
+                'target_pasar' => 'Instansi pemerintah daerah, korporasi swasta, BUMDes, startup, dan pelaku UMKM berkembang.',
+                'wilayah_layanan' => 'Nasional & Internasional.',
+                'status' => 'active',
+            ]
+        );
+
+        ProductVariant::firstOrCreate(
+            ['produk_id' => $p4->id, 'nama' => 'Paket Pembuatan Website Profil Bisnis & CMS'],
+            [
+                'harga' => 3500000,
+                'status' => 'available',
+                'syarat_khusus' => 'Desain responsif modern, domain & hosting 1 tahun, integrasi WhatsApp, dan panel CMS mandiri.',
+            ]
+        );
+
+        ProductVariant::firstOrCreate(
+            ['produk_id' => $p4->id, 'nama' => 'Aplikasi Kustom Web & Mobile Enterprise'],
+            [
+                'harga' => 15000000,
+                'status' => 'available',
+                'syarat_khusus' => 'Arsitektur scalable terintegrasi REST API, database terpusat, dashboard analitik, dan pemeliharaan teknis berkala.',
+            ]
+        );
+
+        // 8. Produk 5: Strategi Digital Marketing (Divisi Razen Studio)
+        $p5 = Product::firstOrCreate(
+            ['merek_id' => $brand->id, 'slug' => 'strategi-digital-marketing'],
+            [
+                'tipe_produk_id' => $tipeKreatif->id,
+                'nama' => 'Strategi Digital Marketing',
+                'deskripsi' => 'Pengelolaan strategi pemasaran digital terpadu untuk mengakselerasi pertumbuhan brand dan konversi penjualan online melalui manajemen media sosial profesional, identitas merek, dan iklan tertarget.',
+                'target_pasar' => 'Brand retail, pemilik bisnis online, UMKM, perusahaan korporat, dan penyedia jasa profesional.',
+                'wilayah_layanan' => 'Nasional.',
+                'status' => 'active',
+            ]
+        );
+
+        ProductVariant::firstOrCreate(
+            ['produk_id' => $p5->id, 'nama' => 'Paket Silver Manajemen Sosmed Bulanan'],
+            [
+                'harga' => 1000000,
+                'status' => 'available',
+                'syarat_khusus' => '15 konten feed & reels bulanan, riset audiens & hashtag, copywriting persuasif, serta laporan performa berkala.',
+            ]
+        );
+
+        ProductVariant::firstOrCreate(
+            ['produk_id' => $p5->id, 'nama' => 'Paket Gold Manajemen Sosmed & Iklan Komprehensif'],
+            [
+                'harga' => 2380000,
+                'status' => 'available',
+                'syarat_khusus' => '30 konten visual kreatif, manajemen interaksi audiens, optimasi profil, setup kampanye Meta/Google Ads, dan evaluasi bulanan.',
+            ]
+        );
+
+        // 9. Template Pemasaran Demo untuk Desainer Konten & Pengujian LP
         $desainer = User::where('role', Role::DESAINER_KONTEN->value)->first();
         MarketingTemplate::firstOrCreate(
             ['slug' => 'landing-page-umroh-vip-2026'],
