@@ -314,7 +314,7 @@ class OutboundGateway
 
         // 2. Eksekusi Pengiriman Berdasarkan Saluran
         if ($channel === 'whatsapp') {
-            $phone = $lead->telepon_ternormalisasi ?: ContactNormalizer::normalizePhone($lead->telepon);
+            $phone = $options['target_jid'] ?? ($lead->telepon_ternormalisasi ?: ContactNormalizer::normalizePhone($lead->telepon));
             $instance = $options['instance'] ?? config('services.wa_service.default_instance', 'razen_main');
 
             // AK-08: Mode Sandbox Eksplisit
@@ -453,7 +453,7 @@ class OutboundGateway
         }
 
         if ($channel === 'whatsapp') {
-            $phone = $lead->telepon_ternormalisasi ?: ContactNormalizer::normalizePhone($lead->telepon);
+            $phone = $options['target_jid'] ?? ($lead->telepon_ternormalisasi ?: ContactNormalizer::normalizePhone($lead->telepon));
             $instance = $options['instance'] ?? config('services.wa_service.default_instance', 'razen_main');
             $fileName = $options['file_name'] ?? 'dokumen.pdf';
             $mediaType = $options['media_type'] ?? 'document';
