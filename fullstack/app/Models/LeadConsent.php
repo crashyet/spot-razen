@@ -102,7 +102,7 @@ class LeadConsent extends Model
 
     public function getEffectiveAtAttribute()
     {
-        return $this->attributes['diperoleh_pada'] ?? null;
+        return $this->diperoleh_pada;
     }
 
     /** Relasi ke model Brand pemilik data. */
