@@ -9,7 +9,7 @@ use App\Models\LeadBusiness;
 use App\Models\LeadDiscoveryCandidate;
 use App\Models\LeadSource;
 use App\Services\LeadDiscovery\Providers\GooglePlacesProvider;
-use App\Services\LeadDiscovery\Providers\MockB2BDirectoryProvider;
+use App\Services\LeadDiscovery\Providers\SerperPlacesProvider;
 use App\Support\ContactNormalizer;
 use App\Support\DuplicateDetector;
 use Illuminate\Support\Facades\DB;
@@ -29,10 +29,10 @@ class LeadDiscoveryManager
 
     public function __construct()
     {
-        $this->defaultProvider = config('services.lead_discovery.default', 'mock_directory');
+        $this->defaultProvider = config('services.lead_discovery.default', 'serper');
 
-        // Daftarkan penyedia bawaan
-        $this->registerProvider(new MockB2BDirectoryProvider());
+        // Daftarkan penyedia bawaan: Serper.dev Google Maps sebagai penyedia utama dan Google Places
+        $this->registerProvider(new SerperPlacesProvider());
         $this->registerProvider(new GooglePlacesProvider());
     }
 
@@ -48,8 +48,8 @@ class LeadDiscoveryManager
         $target = $name ?: $this->defaultProvider;
 
         if (!isset($this->providers[$target])) {
-            // Fallback ke mock jika provider yang diminta tidak tersedia
-            return $this->providers['mock_directory'];
+            // Fallback ke Serper atau Google Places jika provider yang diminta tidak tersedia
+            return $this->providers['serper'] ?? ($this->providers['google_places'] ?? reset($this->providers));
         }
 
         return $this->providers[$target];
