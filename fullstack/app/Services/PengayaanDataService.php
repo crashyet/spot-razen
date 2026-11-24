@@ -74,14 +74,12 @@ class PengayaanDataService
             $socialMedia['instagram_search'] = "https://instagram.com/" . str_replace('-', '', $slug);
         }
 
-        // Tentukan skala usaha jika belum ditentukan
+        // Tentukan skala usaha hanya jika terdeteksi dari hasil ekstraksi web
         $derivedScale = $business->skala;
-        if (empty($derivedScale)) {
-            if ($estimatedSize && (str_contains(strtolower($estimatedSize), 'cabang') || preg_match('/\b[5-9]\d{2,}\b/', $estimatedSize))) {
+        if (empty($derivedScale) && $estimatedSize) {
+            if (str_contains(strtolower($estimatedSize), 'cabang') || preg_match('/\b[5-9]\d{2,}\b/', $estimatedSize)) {
                 $derivedScale = 'besar';
-            } elseif ($estimatedSize && preg_match('/\b(?:5[0-9]|[6-9]\d|1\d{2})\b/', $estimatedSize)) {
-                $derivedScale = 'menengah';
-            } else {
+            } elseif (preg_match('/\b(?:5[0-9]|[6-9]\d|1\d{2})\b/', $estimatedSize)) {
                 $derivedScale = 'menengah';
             }
         }
@@ -89,25 +87,20 @@ class PengayaanDataService
         // 3. Lindungi bidang manual agar tidak tertimpa (Aturan SRS SG-03)
         $updates = [];
 
-        if (!$business->isManuallyFilled('skala') && empty($business->skala)) {
+        if (!$business->isManuallyFilled('skala') && empty($business->skala) && !empty($derivedScale)) {
             $updates['skala'] = $derivedScale;
             $enrichedFields[] = 'skala';
         }
 
-        if (!$business->isManuallyFilled('kategori_industri') && empty($business->kategori_industri)) {
-            $updates['kategori_industri'] = 'Umum / Korporat';
-            $enrichedFields[] = 'kategori_industri';
-        }
-
-        // 4. Susun payload metadata pengayaan
+        // 4. Susun payload metadata pengayaan riil (tanpa estimasi semu)
         $enrichmentMetadata = [
             'sumber' => 'public_web_and_directory',
             'tanggal' => now()->toIso8601String(),
             'media_sosial' => $socialMedia,
-            'jam_operasional' => $operatingHours ?: 'Senin - Jumat: 08:30 - 17:00 WIB',
-            'perkiraan_ukuran' => $estimatedSize ?: 'Menengah (15-50 Karyawan)',
+            'jam_operasional' => $operatingHours ?: null,
+            'perkiraan_ukuran' => $estimatedSize ?: null,
             'cabang' => $branches,
-            'status' => 'diperkaya',
+            'status' => !empty($enrichedFields) || !empty($socialMedia) ? 'diperkaya' : 'tidak_ditemukan',
         ];
 
         $updates['data_pengayaan'] = $enrichmentMetadata;

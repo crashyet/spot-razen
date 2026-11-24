@@ -6,7 +6,7 @@
     title="Tambah Master Produk Baru"
     description="Definisikan nama produk, alokasi brand, dan kategori layanannya."
     size="3xl"
-    :autoOpen="$errors->any() && old('_action') === 'create_product'"
+    :autoOpen="request('action') === 'create' || ($errors->any() && old('_action') === 'create_product')"
 >
     <form method="POST" action="{{ route('manajer_pemasaran.produk.store') }}" class="space-y-4">
         @csrf
@@ -23,7 +23,7 @@
             title="Ubah Produk — {{ $prodItem->name }}"
             description="Perbarui informasi identitas produk, kategori tipe, dan target pasarnya."
             size="3xl"
-            :autoOpen="$errors->any() && old('_action') === 'edit_product' && old('_edit_slug') === $prodItem->slug"
+            :autoOpen="(request('action') === 'edit' && request('edit_slug') === $prodItem->slug) || ($errors->any() && old('_action') === 'edit_product' && old('_edit_slug') === $prodItem->slug)"
         >
             <form method="POST" action="{{ route('manajer_pemasaran.produk.update', $prodItem->slug) }}" class="space-y-4">
                 @csrf

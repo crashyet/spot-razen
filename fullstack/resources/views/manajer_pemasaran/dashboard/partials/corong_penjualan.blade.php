@@ -1,14 +1,14 @@
 <div class="bg-white rounded-xl border border-slate-200 p-4 sm:p-5 shadow-xs">
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-100 pb-3">
         <div>
-            <h3 class="text-xs sm:text-sm font-bold text-slate-900">Analitik Corong Konversi Penjualan</h3>
+            <h3 class="text-xs sm:text-sm font-bold text-slate-900">{{ __('modules.marketing.sales_funnel_analytics') }}</h3>
             <p class="text-[11px] text-slate-500 mt-0.5">
-                Alur perjalanan prospek dari tahap awal hingga deal dimenangkan. Klik tahapan untuk membuka daftar prospek terkait.
+                {{ __('modules.marketing.funnel_desc') }}
             </p>
         </div>
         <div class="flex items-center gap-2">
             <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-blue-50 text-[#1D2F8C] border border-blue-200">
-                5 Tahapan Terstruktur
+                5 Stages
             </span>
         </div>
     </div>

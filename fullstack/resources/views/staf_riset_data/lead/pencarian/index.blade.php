@@ -79,7 +79,7 @@
                 <svg class="h-5 w-5 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                 </svg>
-                Pencarian Bisnis Baru (Google Places / Direktori B2B)
+                Pencarian Bisnis Baru (Google Maps & Places API)
             </h3>
             <p class="text-xs text-slate-500 mt-1">
                 Pencarian tempat publik bisnis berdasarkan izin data sah. Hasil pencarian akan masuk ke antrean tinjau sebelum dipindahkan ke database prospek utama (LD-01, UU PDP).
@@ -90,8 +90,15 @@
             @csrf
             <div class="md:col-span-4">
                 <label class="block text-xs font-medium text-slate-700 mb-1">Kata Kunci Bisnis / Industri <span class="text-rose-500">*</span></label>
-                <input type="text" name="query" value="{{ old('query', 'Kontraktor') }}" placeholder="Cth: Kontraktor, Travel Umroh, Klinik..." required
+                <input type="text" name="query" id="search_query" value="{{ old('query', 'Perusahaan Teknologi') }}" placeholder="Cth: Perusahaan Teknologi, Software House, Klinik..." required
                     class="w-full rounded-lg border-slate-300 text-sm focus:border-indigo-500 focus:ring-indigo-500 shadow-xs">
+                <div class="mt-1 flex flex-wrap items-center gap-1.5 text-[11px] text-slate-500">
+                    <span class="font-medium text-slate-600">Saran:</span>
+                    <button type="button" onclick="document.getElementById('search_query').value='Perusahaan Teknologi'" class="text-indigo-600 hover:underline">Perusahaan Teknologi</button> &bull;
+                    <button type="button" onclick="document.getElementById('search_query').value='Software House'" class="text-indigo-600 hover:underline">Software House</button> &bull;
+                    <button type="button" onclick="document.getElementById('search_query').value='Konsultan IT'" class="text-indigo-600 hover:underline">Konsultan IT</button> &bull;
+                    <button type="button" onclick="document.getElementById('search_query').value='Klinik Gigi'" class="text-indigo-600 hover:underline">Klinik Gigi</button>
+                </div>
             </div>
 
             <div class="md:col-span-3">
@@ -104,7 +111,7 @@
                 <label class="block text-xs font-medium text-slate-700 mb-1">Penyedia Data</label>
                 <select name="provider" class="w-full rounded-lg border-slate-300 text-sm focus:border-indigo-500 focus:ring-indigo-500 shadow-xs">
                     @foreach ($providers as $prov)
-                        <option value="{{ $prov['identifier'] }}">{{ $prov['display_name'] }}</option>
+                        <option value="{{ $prov['identifier'] }}" {{ $prov['identifier'] === 'serper' ? 'selected' : '' }}>{{ $prov['display_name'] }}</option>
                     @endforeach
                 </select>
             </div>
@@ -119,11 +126,11 @@
             </div>
 
             <div class="md:col-span-2 flex items-end">
-                <button type="submit" class="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-xs hover:bg-indigo-700 transition">
+                <button type="submit" class="w-fit inline-flex items-center justify-center gap-2 rounded-xl bg-[#1D2F8C] px-4 py-2.5 text-xs sm:text-sm font-semibold text-white shadow-xs hover:bg-[#17266F] transition whitespace-nowrap cursor-pointer">
                     <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                     </svg>
-                    Cari Bisnis
+                    <span>Cari Bisnis</span>
                 </button>
             </div>
         </form>
@@ -165,7 +172,7 @@
                     <label class="block text-xs font-semibold text-slate-700 mb-1">Penyedia</label>
                     <select name="penyedia" class="w-full rounded-lg border-slate-300 text-xs focus:ring-purple-500 focus:border-purple-500 shadow-xs">
                         @foreach ($providers as $prov)
-                            <option value="{{ $prov['identifier'] ?? ($prov['id'] ?? '') }}">{{ $prov['display_name'] }}</option>
+                            <option value="{{ $prov['identifier'] ?? ($prov['id'] ?? '') }}" {{ ($prov['identifier'] ?? '') === 'serper' ? 'selected' : '' }}>{{ $prov['display_name'] }}</option>
                         @endforeach
                     </select>
                 </div>

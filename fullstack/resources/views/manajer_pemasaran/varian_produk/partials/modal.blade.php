@@ -6,7 +6,7 @@
     title="Tambah Varian / Paket Baru"
     description="Produk: {{ $product->name }} (Brand: {{ $product->brand->name ?? '—' }})"
     size="3xl"
-    :autoOpen="$errors->any() && old('_action') === 'create_varian'"
+    :autoOpen="request('action') === 'create' || ($errors->any() && old('_action') === 'create_varian')"
 >
     <form action="{{ route('manajer_pemasaran.produk.varian.store', $product) }}" method="POST">
         <input type="hidden" name="_action" value="create_varian">
@@ -21,7 +21,7 @@
         title="Ubah Varian — {{ $variantItem->name }}"
         description="Produk: {{ $product->name }} (SKU: {{ $variantItem->sku }})"
         size="3xl"
-        :autoOpen="$errors->any() && old('_action') === 'edit_varian' && (string)old('_edit_variant_id') === (string)$variantItem->id"
+        :autoOpen="(request('action') === 'edit' && request('edit_id') == $variantItem->id) || ($errors->any() && old('_action') === 'edit_varian' && (string)old('_edit_variant_id') === (string)$variantItem->id)"
     >
         <form action="{{ route('manajer_pemasaran.produk.varian.update', [$product, $variantItem]) }}" method="POST">
             @method('PUT')

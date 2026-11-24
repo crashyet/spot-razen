@@ -55,4 +55,27 @@ class NotifikasiController extends Controller
 
         return back()->with('status', 'Semua notifikasi berhasil ditandai dibaca.');
     }
+
+    /** Membuka notifikasi, menandai sebagai dibaca, dan mengarahkan ke target tautan. */
+    public function open(Request $request, string $id): RedirectResponse
+    {
+        $user = $request->user();
+        $notification = $user->notifications()->where('id', $id)->first();
+
+        if (! $notification) {
+            return redirect()->route('notifikasi.index');
+        }
+
+        if (is_null($notification->read_at)) {
+            $notification->markAsRead();
+        }
+
+        $tautan = $notification->data['tautan'] ?? null;
+
+        if ($tautan && (str_starts_with($tautan, '/') || filter_var($tautan, FILTER_VALIDATE_URL))) {
+            return redirect($tautan);
+        }
+
+        return redirect()->route('notifikasi.index');
+    }
 }

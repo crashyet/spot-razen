@@ -4,12 +4,12 @@
         <table class="w-full text-left text-xs sm:text-sm text-[#0F172A]">
             <thead class="bg-[#F8FAFC] border-b border-[#E2E8F0] text-[11px] font-bold uppercase tracking-wider text-[#64748B]">
                 <tr>
-                    <th class="px-4 py-3">Tipe Kanal</th>
-                    <th class="px-4 py-3">Identifier Kontak</th>
-                    <th class="px-4 py-3">Alasan Pemblokiran</th>
+                    <th class="px-4 py-3">{{ __('modules.blocklist.col_type') }}</th>
+                    <th class="px-4 py-3">{{ __('modules.blocklist.col_value') }}</th>
+                    <th class="px-4 py-3">{{ __('modules.blocklist.col_reason') }}</th>
                     <th class="px-4 py-3">Sumber Data</th>
-                    <th class="px-4 py-3">Ditambahkan Oleh</th>
-                    <th class="px-4 py-3 text-right">Aksi</th>
+                    <th class="px-4 py-3">{{ __('modules.blocklist.col_blocked_by') }}</th>
+                    <th class="px-4 py-3 text-right">{{ __('dashboard.table_actions') }}</th>
                 </tr>
             </thead>
             <tbody class="divide-y divide-[#E2E8F0]">
@@ -34,23 +34,23 @@
                             {{ $block->identifier }}
                         </td>
                         <td class="px-4 py-3 text-xs text-[#64748B]">
-                            {{ $block->reason ?: 'Tidak ada alasan khusus.' }}
+                            {{ $block->reason ?: '-' }}
                         </td>
                         <td class="px-4 py-3 text-xs text-[#64748B]">
                             {{ $block->source }}
                         </td>
                         <td class="px-4 py-3 text-xs text-[#64748B]">
-                            {{ $block->creator ? $block->creator->name : 'Sistem' }}
+                            {{ $block->creator ? $block->creator->name : 'System' }}
                         </td>
                         <td class="px-4 py-3 text-right">
-                            <form method="POST" action="{{ route('super_admin.daftar_blokir.destroy', $block) }}" class="inline" data-confirm="Hapus identifier ini dari daftar pemblokiran global? Kontak akan dapat dihubungi kembali jika memiliki izin sah.">
+                            <form method="POST" action="{{ route('super_admin.daftar_blokir.destroy', $block) }}" class="inline" data-confirm="{{ __('modules.blocklist.unblock_confirm') }}">
                                 @csrf
                                 @method('DELETE')
                                 <button
                                     type="submit"
                                     class="px-2.5 py-1 text-xs font-medium rounded-lg text-rose-600 hover:bg-rose-50 border border-[#E2E8F0] transition-colors cursor-pointer"
                                 >
-                                    Hapus
+                                    {{ __('modules.blocklist.unblock') }}
                                 </button>
                             </form>
                         </td>
@@ -58,7 +58,7 @@
                 @empty
                     <tr>
                         <td colspan="6" class="px-4 py-10 text-center text-[#64748B]">
-                            Belum ada entitas kontak yang diblokir secara global.
+                            {{ __('modules.blocklist.empty_desc') }}
                         </td>
                     </tr>
                 @endforelse

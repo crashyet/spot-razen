@@ -26,7 +26,7 @@
         </div>
         <div class="flex items-center gap-2">
             <a
-                href="{{ route('super_admin.brand.edit', $brand->slug) }}"
+                href="{{ route('super_admin.brand.index', ['action' => 'edit', 'edit_slug' => $brand->slug]) }}"
                 class="px-3.5 py-1.5 rounded-lg bg-[#1D2F8C] text-white text-xs font-semibold hover:bg-[#17266F] transition-colors"
             >
                 Ubah Brand

@@ -39,6 +39,8 @@ class BroadcastController extends Controller
 
         $campaigns = $query->paginate(10)->withQueryString();
         $brands = $user->accessibleBrands()->orderBy('nama')->get();
+        $segments = Segment::whereIn('merek_id', $brands->pluck('id'))->where('apakah_aktif', true)->get();
+        $templates = MarketingTemplate::whereIn('merek_id', $brands->pluck('id'))->where('status', 'aktif')->get();
 
         $stats = [
             'total_kampanye' => BroadcastCampaign::whereIn('merek_id', $accessibleBrandIds)->count(),
@@ -48,20 +50,13 @@ class BroadcastController extends Controller
             'kesehatan_nomor' => app(BroadcastWarmupService::class)->getKesehatanNomor(),
         ];
 
-        return view('manajer_pemasaran.broadcast.index', compact('campaigns', 'brands', 'stats'));
+        return view('manajer_pemasaran.broadcast.index', compact('campaigns', 'brands', 'stats', 'segments', 'templates'));
     }
 
-    /** Menampilkan formulir pembuatan kampanye broadcast baru. */
-    public function create(Request $request): View
+    /** Menampilkan formulir pembuatan kampanye broadcast (dialihkan ke modal terpadu). */
+    public function create(Request $request): RedirectResponse
     {
-        $user = $request->user();
-        $brands = $user->accessibleBrands()->orderBy('nama')->get();
-        $segments = Segment::whereIn('merek_id', $brands->pluck('id'))->where('apakah_aktif', true)->get();
-        $templates = MarketingTemplate::whereIn('merek_id', $brands->pluck('id'))
-            ->where('status', 'aktif')
-            ->get();
-
-        return view('manajer_pemasaran.broadcast.create', compact('brands', 'segments', 'templates'));
+        return redirect()->route('manajer_pemasaran.broadcast.index', ['action' => 'create']);
     }
 
     /** Menyimpan kampanye broadcast baru dan menyaring penerima awal (BC-03). */

@@ -19,5 +19,8 @@
 
     {{-- 3. Tabel Data Riset --}}
     @include('staf_riset_data.riset.partials.table')
+
+    {{-- 4. Modal Tambah & Ubah Riset --}}
+    @include('staf_riset_data.riset.partials.modal')
 </div>
 @endsection

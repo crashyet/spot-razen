@@ -21,4 +21,7 @@
 
     {{-- Kategori Partial: Modal Proposal Massal --}}
     @include('staf_cs_sales.proposal.partials.modal_massal')
+
+    {{-- Kategori Partial: Modal Tambah & Ubah Proposal --}}
+    @include('staf_cs_sales.proposal.partials.modal')
 @endsection

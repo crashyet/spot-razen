@@ -40,10 +40,10 @@
         <div class="flex items-center gap-2.5">
             @if ($research->isEditable())
                 <a
-                    href="{{ route('staf_riset_data.riset.edit', $research) }}"
+                    href="{{ route('staf_riset_data.riset.index', ['action' => 'edit', 'edit_id' => $research->id]) }}"
                     class="px-4 py-2 bg-[#EAF0FF] hover:bg-[#D6E4FF] text-[#1D2F8C] text-xs sm:text-sm font-semibold rounded-xl transition-colors"
                 >
-                    Edit Analisis
+                    {{ __('dashboard.edit') }}
                 </a>
 
                 <form method="POST" action="{{ route('staf_riset_data.riset.submit', $research) }}" data-confirm="Apakah Anda yakin data analisis dan rujukan bukti fakta sudah lengkap untuk diajukan ke manajer?">

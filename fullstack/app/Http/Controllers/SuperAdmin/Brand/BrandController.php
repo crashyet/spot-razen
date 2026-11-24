@@ -43,12 +43,10 @@ class BrandController extends Controller
         return view('super_admin.brand.index', compact('brands', 'totalBrands', 'activeBrands', 'users'));
     }
 
-    /** Menampilkan formulir pendaftaran brand baru. */
-    public function create(): View
+    /** Menampilkan formulir pendaftaran brand baru (dialihkan ke modal pada indeks). */
+    public function create(): RedirectResponse
     {
-        $users = User::where('is_active', true)->orderBy('name')->get();
-
-        return view('super_admin.brand.create', compact('users'));
+        return redirect()->route('super_admin.brand.index', ['action' => 'create']);
     }
 
     /** Menyimpan data brand baru dengan slug otomatis dan penanganan logo aman. */
@@ -118,13 +116,10 @@ class BrandController extends Controller
         return view('super_admin.brand.show', compact('brand', 'auditLogs'));
     }
 
-    /** Menampilkan formulir pengubahan informasi brand. */
-    public function edit(Brand $brand): View
+    /** Menampilkan formulir pengubahan informasi brand (dialihkan ke modal pada indeks). */
+    public function edit(Brand $brand): RedirectResponse
     {
-        $brand->load('users');
-        $users = User::where('is_active', true)->orderBy('name')->get();
-
-        return view('super_admin.brand.edit', compact('brand', 'users'));
+        return redirect()->route('super_admin.brand.index', ['action' => 'edit', 'edit_slug' => $brand->slug]);
     }
 
     /** Memperbarui informasi brand dan penugasan akses pengguna. */

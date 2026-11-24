@@ -60,13 +60,13 @@ export const initSidebarAccordion = () => {
         const titleText = btn.getAttribute('data-tooltip') || btn.querySelector('.sidebar-text')?.textContent?.trim() || '';
 
         // Bangun isi flyout popover
-        let html = `<div class="px-3 py-2 border-b border-[#E2E8F0] font-semibold text-xs text-[#0F172A]">${titleText}</div>`;
+        let html = `<div class="px-3.5 py-2.5 border-b border-[#E2E8F0] font-semibold text-[13px] sm:text-[14px] text-[#0F172A]">${titleText}</div>`;
         html += `<div class="py-1 space-y-0.5">`;
         const links = submenu.querySelectorAll('.sidebar-subnav-item');
         links.forEach((link) => {
             const isActive = link.classList.contains('font-semibold') || link.getAttribute('data-active') === 'true';
             const activeClass = isActive ? 'bg-[#EAF0FF] text-[#1D2F8C] font-semibold' : 'text-[#64748B] hover:bg-slate-50 hover:text-[#0F172A] font-medium';
-            html += `<a href="${link.getAttribute('href')}" class="flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs transition-colors ${activeClass}">
+            html += `<a href="${link.getAttribute('href')}" class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] sm:text-[14px] transition-colors ${activeClass}">
                 <span class="h-1.5 w-1.5 rounded-full shrink-0 ${isActive ? 'bg-[#1D2F8C]' : 'bg-[#CBD5E1]'}"></span>
                 <span>${link.textContent.trim()}</span>
             </a>`;

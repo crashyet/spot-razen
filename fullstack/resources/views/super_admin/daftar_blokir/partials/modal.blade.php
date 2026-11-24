@@ -1,8 +1,8 @@
 {{-- Modal tambah entri pemblokiran global dengan backdrop blur --}}
 <x-modal
     id="modal-tambah-blokir"
-    title="Tambah Entri Pemblokiran Global"
-    description="Kontak yang diblokir otomatis dikecualikan dari seluruh komunikasi pemasaran di semua brand."
+    :title="__('modules.blocklist.add_entry')"
+    :description="__('modules.blocklist.subtitle')"
     size="lg"
     :autoOpen="$errors->any() && old('_action') === 'create_block'"
 >

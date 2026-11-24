@@ -7,6 +7,7 @@ use App\Models\ScheduledLeadDiscovery;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
 class ScheduledLeadDiscoveryTest extends TestCase
@@ -36,12 +37,26 @@ class ScheduledLeadDiscoveryTest extends TestCase
 
     public function test_scheduled_lead_discovery_command_executes_due_schedules()
     {
+        Http::fake([
+            'https://google.serper.dev/places' => Http::response([
+                'places' => [
+                    [
+                        'title' => 'PT Baja Unggul Sentosa',
+                        'address' => 'Jl. Soekarno Hatta No. 100, Bandung',
+                        'phoneNumber' => '081234567899',
+                        'category' => 'Kontraktor Baja',
+                        'cid' => '776655443322',
+                    ]
+                ]
+            ], 200),
+        ]);
+
         $schedule = ScheduledLeadDiscovery::create([
             'merek_id' => $this->brand->id,
             'dibuat_oleh_id' => $this->user->id,
             'kata_kunci' => 'Kontraktor Baja',
             'lokasi' => 'Bandung',
-            'penyedia' => 'mock_directory',
+            'penyedia' => 'serper',
             'frekuensi' => 'daily',
             'kuota_maksimal' => 5,
             'apakah_aktif' => true,
@@ -62,6 +77,7 @@ class ScheduledLeadDiscoveryTest extends TestCase
             'merek_id' => $this->brand->id,
             'kata_kunci_pencarian' => 'Kontraktor Baja',
             'status' => 'pending',
+            'nama_bisnis' => 'PT Baja Unggul Sentosa',
         ]);
     }
 
@@ -73,7 +89,7 @@ class ScheduledLeadDiscoveryTest extends TestCase
             'dibuat_oleh_id' => $this->user->id,
             'kata_kunci' => 'Travel Haji',
             'lokasi' => 'Jakarta',
-            'penyedia' => 'mock_directory',
+            'penyedia' => 'serper',
             'frekuensi' => 'daily',
             'kuota_maksimal' => 5,
             'apakah_aktif' => true,
@@ -94,7 +110,7 @@ class ScheduledLeadDiscoveryTest extends TestCase
         $response = $this->actingAs($this->user)->post(route('staf_riset_data.lead.pencarian.jadwal.store'), [
             'kata_kunci' => 'Klinik Kecantikan',
             'lokasi' => 'Surabaya',
-            'penyedia' => 'mock_directory',
+            'penyedia' => 'serper',
             'frekuensi' => 'weekly',
             'kuota_maksimal' => 15,
         ]);

@@ -29,14 +29,21 @@
                 <span class="text-xs text-slate-400">s/d</span>
                 <input type="date" name="tanggal_akhir" value="{{ request('tanggal_akhir') }}" class="px-3 py-2 border border-slate-200 rounded-xl text-xs bg-white text-slate-700 outline-hidden">
             </div>
-            <button type="submit" class="px-4 py-2 bg-[#1D2F8C] hover:bg-blue-900 text-white text-xs font-semibold rounded-xl transition-colors">
-                Terapkan Filter
+            <button
+                type="submit"
+                class="h-10 w-10 flex items-center justify-center rounded-xl bg-[#1D2F8C] text-white hover:bg-[#152369] transition-colors shadow-xs shrink-0 cursor-pointer"
+                aria-label="Filter"
+                title="Filter"
+            >
+                <svg class="w-4.5 h-4.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
+                </svg>
             </button>
-            @if(request()->hasAny(['merek_id', 'tanggal_mulai', 'tanggal_akhir']))
-                <a href="{{ route('manajer_pemasaran.laporan.chatbot.index') }}" class="px-3 py-2 text-xs text-slate-500 hover:text-slate-800 transition-colors">
-                    Reset
-                </a>
-            @endif
+            <x-button-reset
+                :href="route('manajer_pemasaran.laporan.chatbot.index')"
+                title="Reset Filter"
+                label="Reset filter chatbot"
+            />
         </form>
     </div>
 

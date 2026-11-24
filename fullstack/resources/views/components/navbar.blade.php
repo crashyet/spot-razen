@@ -78,21 +78,7 @@
     {{-- 3. Aksi Masuk & Language Switcher & Mobile Menu Button (Kolom Kanan) --}}
     <div class="justify-self-end flex items-center gap-2.5 sm:gap-3">
         {{-- Language Switcher Tunggal — Berpindah Bahasa Sekali Klik --}}
-        <a id="language-switcher-btn"
-           href="{{ route('locale.switch', $targetLocale) }}"
-           class="inline-flex items-center gap-1.5 h-[33px] px-2 sm:px-2.5 rounded-lg border border-[#d4dff8] bg-white/90 text-xs font-bold text-[#0e4197] hover:bg-[#f0f4fe] hover:border-[#006dff]/40 transition-all duration-200 shadow-2xs focus:outline-none"
-           title="{{ $currentLocale === 'en' ? __('landing.nav.switch_to_id') : __('landing.nav.switch_to_en') }}"
-           aria-label="{{ $currentLocale === 'en' ? __('landing.nav.switch_to_id') : __('landing.nav.switch_to_en') }}">
-            @if($currentLocale === 'en')
-                <img src="{{ asset('images/flags/en.svg') }}" alt="English" class="w-[17px] h-auto shrink-0 shadow-2xs">
-                <span class="h-3 w-px bg-[#d4dff8]" aria-hidden="true"></span>
-                <span class="tracking-wider">EN</span>
-            @else
-                <img src="{{ asset('images/flags/id.svg') }}" alt="Bahasa Indonesia" class="w-[17px] h-auto shrink-0 shadow-2xs">
-                <span class="h-3 w-px bg-[#d4dff8]" aria-hidden="true"></span>
-                <span class="tracking-wider">ID</span>
-            @endif
-        </a>
+        <x-language-switcher />
 
         {{-- Tombol Aksi Masuk Desktop --}}
         <div class="hidden lg:flex items-center">

@@ -68,7 +68,7 @@
             <button
                 type="button"
                 data-modal-open="modal-filter-periode-laporan"
-                class="h-9 px-3 bg-white border border-slate-200 rounded-lg text-xs font-medium text-slate-700 hover:border-[#1D2F8C] hover:bg-slate-50 transition-colors flex items-center justify-between gap-2 shrink-0 cursor-pointer shadow-2xs w-full md:w-auto {{ ($tglMulaiVal || $tglAkhirVal) ? 'border-[#1D2F8C] text-[#1D2F8C] bg-blue-50/40' : '' }}"
+                class="h-9 pl-3 pr-5 bg-white border border-slate-200 rounded-lg text-xs font-medium text-slate-700 hover:border-[#1D2F8C] hover:bg-slate-50 transition-colors flex items-center justify-between gap-2 shrink-0 cursor-pointer shadow-2xs w-full md:w-auto {{ ($tglMulaiVal || $tglAkhirVal) ? 'border-[#1D2F8C] text-[#1D2F8C] bg-blue-50/40' : '' }}"
                 title="Pilih Rentang Tanggal Laporan"
             >
                 <div class="flex items-center gap-1.5 truncate">
@@ -82,23 +82,23 @@
                 </svg>
             </button>
 
-            {{-- Tombol Terapkan Filter --}}
+            {{-- Tombol Terapkan Filter & Reset --}}
             <button
                 type="submit"
-                class="h-9 px-4 text-xs font-semibold text-white bg-[#1D2F8C] hover:bg-[#17266F] rounded-lg transition-colors shadow-xs flex items-center justify-center shrink-0 cursor-pointer w-full md:w-auto"
+                class="h-10 w-10 flex items-center justify-center rounded-xl bg-[#1D2F8C] text-white hover:bg-[#152369] transition-colors shadow-xs shrink-0 cursor-pointer"
+                aria-label="Filter"
+                title="Filter"
             >
-                Terapkan
+                <svg class="w-4.5 h-4.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
+                </svg>
             </button>
 
-            {{-- Reset Filter jika ada filter yang aktif --}}
-            @if($hasActiveFilter)
-                <x-button-reset
-                    :href="route('manajer_pemasaran.laporan.kinerja_cs.index')"
-                    title="Reset semua filter laporan"
-                    label="Reset filter laporan kinerja"
-                    class="h-9 w-9"
-                />
-            @endif
+            <x-button-reset
+                :href="route('manajer_pemasaran.laporan.kinerja_cs.index')"
+                title="Reset semua filter laporan"
+                label="Reset filter laporan kinerja"
+            />
         </div>
 
         {{-- Modal Pemilihan Periode Tanggal Laporan --}}

@@ -27,8 +27,8 @@
     {{-- Header Tindakan --}}
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-            <h1 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">Permintaan Penghapusan Data</h1>
-            <p class="text-xs sm:text-sm text-slate-500 mt-1">Alur kepatuhan UU PDP Hak untuk Dilupakan dengan proteksi transaksi.</p>
+            <h1 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">{{ __('modules.deletion_requests.title') }}</h1>
+            <p class="text-xs sm:text-sm text-slate-500 mt-1">{{ __('modules.deletion_requests.subtitle') }}</p>
         </div>
         <button
             type="button"
@@ -38,7 +38,7 @@
             <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
             </svg>
-            <span>Catat Permintaan Baru</span>
+            <span>{{ __('dashboard.add') ?? 'Tambah' }}</span>
         </button>
     </div>
 
@@ -74,8 +74,22 @@
                     @endforeach
                 </select>
             </div>
-            <div class="sm:col-span-2">
-                <button type="submit" class="w-full py-2 bg-slate-800 hover:bg-slate-900 text-white rounded-lg text-xs font-semibold">Filter</button>
+            <div class="sm:col-span-2 flex items-end gap-2">
+                <button
+                    type="submit"
+                    class="h-10 w-10 flex items-center justify-center rounded-xl bg-[#1D2F8C] text-white hover:bg-[#152369] transition-colors shadow-xs shrink-0 cursor-pointer"
+                    aria-label="Filter"
+                    title="Filter"
+                >
+                    <svg class="w-4.5 h-4.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
+                    </svg>
+                </button>
+                <x-button-reset
+                    :href="route('super_admin.permintaan_penghapusan.index')"
+                    title="Reset Filter"
+                    label="Reset filter permintaan"
+                />
             </div>
         </form>
     </div>

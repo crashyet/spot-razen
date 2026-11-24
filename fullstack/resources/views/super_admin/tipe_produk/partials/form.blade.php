@@ -9,13 +9,13 @@
     {{-- Identitas utama tipe produk --}}
     <div class="bg-white rounded-xl border border-[#E2E8F0] p-4 sm:p-5 shadow-xs">
         <h3 class="text-sm font-bold text-[#0F172A] border-b border-[#E2E8F0] pb-3 mb-4">
-            Identitas Tipe Produk
+            {{ __('forms.type_name') }}
         </h3>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
                 <label for="{{ $prefix }}name" class="block text-xs font-semibold text-[#0F172A] mb-1.5">
-                    Nama Tipe Produk <span class="text-red-500">*</span>
+                    {{ __('forms.type_name') }} <span class="text-red-500">*</span>
                 </label>
                 <input
                     type="text"
@@ -33,21 +33,21 @@
 
             <div>
                 <label for="{{ $prefix }}is_active" class="block text-xs font-semibold text-[#0F172A] mb-1.5">
-                    Status Aktif
+                    {{ __('dashboard.status') }}
                 </label>
                 <select
                     id="{{ $prefix }}is_active"
                     name="is_active"
                     class="w-full px-3 py-2 text-xs sm:text-sm rounded-lg border border-[#CBD5E1] bg-white focus:outline-none focus:ring-1 focus:ring-[#1D2F8C]"
                 >
-                    <option value="1" {{ old('is_active', ($tipe_produk->is_active ?? true) ? '1' : '0') === '1' ? 'selected' : '' }}>Aktif</option>
-                    <option value="0" {{ old('is_active', ($tipe_produk->is_active ?? true) ? '1' : '0') === '0' ? 'selected' : '' }}>Nonaktif</option>
+                    <option value="1" {{ old('is_active', ($tipe_produk->is_active ?? true) ? '1' : '0') === '1' ? 'selected' : '' }}>{{ __('dashboard.active') }}</option>
+                    <option value="0" {{ old('is_active', ($tipe_produk->is_active ?? true) ? '1' : '0') === '0' ? 'selected' : '' }}>{{ __('dashboard.inactive') }}</option>
                 </select>
             </div>
 
             <div class="md:col-span-2">
                 <label for="{{ $prefix }}description" class="block text-xs font-semibold text-[#0F172A] mb-1.5">
-                    Deskripsi / Karakteristik
+                    {{ __('forms.type_description') }}
                 </label>
                 <textarea
                     id="{{ $prefix }}description"
@@ -209,13 +209,13 @@
             data-modal-close
             class="px-4 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-[#EAF0FF] text-[#1D2F8C] hover:bg-[#d5e2ff] transition-colors"
         >
-            Batal
+            {{ __('dashboard.cancel') }}
         </a>
         <button
             type="submit"
             class="px-5 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-[#1D2F8C] text-white hover:bg-[#17266F] shadow-xs transition-colors cursor-pointer"
         >
-            Simpan Tipe Produk
+            {{ __('forms.save_type') }}
         </button>
     </div>
 </div>

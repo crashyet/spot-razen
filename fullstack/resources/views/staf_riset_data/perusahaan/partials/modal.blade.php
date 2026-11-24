@@ -6,7 +6,7 @@
     title="Pendaftaran Badan Usaha / Perusahaan Baru"
     description="Profil perusahaan menjadi payung organisasi untuk banyak kontak person."
     size="3xl"
-    :autoOpen="$errors->any() && old('_action') === 'create_business'"
+    :autoOpen="request('action') === 'create' || ($errors->any() && old('_action') === 'create_business')"
 >
     <form method="POST" action="{{ route('staf_riset_data.perusahaan.store') }}">
         @csrf
@@ -22,7 +22,7 @@
         title="Ubah Perusahaan — {{ $bizItem->name }}"
         description="Perbarui informasi badan usaha, skala, kontak, dan alamat perusahaan."
         size="3xl"
-        :autoOpen="$errors->any() && old('_action') === 'edit_business' && (string)old('_edit_biz_id') === (string)$bizItem->id"
+        :autoOpen="(request('action') === 'edit' && (request('edit_slug') === $bizItem->slug || request('edit_id') == $bizItem->id)) || ($errors->any() && old('_action') === 'edit_business' && (string)old('_edit_biz_id') === (string)$bizItem->id)"
     >
         <form method="POST" action="{{ route('staf_riset_data.perusahaan.update', $bizItem) }}">
             @csrf

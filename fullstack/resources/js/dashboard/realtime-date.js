@@ -1,12 +1,14 @@
-// Format tanggal bahasa Indonesia realtime berbasis zona waktu WIB
+// Format tanggal realtime berbasis locale dokumen (id-ID / en-US) dan zona waktu WIB
 export const initRealtimeDate = () => {
     const dateElement = document.getElementById('realtime-header-date');
     if (!dateElement) return;
 
-    const formatIndonesianDate = () => {
+    const formatLocalizedDate = () => {
         try {
+            const docLang = document.documentElement.lang || 'id';
+            const localeStr = docLang.startsWith('en') ? 'en-US' : 'id-ID';
             const now = new Date();
-            const formatter = new Intl.DateTimeFormat('id-ID', {
+            const formatter = new Intl.DateTimeFormat(localeStr, {
                 timeZone: 'Asia/Jakarta',
                 weekday: 'long',
                 day: 'numeric',
@@ -20,7 +22,7 @@ export const initRealtimeDate = () => {
     };
 
     const updateDate = () => {
-        const formatted = formatIndonesianDate();
+        const formatted = formatLocalizedDate();
         if (formatted && dateElement.textContent !== formatted) {
             dateElement.textContent = formatted;
         }

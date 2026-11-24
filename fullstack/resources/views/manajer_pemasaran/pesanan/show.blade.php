@@ -251,7 +251,7 @@
                             @csrf
                             <label class="block text-[11px] font-semibold text-slate-700 mb-1">Catatan Persetujuan Manajer</label>
                             <textarea name="catatan" rows="2" placeholder="Catatan persetujuan refund..." class="w-full text-xs rounded-lg border-slate-200 focus:ring-[#1D2F8C]"></textarea>
-                            <button type="submit" class="w-full mt-2 py-1.5 bg-purple-600 text-white font-semibold rounded-lg hover:bg-purple-700 transition-colors cursor-pointer flex items-center justify-center gap-1.5">
+                            <button type="submit" class="w-full mt-2 py-2 bg-purple-600 text-white font-semibold rounded-xl hover:bg-purple-700 transition-colors cursor-pointer inline-flex items-center justify-center gap-2 text-xs shadow-xs">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
                                 </svg>
@@ -283,7 +283,7 @@
                                 class="w-full text-xs rounded-lg border-slate-200 focus:ring-[#1D2F8C]"
                             ></textarea>
                         </div>
-                        <button type="submit" class="w-full py-1.5 bg-rose-600 text-white font-semibold rounded-lg hover:bg-rose-700 transition-colors cursor-pointer">
+                        <button type="submit" class="w-full py-2 bg-rose-600 text-white font-semibold rounded-xl hover:bg-rose-700 transition-colors cursor-pointer inline-flex items-center justify-center text-xs shadow-xs">
                             Ajukan Refund
                         </button>
                     </form>
