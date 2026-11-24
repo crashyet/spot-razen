@@ -135,7 +135,11 @@ class ProposalPublicController extends Controller
             'metode_pembayaran' => $validated['metode_pembayaran'] ?? null,
         ]);
 
-        $paymentUrl = $invoice['payment_url'] ?? url("/pesanan/{$order->nomor_pesanan}/bayar");
+        if (empty($invoice['success'])) {
+            return back()->with('error', $invoice['error'] ?? 'Gagal membuat tagihan pembayaran pada gateway Duitku.');
+        }
+
+        $paymentUrl = $invoice['payment_url'];
 
         // 5. Catat log audit dan interaksi
         AuditLog::record(

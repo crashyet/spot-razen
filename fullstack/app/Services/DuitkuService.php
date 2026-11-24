@@ -199,23 +199,11 @@ class DuitkuService
             ];
         }
 
-        // Simulasi tautan pembayaran lokal aman jika API gateway luar tidak dapat dijangkau
-        $fallbackUrl = url("/pesanan/{$order->nomor_pesanan}/bayar");
-        $payment = Payment::create([
-            'pesanan_id' => $order->id,
-            'nomor_transaksi' => Payment::generateTransactionNumber(),
-            'penyedia' => 'duitku',
-            'referensi_pembayaran' => 'SIM-' . time(),
-            'tautan_pembayaran' => $fallbackUrl,
-            'jumlah' => $amount,
-            'status' => 'pending',
-        ]);
-
+        // Gagal memperoleh tautan pembayaran dari gateway Duitku
+        Log::error("Duitku createInvoice gagal untuk pesanan {$order->nomor_pesanan}: Tidak memperoleh tautan pembayaran dari gateway.");
         return [
-            'success' => true,
-            'payment_url' => $fallbackUrl,
-            'reference' => $payment->referensi_pembayaran,
-            'payment' => $payment,
+            'success' => false,
+            'error' => 'Gagal membuat tagihan pembayaran pada Duitku Payment Gateway. Harap periksa koneksi atau kredensial merchant Duitku.',
         ];
     }
 
