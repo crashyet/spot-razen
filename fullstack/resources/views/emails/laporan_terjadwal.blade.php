@@ -125,11 +125,11 @@
                     <tbody>
                         @foreach($kinerjaCS->take(5) as $staf)
                             <tr>
-                                <td>{{ $staf['nama'] }}</td>
-                                <td>{{ $staf['total_ditangani'] }}</td>
-                                <td>{{ $staf['rata_respons_menit'] }} mnt</td>
-                                <td>{{ $staf['kepatuhan_sla_persen'] }}%</td>
-                                <td style="font-weight: bold; color: #059669;">{{ $staf['prospek_menang'] }}</td>
+                                <td>{{ data_get($staf, 'nama') }}</td>
+                                <td>{{ data_get($staf, 'total_ditangani') }}</td>
+                                <td>{{ data_get($staf, 'rata_respons_menit') }} mnt</td>
+                                <td>{{ data_get($staf, 'kepatuhan_sla_persen') }}%</td>
+                                <td style="font-weight: bold; color: #059669;">{{ data_get($staf, 'prospek_menang') }}</td>
                             </tr>
                         @endforeach
                     </tbody>
