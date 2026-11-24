@@ -87,7 +87,11 @@
 
             {{-- Badan Pesan --}}
             <div class="content">
-                {!! nl2br(e($contentBody)) !!}
+                @if(strip_tags($contentBody) !== $contentBody)
+                    {!! $contentBody !!}
+                @else
+                    {!! nl2br(e($contentBody)) !!}
+                @endif
             </div>
 
             {{-- Footer Kepatuhan Email Standar (BC-04) --}}

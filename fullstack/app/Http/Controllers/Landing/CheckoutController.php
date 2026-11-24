@@ -62,6 +62,10 @@ class CheckoutController extends Controller
             'metode_pembayaran' => $validated['metode_pembayaran'] ?? null,
         ]);
 
+        if (empty($invoiceResult['success'])) {
+            return back()->withInput()->with('error', $invoiceResult['error'] ?? 'Gagal membuat tagihan pembayaran pada gateway Duitku.');
+        }
+
         $defaultPaymentUrl = route('pesanan.bayar', [
             'order' => $order->nomor_pesanan,
             'token' => $token,
