@@ -2,6 +2,7 @@ import json
 import re
 import logging
 from typing import Dict, Any, List, Optional
+from fastapi import HTTPException, status
 from app.services.llm_service import llm_service
 from app.schemas.research import (
     LeadResearchRequest, LeadResearchResponse, VerifiedFact, Assumption, ICPFactors
@@ -69,8 +70,10 @@ TEKS SUMBER (SCRAPED SNIPPETS / REVIEWS / ABOUT):
         parsed = self._extract_json(raw_content)
 
         if not parsed:
-            # Fallback heuristic analysis if JSON parsing fails or simulated
-            return self._heuristic_analysis(request, token_usage)
+            raise HTTPException(
+                status_code=status.HTTP_502_BAD_GATEWAY,
+                detail="Gagal menganalisis riset prospek: Model AI tidak menghasilkan evaluasi skor ICP terstruktur."
+            )
 
         # Calculate total ICP score from factors
         factors_data = parsed.get("icp_factors", {})
@@ -124,46 +127,5 @@ TEKS SUMBER (SCRAPED SNIPPETS / REVIEWS / ABOUT):
         except Exception:
             pass
         return None
-
-    def _heuristic_analysis(self, req: LeadResearchRequest, token_usage: Optional[TokenUsage]) -> LeadResearchResponse:
-        """Heuristic fallback ensures robust response structure when running offline"""
-        text_sample = req.scraped_text[:300].strip()
-        summary = f"{req.lead_name} merupakan entitas bisnis di sektor {req.industry_category}."
-        
-        verified_facts = [
-            VerifiedFact(
-                statement=f"Profil perusahaan teridentifikasi bergerak pada kategori {req.industry_category}",
-                source_url=req.website_url,
-                evidence_quote=text_sample[:120] if text_sample else "Informasi profil perusahaan"
-            )
-        ]
-        assumptions = [
-            Assumption(
-                statement=f"Memiliki potensi kebutuhan implementasi solusi {req.target_product.product_name}",
-                confidence_level="MEDIUM"
-            )
-        ]
-        factors = ICPFactors(
-            industry_fit=25,
-            financial_capacity=20,
-            geographic_match=18,
-            urgency_signal=17
-        )
-        total_icp = factors.industry_fit + factors.financial_capacity + factors.geographic_match + factors.urgency_signal
-
-        return LeadResearchResponse(
-            status="SUCCESS",
-            business_summary=summary,
-            visible_pain_points=[
-                f"Kebutuhan akselerasi proses kerja pada bidang {req.industry_category}",
-                f"Kebutuhan vendor terpercaya untuk {req.target_product.product_name}"
-            ],
-            verified_facts=verified_facts,
-            assumptions=assumptions,
-            icp_score=total_icp,
-            icp_factors=factors,
-            recommended_variant_sku="SKU-STANDARD-EXP",
-            token_usage=token_usage
-        )
 
 research_engine = ResearchEngine()

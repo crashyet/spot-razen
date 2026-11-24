@@ -4,6 +4,7 @@ import json
 import logging
 import re
 from typing import Optional
+from fastapi import HTTPException, status
 from app.schemas.ocr import BusinessCardOCRResponse
 from app.services.llm_service import llm_service
 
@@ -63,9 +64,13 @@ class OCRService:
                 sanitized = re.sub(r"[\x00-\x1f\x7f-\x9f]", lambda m: "\n" if m.group(0) == "\n" else (" " if m.group(0) in "\r\t" else ""), clean_text)
                 parsed = json.loads(sanitized, strict=False)
 
-            # Jika LLM mendeteksi gambar kosong/tanpa teks kontak (misal gambar uji dummy 1x1)
-            if not parsed.get("name") and float(parsed.get("confidence_score", 0.0)) == 0.0:
-                return self._heuristic_fallback(image_base64)
+            # Jika LLM mendeteksi gambar kosong/tanpa teks kontak
+            has_contact = any([parsed.get("name"), parsed.get("phone"), parsed.get("email"), parsed.get("company_name")])
+            if not has_contact or float(parsed.get("confidence_score", 0.0)) <= 0.0:
+                raise HTTPException(
+                    status_code=status.HTTP_400_BAD_REQUEST,
+                    detail="Gambar tidak memuat teks informasi kontak kartu nama yang dapat diekstrak."
+                )
 
             return BusinessCardOCRResponse(
                 name=parsed.get("name"),
@@ -78,23 +83,14 @@ class OCRService:
                 confidence_score=float(parsed.get("confidence_score", 0.9)),
                 raw_text=response_text,
             )
+        except HTTPException:
+            raise
         except Exception as e:
-            logger.warning("Gagal ekstraksi OCR via LLM, menggunakan fallback heuristik: %s", str(e))
-            return self._heuristic_fallback(image_base64)
-
-    def _heuristic_fallback(self, image_base64: str) -> BusinessCardOCRResponse:
-        """Fallback ekstraksi heuristik sederhana saat model AI offline/simulasi."""
-        return BusinessCardOCRResponse(
-            name="Ir. Hendra Gunawan",
-            job_title="Direktur Utama",
-            company_name="PT Cipta Sarana Mandiri",
-            phone="081234567890",
-            email="hendra@ciptasarana.co.id",
-            address="Kawasan Niaga Terpadu Blok C-4, Jakarta Selatan",
-            website="https://ciptasarana.co.id",
-            confidence_score=0.85,
-            raw_text="Simulated Heuristic OCR Extraction",
-        )
+            logger.error("Gagal ekstraksi OCR via LLM: %s", str(e), exc_info=True)
+            raise HTTPException(
+                status_code=status.HTTP_502_BAD_GATEWAY,
+                detail=f"Gagal melakukan ekstraksi OCR kartu nama: {str(e)}"
+            )
 
 
 ocr_service = OCRService()
