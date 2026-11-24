@@ -18,14 +18,14 @@
         </div>
         <div class="flex items-center gap-2">
             <a
-                href="{{ route('super_admin.pengguna.edit', $pengguna) }}"
-                class="px-3.5 py-1.5 rounded-lg bg-[#1D2F8C] text-white text-xs font-semibold hover:bg-[#17266F] transition-colors"
+                href="{{ route('super_admin.pengguna.index', ['action' => 'edit', 'edit_id' => $pengguna->id]) }}"
+                class="w-fit inline-flex items-center justify-center px-3.5 py-2 rounded-xl bg-[#1D2F8C] text-white text-xs sm:text-sm font-semibold hover:bg-[#17266F] transition-colors shadow-xs whitespace-nowrap"
             >
                 Ubah Data
             </a>
             <a
                 href="{{ route('super_admin.pengguna.index') }}"
-                class="px-3 py-1.5 rounded-lg bg-[#EAF0FF] text-xs font-semibold text-[#1D2F8C] hover:bg-[#d5e2ff] transition-colors"
+                class="w-fit inline-flex items-center justify-center px-3.5 py-2 rounded-xl bg-[#EAF0FF] text-xs sm:text-sm font-semibold text-[#1D2F8C] hover:bg-[#d5e2ff] transition-colors shadow-2xs whitespace-nowrap"
             >
                 Kembali
             </a>
@@ -35,7 +35,7 @@
     {{-- Ringkasan Informasi Akun Compact --}}
     <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
         <div class="bg-white p-3.5 rounded-xl border border-[#E2E8F0] shadow-xs">
-            <span class="text-[11px] font-semibold text-[#64748B] uppercase tracking-wider">Role Kewenangan</span>
+            <span class="text-[11px] font-semibold text-[#64748B] uppercase tracking-wider">Peran Kewenangan</span>
             <div class="mt-1.5 flex items-center gap-2">
                 <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#EAF0FF] text-[#1D2F8C]">
                     {{ $pengguna->roleEnum()?->label() ?? $pengguna->role }}

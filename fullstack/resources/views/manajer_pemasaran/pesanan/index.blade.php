@@ -9,31 +9,31 @@
     {{-- Header --}}
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-1">
         <div>
-            <span class="text-xs font-semibold text-[#1D2F8C] uppercase tracking-wider block">Transaksi Finansial & Order (OP-01 s/d OP-08)</span>
+            <span class="text-xs font-semibold text-[#1D2F8C] uppercase tracking-wider block">Transaksi Finansial & Order</span>
             <h2 class="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 mt-0.5">
-                Daftar Pesanan & Pembayaran
+                {{ __('modules.marketing.orders_title') }}
             </h2>
             <p class="mt-1 text-xs sm:text-sm text-slate-500 max-w-none">
-                Pantau pesanan dari Landing Page, WhatsApp, rekonsiliasi gateway, produk digital, dan refund.
+                {{ __('modules.marketing.orders_subtitle') }}
             </p>
         </div>
         <div class="flex items-center gap-2">
-            {{-- Tombol Ekspor Akuntansi CSV (OP-07) --}}
+            {{-- Tombol Ekspor Akuntansi CSV --}}
             <a
                 href="{{ route('manajer_pemasaran.pesanan.export', request()->query()) }}"
-                class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition-colors"
-                title="Ekspor rekapitulasi transaksi ke CSV untuk rekonsiliasi sistem akuntansi (OP-07)"
+                class="w-fit inline-flex items-center justify-center gap-2 px-3.5 py-2 text-xs font-semibold rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition-colors whitespace-nowrap shadow-2xs"
+                title="Ekspor rekapitulasi transaksi ke CSV untuk rekonsiliasi sistem akuntansi"
             >
                 <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
                 </svg>
-                <span>Ekspor CSV Akuntansi (OP-07)</span>
+                <span>Ekspor CSV</span>
             </a>
             <a
                 href="{{ route('manajer_pemasaran.dashboard') }}"
-                class="px-3.5 py-2 text-xs font-semibold rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 transition-colors"
+                class="w-fit inline-flex items-center justify-center px-3.5 py-2 text-xs font-semibold rounded-xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 transition-colors whitespace-nowrap shadow-2xs"
             >
-                Kembali
+                {{ __('dashboard.back') }}
             </a>
         </div>
     </div>
@@ -124,12 +124,21 @@
                 </select>
             </div>
             <div class="flex items-end gap-2">
-                <button type="submit" class="w-full py-2 bg-[#1D2F8C] text-white text-xs font-semibold rounded-lg hover:bg-[#17266F] transition-colors cursor-pointer">
-                    Filter
+                <button
+                    type="submit"
+                    class="h-10 w-10 flex items-center justify-center rounded-xl bg-[#1D2F8C] text-white hover:bg-[#152369] transition-colors shadow-xs shrink-0 cursor-pointer"
+                    aria-label="Filter"
+                    title="Filter"
+                >
+                    <svg class="w-4.5 h-4.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
+                    </svg>
                 </button>
-                <a href="{{ route('manajer_pemasaran.pesanan.index') }}" class="px-3 py-2 bg-slate-100 text-slate-700 text-xs font-semibold rounded-lg hover:bg-slate-200 transition-colors">
-                    Reset
-                </a>
+                <x-button-reset
+                    :href="route('manajer_pemasaran.pesanan.index')"
+                    title="Reset Filter"
+                    label="Reset filter pesanan"
+                />
             </div>
         </form>
     </div>

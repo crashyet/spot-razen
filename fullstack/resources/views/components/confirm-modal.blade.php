@@ -12,13 +12,13 @@
         {{-- Header modal konfirmasi --}}
         <div class="flex items-center justify-between px-5 py-4 border-b border-[#E2E8F0] bg-white">
             <h3 id="confirm-modal-title" class="text-base font-bold text-[#0F172A] tracking-tight">
-                Konfirmasi Tindakan
+                {{ __('dashboard.confirm_action') }}
             </h3>
             <button
                 type="button"
                 id="confirm-modal-close"
                 class="rounded-lg p-1 text-[#64748B] hover:text-[#0F172A] hover:bg-slate-100 transition-colors"
-                aria-label="Tutup dialog"
+                aria-label="{{ __('dashboard.close_dialog') }}"
             >
                 <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <line x1="18" y1="6" x2="6" y2="18"></line>
@@ -30,7 +30,7 @@
         {{-- Pesan penjelasan konfirmasi --}}
         <div class="p-5">
             <p id="confirm-modal-message" class="text-sm text-[#64748B] leading-relaxed">
-                Apakah Anda yakin ingin melanjutkan tindakan ini?
+                {{ __('dashboard.confirm_message_default') }}
             </p>
         </div>
 
@@ -41,14 +41,14 @@
                 id="confirm-modal-cancel"
                 class="px-4 py-2 rounded-xl bg-[#EAF0FF] text-xs sm:text-sm font-semibold text-[#1D2F8C] hover:bg-[#d5e2ff] transition-colors focus:outline-none focus:ring-2 focus:ring-[#1D2F8C]"
             >
-                Batal
+                {{ __('dashboard.cancel') }}
             </button>
             <button
                 type="button"
                 id="confirm-modal-btn"
                 class="px-4 py-2 rounded-xl bg-[#1D2F8C] text-xs sm:text-sm font-semibold text-white hover:bg-[#17266F] transition-colors focus:outline-none focus:ring-2 focus:ring-[#1D2F8C]"
             >
-                Konfirmasi
+                {{ __('dashboard.confirm') }}
             </button>
         </div>
     </div>

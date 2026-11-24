@@ -4,11 +4,11 @@
         <table class="w-full text-left text-xs sm:text-sm text-[#0F172A]">
             <thead class="bg-[#F8FAFC] border-b border-[#E2E8F0] text-[11px] font-bold uppercase tracking-wider text-[#64748B]">
                 <tr>
-                    <th class="px-4 py-3">Nama & Email</th>
-                    <th class="px-4 py-3">Role</th>
-                    <th class="px-4 py-3">Akses Brand</th>
-                    <th class="px-4 py-3">Status</th>
-                    <th class="px-4 py-3 text-right">Aksi</th>
+                    <th class="px-4 py-3">{{ __('dashboard.table_name_email') }}</th>
+                    <th class="px-4 py-3">{{ __('dashboard.table_role') }}</th>
+                    <th class="px-4 py-3">{{ __('dashboard.table_brand_access') }}</th>
+                    <th class="px-4 py-3">{{ __('dashboard.table_status') }}</th>
+                    <th class="px-4 py-3 text-right">{{ __('dashboard.table_actions') }}</th>
                 </tr>
             </thead>
             <tbody class="divide-y divide-[#E2E8F0]">
@@ -25,9 +25,9 @@
                         </td>
                         <td class="px-4 py-3 text-xs text-[#64748B]">
                             @if ($u->isSuperAdmin())
-                                <span class="font-medium text-[#1D2F8C]">Semua Brand (Penuh)</span>
+                                <span class="font-medium text-[#1D2F8C]">{{ __('dashboard.all_brands_full') }}</span>
                             @elseif ($u->brands->isEmpty())
-                                <span class="text-[#94A3B8]">Belum dialokasikan</span>
+                                <span class="text-[#94A3B8]">{{ __('dashboard.not_allocated') }}</span>
                             @else
                                 <div class="flex flex-wrap gap-1 max-w-xs">
                                     @foreach ($u->brands as $b)
@@ -39,7 +39,7 @@
                             @endif
                         </td>
                         <td class="px-4 py-3">
-                            <form method="POST" action="{{ route('super_admin.pengguna.toggle-status', $u) }}" class="inline" data-confirm="Ubah status keaktifan pengguna {{ $u->name }}?">
+                            <form method="POST" action="{{ route('super_admin.pengguna.toggle-status', $u) }}" class="inline" data-confirm="{{ __('dashboard.activation_status') }}: {{ $u->name }}?">
                                 @csrf
                                 @method('PATCH')
                                 <button
@@ -47,7 +47,7 @@
                                     class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[11px] font-semibold transition cursor-pointer {{ $u->is_active ? 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100' : 'bg-slate-100 text-[#64748B] hover:bg-slate-200' }}"
                                 >
                                     <span class="h-1.5 w-1.5 rounded-full {{ $u->is_active ? 'bg-emerald-500' : 'bg-slate-400' }}"></span>
-                                    {{ $u->is_active ? 'Aktif' : 'Nonaktif' }}
+                                    {{ $u->is_active ? __('dashboard.active') : __('dashboard.inactive') }}
                                 </button>
                             </form>
                         </td>
@@ -57,14 +57,14 @@
                                     href="{{ route('super_admin.pengguna.show', $u) }}"
                                     class="px-2.5 py-1 text-xs font-medium rounded-lg bg-[#EAF0FF] text-[#1D2F8C] hover:bg-[#d5e2ff] transition-colors"
                                 >
-                                    Detail
+                                    {{ __('dashboard.detail') }}
                                 </a>
                                 <button
                                     type="button"
                                     data-modal-open="modal-ubah-pengguna-{{ $u->id }}"
                                     class="px-2.5 py-1 text-xs font-medium rounded-lg bg-[#EAF0FF] text-[#1D2F8C] hover:bg-[#d5e2ff] transition-colors cursor-pointer"
                                 >
-                                    Ubah
+                                    {{ __('dashboard.edit') }}
                                 </button>
                             </div>
                         </td>
@@ -72,7 +72,7 @@
                 @empty
                     <tr>
                         <td colspan="5" class="px-4 py-10 text-center text-[#64748B]">
-                            Tidak ada data pengguna yang sesuai dengan filter pencarian.
+                            {{ __('dashboard.no_users_found') }}
                         </td>
                     </tr>
                 @endforelse

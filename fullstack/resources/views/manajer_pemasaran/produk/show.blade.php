@@ -67,7 +67,7 @@
                 <span>Saran Segmen AI (SG-05)</span>
             </a>
             <a
-                href="{{ route('manajer_pemasaran.produk.edit', $produk) }}"
+                href="{{ route('manajer_pemasaran.produk.index', ['action' => 'edit', 'edit_slug' => $produk->slug]) }}"
                 class="px-4 py-1.5 text-xs font-semibold rounded-lg bg-[#1D2F8C] text-white hover:bg-[#17266F] transition-colors"
             >
                 Edit Produk
@@ -275,7 +275,7 @@
             <div class="bg-white rounded-xl border border-[#E2E8F0] p-4 shadow-xs space-y-3">
                 <div class="flex items-center justify-between border-b border-[#E2E8F0] pb-2">
                     <h3 class="font-bold text-xs sm:text-sm text-[#0F172A]">Varian & Paket</h3>
-                    <a href="{{ route('manajer_pemasaran.produk.varian.create', $produk) }}" class="text-xs font-semibold text-[#1D2F8C] hover:underline">+ Varian</a>
+                    <a href="{{ route('manajer_pemasaran.produk.varian.index', [$produk, 'action' => 'create']) }}" class="text-xs font-semibold text-[#1D2F8C] hover:underline">+ Varian</a>
                 </div>
 
                 <div class="space-y-2">

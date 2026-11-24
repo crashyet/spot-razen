@@ -109,6 +109,7 @@ Route::middleware('auth')->group(function () {
 
     // Notifikasi Internal Terpadu Pengguna (AK-04)
     Route::get('/notifikasi', [\App\Http\Controllers\NotifikasiController::class, 'index'])->name('notifikasi.index');
+    Route::get('/notifikasi/{id}/buka', [\App\Http\Controllers\NotifikasiController::class, 'open'])->name('notifikasi.open');
     Route::post('/notifikasi/{id}/baca', [\App\Http\Controllers\NotifikasiController::class, 'markAsRead'])->name('notifikasi.read');
     Route::post('/notifikasi/baca-semua', [\App\Http\Controllers\NotifikasiController::class, 'markAllAsRead'])->name('notifikasi.read_all');
 

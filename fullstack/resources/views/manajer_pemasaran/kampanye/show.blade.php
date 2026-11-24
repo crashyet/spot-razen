@@ -42,7 +42,7 @@
                 Kembali
             </a>
             <a
-                href="{{ route('manajer_pemasaran.kampanye.edit', $kampanye) }}"
+                href="{{ route('manajer_pemasaran.kampanye.index', ['action' => 'edit', 'edit_slug' => $kampanye->slug]) }}"
                 class="px-4 py-1.5 text-xs font-semibold rounded-lg bg-[#1D2F8C] text-white hover:bg-[#17266F] transition-colors"
             >
                 Edit Kampanye

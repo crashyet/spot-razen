@@ -10,15 +10,15 @@ enum Role: string
     case STAF_CS_SALES = 'staf_cs_sales';
     case DESAINER_KONTEN = 'desainer_konten';
 
-    /** Mendapatkan label human-readable untuk role. */
+    /** Mendapatkan label human-readable untuk role (dwibahasa ID/EN). */
     public function label(): string
     {
         return match ($this) {
-            self::SUPER_ADMIN => 'Super Admin',
-            self::MANAJER_PEMASARAN => 'Manajer Pemasaran',
-            self::STAF_RISET_DATA => 'Staf Riset dan Data',
-            self::STAF_CS_SALES => 'Staf CS / Sales',
-            self::DESAINER_KONTEN => 'Desainer / Konten',
+            self::SUPER_ADMIN => __('dashboard.role.super_admin'),
+            self::MANAJER_PEMASARAN => __('dashboard.role.manajer_pemasaran'),
+            self::STAF_RISET_DATA => __('dashboard.role.staf_riset_data'),
+            self::STAF_CS_SALES => __('dashboard.role.staf_cs_sales'),
+            self::DESAINER_KONTEN => __('dashboard.role.desainer_konten'),
         };
     }
 
