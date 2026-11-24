@@ -111,6 +111,16 @@ class Product extends Model
         return null;
     }
 
+    /** Daftar FAQ resmi produk (MP-04) dari basis data atau template pemasaran resmi. */
+    public function getFaqListAttribute(): array
+    {
+        if (!empty($this->faq) && is_array($this->faq)) {
+            return $this->faq;
+        }
+        $template = MarketingTemplate::where('produk_id', $this->id)->whereNotNull('item_faq')->first();
+        return ($template && is_array($template->item_faq)) ? $template->item_faq : [];
+    }
+
     /** Relasi ke model Brand pemilik produk. */
     public function brand(): BelongsTo
     {
