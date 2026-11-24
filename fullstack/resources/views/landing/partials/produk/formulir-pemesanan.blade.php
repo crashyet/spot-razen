@@ -1,8 +1,8 @@
 {{-- Modal Formulir Checkout Pesanan Mandiri (R06, R09) --}}
 <x-modal
     id="modal-checkout-produk"
-    title="Formulir Pemesanan Layanan"
-    description="Lengkapi identitas Anda untuk penerbitan tautan pembayaran resmi dan faktur pesanan."
+    :title="__('products.order_modal_title')"
+    :description="__('products.order_modal_desc')"
     size="lg"
     :auto-open="$errors->any()"
 >
@@ -18,7 +18,7 @@
         @endif
 
         <div>
-            <label for="nama" class="block text-xs font-semibold text-slate-700">Nama Lengkap *</label>
+            <label for="nama" class="block text-xs font-semibold text-slate-700">{{ __('products.full_name') }}</label>
             <input
                 type="text"
                 id="nama"
@@ -35,7 +35,7 @@
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-                <label for="telepon" class="block text-xs font-semibold text-slate-700">Nomor WhatsApp *</label>
+                <label for="telepon" class="block text-xs font-semibold text-slate-700">{{ __('products.phone_wa') }}</label>
                 <input
                     type="text"
                     id="telepon"
@@ -50,7 +50,7 @@
                 @enderror
             </div>
             <div>
-                <label for="email" class="block text-xs font-semibold text-slate-700">Alamat Email *</label>
+                <label for="email" class="block text-xs font-semibold text-slate-700">{{ __('products.email') }}</label>
                 <input
                     type="email"
                     id="email"
@@ -68,7 +68,7 @@
 
         @if ($product->variants && $product->variants->isNotEmpty())
             <div>
-                <label for="varian_produk_id" class="block text-xs font-semibold text-slate-700">Pilihan Paket Layanan</label>
+                <label for="varian_produk_id" class="block text-xs font-semibold text-slate-700">{{ __('products.choose_variant') }}</label>
                 <select
                     id="varian_produk_id"
                     name="varian_produk_id"
@@ -103,7 +103,7 @@
         </div>
 
         <div>
-            <label for="catatan" class="block text-xs font-semibold text-slate-700">Catatan Khusus (Opsional)</label>
+            <label for="catatan" class="block text-xs font-semibold text-slate-700">{{ __('products.notes') }}</label>
             <textarea
                 id="catatan"
                 name="catatan"
@@ -119,13 +119,13 @@
                 data-modal-close="modal-checkout-produk"
                 class="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-50 cursor-pointer"
             >
-                Batal
+                {{ __('products.btn_cancel') }}
             </button>
             <button
                 type="submit"
                 class="rounded-xl bg-[#1D2F8C] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#17266F] cursor-pointer"
             >
-                Lanjut ke Pembayaran
+                {{ __('products.btn_submit_order') }}
             </button>
         </div>
     </form>

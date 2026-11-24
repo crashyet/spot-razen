@@ -1,9 +1,8 @@
 import './landing/index.js';
-import './landing/hero.js';
-import './landing/faq.js';
 import './landing/widget-chatbot.js';
 import './landing/detail-produk.js';
 import './auth/login.js';
+import './auth/reset-password.js';
 import './dashboard/index.js';
 import './common/confirm.js';
 import './common/select.js';

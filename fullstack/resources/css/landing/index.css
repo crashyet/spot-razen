@@ -1,271 +1,534 @@
+/* ==========================================================================
+   RazenFlow Design System — Skyshi Corporate Precision Styling
+   ========================================================================== */
+
 :root {
-    --navbar-height: 4.5rem; /* 72px */
+    --navbar-height: 5rem;
+    --color-skyshi-blue: #006dff;
+    --color-skyshi-navy: #0e4197;
+    --color-skyshi-border: #d4dff8;
+    --color-skyshi-tint: #f0f4fe;
+    --color-skyshi-text: #4e5f76;
 }
 
-@layer utilities {
-    /* Perilaku gulir halus */
-    .landing-smooth-scroll {
-        scroll-behavior: smooth;
-    }
-}
-
-/* Header Konsisten: Menyatu di Posisi Atas, Full-Width Normal Sticky Saat Scroll */
+/* Header Sticky with Backdrop Blur */
 #site-header {
     width: 100%;
-    transition: background-color 200ms ease, border-color 200ms ease;
+    transition: background-color 250ms ease, border-color 250ms ease, box-shadow 250ms ease;
 }
 
 #site-header.is-scrolled {
-    background-color: #FFFFFF;
-    border-bottom: 1px solid #E2E8F0;
+    background-color: rgba(255, 255, 255, 0.85);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid #d4dff8;
+    box-shadow: 0 4px 20px -2px rgba(14, 65, 151, 0.05);
 }
 
-#header-container {
-    width: 100%;
+/* --- Pulsing Active Navigation Indicator --- */
+.nav-active-dot {
+    position: absolute;
+    left: -15px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 7px;
+    height: 7px;
+    border-radius: 9999px;
+    background-color: #006BFF;
+    animation: nav-dot-pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    pointer-events: none;
 }
 
-/* --- Hero Section Background & Full-Screen Desktop Berisi Posisi Konten Proporsional --- */
-.hero-section {
-    background: linear-gradient(105deg, #FFFFFF 0%, #FFFFFF 42%, #F8FAFC 70%, #F1F5F9 100%);
-    width: 100%;
-    padding-top: calc(var(--navbar-height) + 1.75rem);
-    padding-bottom: 2.5rem;
+.mobile-nav-active-dot {
+    position: absolute;
+    left: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 7px;
+    height: 7px;
+    border-radius: 9999px;
+    background-color: #006BFF;
+    animation: nav-dot-pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    pointer-events: none;
 }
 
-@media (min-width: 640px) {
-    .hero-section {
-        padding-top: calc(var(--navbar-height) + 2.25rem);
-        padding-bottom: 3rem;
+@keyframes nav-dot-pulse {
+
+    0%,
+    100% {
+        opacity: 1;
+        transform: translateY(-50%) scale(1);
+    }
+
+    50% {
+        opacity: 0.3;
+        transform: translateY(-50%) scale(0.85);
     }
 }
 
-@media (min-width: 1024px) {
-    .hero-section {
-        min-height: 100vh;
-        min-height: 100svh;
-        display: flex;
-        flex-direction: column;
-        justify-content: flex-start;
-        padding-top: calc(var(--navbar-height) + 4.75rem);
-        padding-bottom: 3.5rem;
-    }
+@media (prefers-reduced-motion: reduce) {
 
-    .hero-content-container {
-        width: 100%;
+    .nav-active-dot,
+    .mobile-nav-active-dot {
+        animation: none;
+        opacity: 1;
+        transform: translateY(-50%) scale(1);
     }
 }
 
-@media (min-width: 1280px) {
-    .hero-section {
-        padding-top: calc(var(--navbar-height) + 5.25rem);
+/* --- Chatbot Floating Green Dot Soft Opacity Blink Animation --- */
+.chatbot-status-dot {
+    animation: chatbot-dot-blink 1.8s ease-in-out infinite;
+}
+
+@keyframes chatbot-dot-blink {
+
+    0%,
+    100% {
+        opacity: 1;
+    }
+
+    50% {
+        opacity: 0.25;
     }
 }
 
-@media (min-width: 1440px) {
-    .hero-section {
-        padding-top: calc(var(--navbar-height) + 5.75rem);
+@media (prefers-reduced-motion: reduce) {
+    .chatbot-status-dot {
+        animation: none;
+        opacity: 1;
     }
 }
 
-@media (min-width: 1920px) {
-    .hero-section {
-        padding-top: calc(var(--navbar-height) + 6.5rem);
+/* --- Hero Section Layered Atmosphere --- */
+.hero-skyshi-bg {
+    background: linear-gradient(180deg, #e6efff 0%, #f5f8ff 45%, #ffffff 100%);
+}
+
+.hero-glow-orb {
+    position: absolute;
+    top: 15%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 700px;
+    height: 450px;
+    background: radial-gradient(circle, rgba(0, 109, 255, 0.14) 0%, rgba(77, 151, 255, 0.06) 45%, rgba(255, 255, 255, 0) 70%);
+    pointer-events: none;
+    z-index: 0;
+}
+
+/* Layer 3: Awan Bergerak Horizontal ke Kanan (Skyshi-Style Cloud Drift) */
+.hero-cloud-drift-track {
+    position: absolute;
+    left: 0;
+    will-change: transform;
+    pointer-events: none;
+}
+
+.hero-cloud-1 {
+    top: 5rem;
+    animation: hero-cloud-drift 48s linear infinite;
+    animation-delay: -12s;
+}
+
+.hero-cloud-2 {
+    top: 8.5rem;
+    animation: hero-cloud-drift 56s linear infinite;
+    animation-delay: -36s;
+}
+
+.hero-cloud-3 {
+    top: 3.5rem;
+    animation: hero-cloud-drift 42s linear infinite;
+    animation-delay: -4s;
+}
+
+@media (max-width: 640px) {
+    .hero-cloud-1 {
+        top: 4.5rem;
+    }
+
+    .hero-cloud-2 {
+        top: 8rem;
     }
 }
 
-@media (max-width: 1023px) {
-    .hero-section {
-        background: linear-gradient(180deg, #FFFFFF 0%, #FFFFFF 38%, #F8FAFC 68%, #F1F5F9 100%);
-        min-height: auto;
+@keyframes hero-cloud-drift {
+    0% {
+        transform: translate3d(-350px, 0, 0);
+    }
+
+    100% {
+        transform: translate3d(calc(100vw + 350px), 0, 0);
     }
 }
 
-/* --- Hero Ambient Glow Ilustrasi & Hover Halus --- */
-.hero-illustration-area {
-    position: relative;
+@media (prefers-reduced-motion: reduce) {
+    .hero-cloud-drift-track {
+        animation: none;
+    }
+
+    .hero-cloud-1 {
+        transform: translate3d(12vw, 0, 0);
+    }
+
+    .hero-cloud-2 {
+        transform: translate3d(70vw, 0, 0);
+    }
+
+    .hero-cloud-3 {
+        transform: translate3d(45vw, 0, 0);
+    }
 }
 
-/* Deretan logo marquee ekosistem Razen berulang tanpa henti */
-.logo-marquee-track {
-    position: relative;
+/* Layer 2: Clean Geometric Background Grid */
+.hero-clean-grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+        linear-gradient(to right, rgba(14, 65, 151, 0.055) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(14, 65, 151, 0.055) 1px, transparent 1px);
+    background-size: 42px 42px;
+    mask-image: radial-gradient(ellipse 80% 70% at 50% 45%, black 25%, transparent 85%);
+    -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 45%, black 25%, transparent 85%);
+    pointer-events: none;
+    z-index: 0;
+}
+
+/* Layer 2b: Expanding Circle Animation di Belakang Headline */
+.hero-expanding-circles {
+    position: absolute;
+    top: 44%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 0;
+    height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    z-index: 1;
+}
+
+/* Lingkaran outline biru muda lembut */
+.hero-circle {
+    position: absolute;
+    width: 520px;
+    height: 520px;
+    border-radius: 9999px;
+    border: 1.5px solid rgba(0, 109, 255, 0.22);
+    pointer-events: none;
+    opacity: 0;
+    transform: scale(0.12);
+    will-change: transform, opacity;
+    animation: hero-expand-circle 9s cubic-bezier(0.2, 0.5, 0.4, 1) infinite both;
+}
+
+/* Jeda lingkaran 1, 2, dan 3 untuk siklus kontinu */
+.hero-circle-1 {
+    animation-delay: 0s;
+}
+
+.hero-circle-2 {
+    animation-delay: 3s;
+}
+
+.hero-circle-3 {
+    animation-delay: 6s;
+}
+
+/* Keyframe lingkaran membesar dari kecil ke besar lalu memudar */
+@keyframes hero-expand-circle {
+    0% {
+        transform: scale(0.12);
+        opacity: 0;
+    }
+
+    15% {
+        opacity: 0.65;
+    }
+
+    50% {
+        opacity: 0.35;
+    }
+
+    80% {
+        opacity: 0.15;
+    }
+
+    100% {
+        transform: scale(1.65);
+        opacity: 0;
+    }
+}
+
+/* Aksesibilitas reduksi gerakan */
+@media (prefers-reduced-motion: reduce) {
+    .hero-circle {
+        animation: none;
+        opacity: 0;
+        display: none;
+    }
+}
+
+/* --- Hero Editorial Typography — Nusa Sensa Precision Hierarchy --- */
+.hero-headline-nusasensa {
+    font-size: clamp(2.375rem, 5.5vw, 5.125rem);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -0.04em;
+    color: #101828;
+}
+
+.hero-headline-gradient {
+    background: linear-gradient(90deg, #075BE8 0%, #00C2F5 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    color: transparent;
+    display: inline-block;
+}
+
+.hero-description-nusasensa {
+    font-size: clamp(1.0625rem, 1.35vw, 1.25rem);
+    line-height: 1.6;
+    color: #475467;
+}
+
+/* Layer 4: Dual Skyline Layers */
+.hero-skyline-back {
+    transform: translateY(0);
+    transition: transform 300ms ease-out;
+}
+
+.hero-skyline-front {
+    transform: translateY(0);
+    transition: transform 200ms ease-out;
+}
+
+/* Transisi Gradasi Halus Pertemuan Dasar Skyline Gedung & Background Marquee */
+.hero-skyline-blend-gradient {
+    background: linear-gradient(
+        to bottom,
+        rgba(248, 250, 255, 0) 0%,
+        rgba(248, 250, 255, 0.25) 45%,
+        rgba(248, 250, 255, 0.70) 75%,
+        #f8faff 100%
+    );
+}
+
+/* --- Infinite Marquee Ticker for Ecosystem Logos --- */
+.skyshi-marquee-container {
     width: 100%;
     overflow: hidden;
+    position: relative;
+    mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
+    -webkit-mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
+}
+
+.skyshi-marquee-track {
+    display: flex;
+    width: max-content;
+    gap: 1.5rem;
+    animation: skyshi-ticker 21s linear infinite;
+}
+
+@keyframes skyshi-ticker {
+    0% {
+        transform: translateX(0);
+    }
+
+    100% {
+        transform: translateX(-50%);
+    }
+}
+
+/* --- Efek Hover Background Lembut Sesuai Identitas Masing-Masing Logo --- */
+.marquee-logo-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.35rem 0.75rem;
+    border-radius: 11px;
+    background-color: transparent;
+    transition: background-color 280ms cubic-bezier(0.16, 1, 0.3, 1);
+    cursor: default;
+}
+
+/* Razen Technology: Biru Muda */
+.marquee-hover-tech:hover {
+    background-color: rgba(0, 99, 233, 0.10);
+}
+
+/* Razen Project: Oranye Muda */
+.marquee-hover-project:hover {
+    background-color: rgba(252, 169, 0, 0.11);
+}
+
+/* Razen Institute: Krem / Emas Muda */
+.marquee-hover-institute:hover {
+    background-color: rgba(208, 160, 96, 0.12);
+}
+
+/* Razen Studio: Merah Muda */
+.marquee-hover-studio:hover {
+    background-color: rgba(186, 19, 31, 0.10);
+}
+
+/* Razen Studio Entertainment: Merah Muda */
+.marquee-hover-entertainment:hover {
+    background-color: rgba(192, 32, 32, 0.10);
+}
+
+/* Kolhype: Pink Muda */
+.marquee-hover-kolhype:hover {
+    background-color: rgba(236, 72, 153, 0.11);
+}
+
+/* --- Styling Judul Utama Section Konten Landing Page (Solid Black #111111) --- */
+.landing-section-title {
+    color: #111111;
+}
+
+/* --- Infinite Marquee untuk Klien & Mitra Strategis --- */
+.clients-marquee-container {
+    width: 100%;
+    overflow: hidden;
+    position: relative;
     mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
     -webkit-mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
 }
 
-.logo-marquee-inner {
+.clients-marquee-track {
     display: flex;
-    flex-wrap: nowrap;
     width: max-content;
-    flex-shrink: 0;
-    animation: logo-scroll 45s linear infinite;
+    will-change: transform;
+    animation: clients-marquee-ticker 48s linear infinite;
 }
 
-.logo-marquee-set {
-    display: flex;
-    flex-wrap: nowrap;
-    align-items: center;
-    gap: 3rem;
-    padding-right: 3rem;
-    flex-shrink: 0;
-}
-
-.logo-marquee-track:hover .logo-marquee-inner {
-    animation-play-state: paused;
-}
-
-.logo-marquee-item {
-    height: 36px;
-    max-width: 170px;
-    width: auto;
-    object-fit: contain;
-    flex-shrink: 0;
-    opacity: 0.85;
-    transition: opacity 0.3s ease, transform 0.2s ease;
-}
-
-.logo-marquee-item:hover {
-    opacity: 1;
-    transform: scale(1.05);
-}
-
-@keyframes logo-scroll {
-    0% { transform: translateX(0); }
-    100% { transform: translateX(-50%); }
-}
-
-/* Penyesuaian ukuran logo pada layar kecil */
-@media (max-width: 639px) {
-    .logo-marquee-set {
-        gap: 2rem;
-        padding-right: 2rem;
+@keyframes clients-marquee-ticker {
+    0% {
+        transform: translateX(0);
     }
 
-    .logo-marquee-item {
-        height: 24px;
-        max-width: 120px;
+    100% {
+        transform: translateX(-50%);
     }
 }
 
-.hero-illustration-glow {
-    position: absolute;
-    inset: -15% -8%;
-    border-radius: 9999px;
-    background: radial-gradient(ellipse at 50% 50%, rgba(226, 238, 252, 0.95) 0%, rgba(238, 245, 253, 0.7) 48%, rgba(255, 255, 255, 0) 75%);
-    filter: blur(36px);
+@media (hover: hover) {
+    .clients-marquee-container:hover .clients-marquee-track {
+        animation-play-state: paused;
+    }
+}
+
+/* --- RazenFlow Connected Flow Node: Motion Path & Glow Jalur Aktif --- */
+#flow-node-element {
+    will-change: transform;
     pointer-events: none;
-    opacity: 0.85;
-    transform: scale(0.98);
-    transition: opacity 500ms cubic-bezier(0.16, 1, 0.3, 1), transform 500ms cubic-bezier(0.16, 1, 0.3, 1), background 500ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.hero-illustration-area:hover .hero-illustration-glow {
-    opacity: 1;
-    transform: scale(1.06);
-    background: radial-gradient(ellipse at 50% 50%, rgba(214, 231, 254, 1) 0%, rgba(226, 238, 252, 0.85) 52%, rgba(255, 255, 255, 0) 78%);
+/* Titik-Titik Biru Mengalir di Sepanjang Jalur (Flowing Dots) */
+.flowing-dot {
+    will-change: cx, cy, opacity;
+    pointer-events: none;
 }
 
-/* Wrapper teks mengetik: tinggi tetap agar layout tidak meloncat */
-.hero-typed-wrapper {
-    display: inline-block;
-    position: relative;
-    min-height: 1.25em;
-    vertical-align: bottom;
-} 
-
-.hero-typed-text {  
-    display: inline;
+/* Cahaya Halus Jalur Biru Aktif RazenFlow */
+.flow-node-active-glow {
+    filter: drop-shadow(0 0 4px rgba(0, 109, 255, 0.65));
 }
 
-/* Kursor vertikal berkedip */
-.hero-typed-cursor {
-    display: inline-block;
-    font-weight: 200;
-    margin-left: 1px;
-    animation: hero-blink 0.8s steps(2, start) infinite;
-}
-
-@keyframes hero-blink {
-    to { opacity: 0; }
-}
-
-/* --- Hero Ilustrasi Floating --- */
-.hero-illustration-float {
-    animation: hero-float 6s ease-in-out infinite;
-}
-
-@keyframes hero-float {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-7px); }
-}
-
-/* Reduced motion: matikan semua animasi */
-@media (prefers-reduced-motion: reduce) {
-    .hero-typed-cursor {
-        animation: none;
+/* Animasi Berkedip Lembut pada Titik Penanda Belokan yang Aktif */
+@keyframes turnMarkerBlink {
+    0%, 100% {
         opacity: 1;
     }
-
-    .hero-illustration-float {
-        animation: none;
-    }
-
-    .hero-illustration-glow {
-        transition: none;
-        transform: none;
-    }
-
-    .logo-marquee-inner {
-        animation: none;
-    }
-
-    .mockup-container {
-        transition: none;
+    50% {
+        opacity: 0.35;
     }
 }
 
-/* Latar belakang solid seksi tentang kami */
-.about-section,
-#tentang {
-    position: relative;
-    background-color: #F1F5F9;
+.turn-marker-blinking {
+    animation: turnMarkerBlink 1.8s ease-in-out infinite;
 }
 
-
-/* Transisi interaktif accordion FAQ */
-.faq-card {
-    transition: all 250ms cubic-bezier(0.16, 1, 0.3, 1);
+#flow-node-propeller {
+    will-change: transform;
 }
 
-/* --- Marquee Klien & Mitra: Satu Baris Bergerak Halus ke Kiri --- */
-.mitra-marquee-track {
-    position: relative;
-    width: 100%;
-    overflow: hidden;
-    mask-image: linear-gradient(to right, transparent, black 4%, black 96%, transparent);
-    -webkit-mask-image: linear-gradient(to right, transparent, black 4%, black 96%, transparent);
+/* --- Skyshi Card Hover Micro-Interactions --- */
+.skyshi-card {
+    transition: transform 260ms cubic-bezier(0.16, 1, 0.3, 1),
+        border-color 260ms ease,
+        box-shadow 260ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.mitra-marquee-single-row {
-    display: flex;
-    flex-wrap: nowrap;
-    width: max-content;
-    animation: mitra-scroll-left 28s linear infinite;
+.skyshi-card:hover {
+    transform: translateY(-4px);
+    border-color: #006dff;
+    box-shadow: 0 16px 32px -8px rgba(14, 65, 151, 0.12), 0 4px 12px -2px rgba(14, 65, 151, 0.04);
 }
 
-.mitra-marquee-track:hover .mitra-marquee-single-row {
-    animation-play-state: paused;
+/* --- Sticky Stacking Step Cards --- */
+.sticky-step-card {
+    will-change: box-shadow;
+    transition: box-shadow 250ms ease, border-color 200ms ease;
 }
 
-@keyframes mitra-scroll-left {
-    0% { transform: translateX(0); }
-    100% { transform: translateX(-50%); }
+.sticky-step-card[data-revealed="true"] {
+    transform: none;
 }
 
+.sticky-step-card.is-stuck {
+    box-shadow: 0 16px 36px -6px rgba(14, 65, 151, 0.12), 0 4px 12px -2px rgba(14, 65, 151, 0.04);
+}
+
+.sticky-step-card:hover {
+    box-shadow: 0 20px 40px -6px rgba(14, 65, 151, 0.14);
+}
+
+/* Fallback responsif untuk layar mobile bertinggi rendah */
+@media (max-width: 640px) and (max-height: 680px) {
+    .sticky-step-card {
+        position: relative !important;
+        top: auto !important;
+        min-height: 0 !important;
+    }
+}
+
+/* Dukungan prefers-reduced-motion */
 @media (prefers-reduced-motion: reduce) {
-    .mitra-marquee-single-row {
-        animation: none;
+    .sticky-step-card {
+        position: relative !important;
+        top: auto !important;
+        transform: none !important;
+        transition: none !important;
     }
 }
 
+/* --- Accordion Smooth State --- */
+details summary::-webkit-details-marker {
+    display: none;
+}
+
+details[open] summary svg {
+    transform: rotate(180deg);
+}
+
+/* --- Hubungi Kami: Clean Corporate Square Grid Background --- */
+.cta-square-grid {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.08) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+    background-size: 72px 72px;
+}
+
+@media (min-width: 810px) {
+    .cta-square-grid {
+        background-size: 104px 104px;
+    }
+}

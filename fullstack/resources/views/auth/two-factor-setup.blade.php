@@ -71,12 +71,9 @@
                 <span class="text-xs text-slate-500">Pastikan kode telah dicatat sebelum melanjutkan.</span>
                 <a
                     href="{{ route('super_admin.dashboard') }}"
-                    class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-2.5 bg-[#1D2F8C] hover:bg-[#15236b] text-white text-xs sm:text-sm font-semibold rounded-xl shadow-xs transition cursor-pointer"
+                    class="w-full sm:w-auto inline-flex items-center justify-center px-6 py-2.5 bg-[#1D2F8C] hover:bg-[#15236b] text-white text-xs sm:text-sm font-semibold rounded-xl shadow-xs transition cursor-pointer text-center"
                 >
                     <span>Lanjutkan ke Dashboard</span>
-                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" />
-                    </svg>
                 </a>
             </div>
         </div>

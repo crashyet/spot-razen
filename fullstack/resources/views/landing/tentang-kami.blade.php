@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('title', __('landing.about.meta_title'))
-@section('meta_description', __('landing.about.subtitle'))
+@section('meta_description', __('landing.about.meta_description'))
 
 @section('content')
 <x-header />

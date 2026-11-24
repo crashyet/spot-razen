@@ -15,7 +15,7 @@
             @endif
         </div>
         <a href="{{ route('landing') }}" class="text-xs text-slate-500 hover:text-slate-900 font-medium transition-colors">
-            &larr; Kembali ke Beranda
+            Kembali ke Beranda
         </a>
     </header>
 
@@ -36,7 +36,7 @@
         @if ($template->ajakan_bertindak)
             <div class="mt-8">
                 <a
-                    href="{{ $template->product ? route('landing.produk.show', $template->product->slug) : route('landing.kontak') }}"
+                    href="{{ $template->product ? route('landing.produk.show', $template->product->slug) : route('landing') . '#hubungi-kami' }}"
                     class="inline-flex items-center justify-center px-6 py-3 rounded-xl bg-[#1D2F8C] hover:bg-[#15236b] text-white font-semibold text-sm shadow-md hover:shadow-lg transition-all"
                 >
                     {{ $template->ajakan_bertindak }}

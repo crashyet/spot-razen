@@ -31,6 +31,8 @@ class LandingController extends Controller
         }
 
         $products = collect();
+        $productTypes = collect();
+        $featuredProducts = collect();
 
         if (Schema::hasTable('produk')) {
             $products = Product::where('status', 'active')
@@ -39,12 +41,22 @@ class LandingController extends Controller
                     'productType',
                     'variants' => fn ($query) => $query->where('status', 'available')->orderBy('harga', 'asc'),
                 ])
-                ->latest()
-                ->take(6)
+                ->orderBy('id', 'asc')
+                ->take(5)
+                ->get();
+
+            $featuredProducts = $products->take(6);
+        }
+
+        if (Schema::hasTable('tipe_produk')) {
+            $productTypes = ProductType::query()
+                ->where('apakah_aktif', true)
+                ->whereHas('products', fn ($q) => $q->where('status', 'active'))
+                ->orderBy('nama')
                 ->get();
         }
 
-        return view('landing.index', compact('products'));
+        return view('landing.index', compact('products', 'productTypes', 'featuredProducts'));
     }
 
     /** Menampilkan halaman Tentang Kami tersendiri. */
@@ -58,7 +70,11 @@ class LandingController extends Controller
     {
         $productTypes = collect();
         if (Schema::hasTable('tipe_produk')) {
-            $productTypes = ProductType::orderBy('nama')->get();
+            $productTypes = ProductType::query()
+                ->where('apakah_aktif', true)
+                ->whereHas('products', fn ($q) => $q->where('status', 'active'))
+                ->orderBy('nama')
+                ->get();
         }
 
         $query = Product::where('status', 'active')
@@ -123,15 +139,10 @@ class LandingController extends Controller
         return view('landing.detail-produk', compact('product', 'relatedProducts'));
     }
 
-    /** Menampilkan halaman Hubungi Kami tersendiri. */
-    public function contact(): View
+    /** Mengalihkan URL lama kontak ke section Hubungi Kami di Landing Page (301 Permanent Redirect). */
+    public function contact(): RedirectResponse
     {
-        $brand = null;
-        if (Schema::hasTable('merek')) {
-            $brand = Brand::where('apakah_aktif', true)->first();
-        }
-
-        return view('landing.hubungi-kami', compact('brand'));
+        return redirect()->to(route('landing') . '#hubungi-kami', 301);
     }
 
     /** Memproses formulir pesan kontak dan konsultasi pengunjung. */
@@ -140,18 +151,17 @@ class LandingController extends Controller
         $validated = $request->validate([
             'nama' => ['required', 'string', 'max:100'],
             'email' => ['required', 'email', 'max:100'],
-            'telepon' => ['required', 'string', 'max:25'],
+            'telepon' => ['nullable', 'string', 'max:25'],
             'subjek' => ['nullable', 'string', 'max:150'],
             'pesan' => ['required', 'string', 'max:2000'],
         ], [
             'nama.required' => 'Nama lengkap wajib diisi.',
             'email.required' => 'Alamat email aktif wajib diisi.',
             'email.email' => 'Format alamat email tidak valid.',
-            'telepon.required' => 'Nomor telepon / WhatsApp wajib diisi.',
             'pesan.required' => 'Pesan atau pertanyaan wajib diisi.',
         ]);
 
-        $normalizedPhone = ContactNormalizer::normalizePhone($validated['telepon']);
+        $normalizedPhone = !empty($validated['telepon']) ? ContactNormalizer::normalizePhone($validated['telepon']) : null;
         $normalizedEmail = ContactNormalizer::normalizeEmail($validated['email']);
         $brandId = Brand::where('apakah_aktif', true)->value('id') ?? 1;
 
@@ -174,7 +184,7 @@ class LandingController extends Controller
                 'merek_id' => $brandId,
                 'nama' => $validated['nama'],
                 'email' => $normalizedEmail,
-                'telepon' => $validated['telepon'],
+                'telepon' => $validated['telepon'] ?? null,
                 'telepon_ternormalisasi' => $normalizedPhone,
                 'status' => 'new',
                 'catatan' => $notes,
@@ -200,7 +210,7 @@ class LandingController extends Controller
         $pesanSukses = 'Terima kasih atas pesan Anda! Tim operasional kami telah menerima permintaan Anda dan akan segera menghubungi Anda.';
 
         // D02: Sediakan flash message dengan kunci 'success' dan 'status_kontak' untuk kompatibilitas tampilan
-        return back()
+        return redirect()->to(route('landing') . '#hubungi-kami')
             ->with('success', $pesanSukses)
             ->with('status_kontak', $pesanSukses);
     }

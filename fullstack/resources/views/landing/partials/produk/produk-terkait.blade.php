@@ -1,7 +1,7 @@
 {{-- Partial Produk & Solusi Terkait (Bagian Bawah Kanan) --}}
 <div class="lg:col-span-4 space-y-4">
     <h2 class="text-sm font-bold uppercase tracking-wider text-slate-700">
-        Solusi Terkait Lainnya
+        {{ __('products.related_title') }}
     </h2>
     
     @forelse($relatedProducts as $related)

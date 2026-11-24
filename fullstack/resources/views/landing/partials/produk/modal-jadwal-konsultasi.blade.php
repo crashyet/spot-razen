@@ -1,9 +1,9 @@
 {{-- Modal Penjadwalan Temu / Konsultasi / Demo (LP-11) --}}
-<x-modal id="modal-jadwal-konsultasi" title="Jadwalkan Konsultasi atau Demo Layanan" :autoOpen="$errors->has('waktu_jadwal') || $errors->has('tanggal_jadwal')">
+<x-modal id="modal-jadwal-konsultasi" :title="__('products.consult_modal_title')" :autoOpen="$errors->has('waktu_jadwal') || $errors->has('tanggal_jadwal')">
     <form action="{{ route('landing.produk.jadwal.store', $product->slug) }}" method="POST" class="space-y-4">
         @csrf
         <p class="text-xs text-slate-500 leading-relaxed">
-            Pilih waktu pertemuan langsung dengan tim spesialis kami untuk konsultasi kebutuhan, demo sistem, atau survei kesiapan operasional.
+            {{ __('products.consult_modal_desc') }}
         </p>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">

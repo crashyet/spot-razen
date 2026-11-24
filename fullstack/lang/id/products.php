@@ -1,0 +1,103 @@
+<?php
+
+// Terjemahan Bahasa Indonesia untuk Modul Produk & Transaksi RazenFlow
+return [
+    'meta' => [
+        'title' => 'Katalog Produk & Solusi Layanan - PT. Razen Smart Service',
+        'description' => 'Jelajahi seluruh katalog produk dan layanan unggulan PT. Razen Smart Service. Solusi terpadu untuk kebutuhan ibadah, armada, operasional, dan teknologi bisnis.',
+    ],
+    'all_products' => 'Katalog Produk & Layanan',
+    'all_categories' => 'Semua Kategori',
+    'all_types' => 'Semua Kategori',
+    'catalog_subtitle' => 'Jelajahi beragam produk dan layanan RazenFlow.',
+    'search_placeholder' => 'Cari produk atau layanan...',
+    'back_to_catalog' => 'Kembali ke Katalog Layanan',
+    'available_to_order' => 'Tersedia untuk Dipesan',
+    'cost_estimate' => 'Estimasi Biaya / Nilai Penawaran',
+    'partner_package' => 'Paket Penawaran Mitra',
+    'sla_response' => 'SLA Tanggapan: ≤ 1x24 Jam',
+    'choose_variant' => 'Pilihan Paket / Varian Layanan:',
+    'btn_wa' => 'Chat WhatsApp Resmi',
+    'btn_order' => 'Pesan Layanan Sekarang',
+    'btn_consult' => 'Jadwalkan Konsultasi',
+    'specs_title' => 'Spesifikasi & Rincian Teknis',
+    'related_title' => 'Layanan Terkait',
+    'no_specs' => 'Spesifikasi teknis produk sedang dalam pembaruan berkala.',
+    'order_modal_title' => 'Formulir Pemesanan Layanan',
+    'order_modal_desc' => 'Lengkapi identitas Anda untuk penerbitan tautan pembayaran resmi dan faktur pesanan.',
+    'consult_modal_title' => 'Jadwalkan Temu & Konsultasi',
+    'consult_modal_desc' => 'Pilih waktu dan media pertemuan untuk berdiskusi langsung dengan spesialis kami.',
+    'full_name' => 'Nama Lengkap *',
+    'phone_wa' => 'Nomor WhatsApp *',
+    'email' => 'Alamat Email *',
+    'address' => 'Alamat Pengiriman / Lokasi Operasional',
+    'notes' => 'Catatan Tambahan',
+    'btn_cancel' => 'Batal',
+    'btn_submit_order' => 'Lanjutkan ke Pembayaran',
+    'btn_submit_consult' => 'Konfirmasi Jadwal',
+    'tab_specs' => 'Spesifikasi',
+    'tab_description' => 'Deskripsi',
+    'view_detail' => 'Lihat Detail',
+    'empty_title' => 'Produk Tidak Ditemukan',
+    'empty_desc' => 'Tidak ada produk yang sesuai dengan kriteria filter yang Anda pilih.',
+    'reset_filter' => 'Reset Filter Pencarian',
+
+    // Rincian Informasi Resmi 5 Produk Unggulan RazenFlow
+    'items' => [
+        'layanan-umroh-haji' => [
+            'name' => 'Layanan Umroh & Haji',
+            'category' => 'Perjalanan & Ibadah',
+            'description' => 'Program perjalanan ibadah Umroh dan Haji khusus yang dirancang dengan akomodasi hotel bintang 5 dekat pelataran masjid suci di Makkah dan Madinah. Dilengkapi pendampingan ibadah intensif dan fasilitas penerbangan terbaik untuk kenyamanan ibadah Anda sekeluarga.',
+            'features' => [
+                'Hotel bintang 5 dengan akses jalan kaki langsung ke pelataran Masjidil Haram & Nabawi',
+                'Transportasi kereta cepat Haramain High Speed Railway dan bus eksekutif ber-AC',
+                'Bimbingan muthawif bersertifikasi serta kajian manasik ibadah intensif',
+                'Termasuk tiket pesawat langsung PP, visa umroh resmi, dan proteksi asuransi perjalanan',
+            ],
+        ],
+        'sewa-rental-alat-berat' => [
+            'name' => 'Sewa & Rental Alat Berat',
+            'category' => 'Alat Berat & Konstruksi',
+            'description' => 'Penyediaan dan rental armada alat berat berkualitas untuk menunjang efisiensi proyek infrastruktur, pertambangan, dan konstruksi sipil. Setiap unit didukung operator bersertifikasi K3 dan pemeliharaan berkala guna menjamin keandalan kerja di lapangan.',
+            'features' => [
+                'Armada excavator, bulldozer, dan dump truck dengan kondisi prima siap kerja',
+                'Didampingi operator berpengalaman yang memiliki lisensi dan sertifikasi K3 resmi',
+                'Skema sewa fleksibel (mingguan, bulanan, hingga kontrak proyek jangka panjang)',
+                'Layanan servis berkala dan penggantian komponen cepat oleh tim mekanik berpengalaman',
+            ],
+        ],
+        'rental-transportasi-kendaraan' => [
+            'name' => 'Rental & Transportasi Kendaraan',
+            'category' => 'Transportasi & Logistik',
+            'description' => 'Solusi transportasi korporat dan perjalanan komersial dengan armada kendaraan niaga maupun mobil dinas operasional terawat. Dirancang untuk memenuhi kebutuhan mobilitas harian instansi, delegasi bisnis, wisata rombongan, serta distribusi logistik.',
+            'features' => [
+                'Pilihan armada MPV keluarga, minibus HiAce Premio, hingga kendaraan niaga operasional',
+                'Opsi sewa lepas kunci untuk perusahaan atau didampingi pengemudi profesional ramah',
+                'Proteksi asuransi all-risk komprehensif dan layanan bantuan darurat 24 jam',
+                'Standar kebersihan prima dan pengecekan armada menyeluruh sebelum serah terima',
+            ],
+        ],
+        'pengembangan-aplikasi-kustom' => [
+            'name' => 'Pengembangan Aplikasi Kustom',
+            'category' => 'Teknologi & Solusi Digital',
+            'description' => 'Layanan perancangan dan rekayasa perangkat lunak kustom berbasis website dan mobile apps (Android & iOS) yang terintegrasi. Menjawab kebutuhan digitalisasi instansi pemerintah (Smart Service), otomasi proses operasional perusahaan, dan sistem manajemen bisnis.',
+            'features' => [
+                'Arsitektur sistem kustom & scalable sesuai alur kerja spesifik organisasi',
+                'Desain antarmuka UI/UX modern, responsif, dan mudah digunakan pengguna',
+                'Integrasi REST API aman, enkripsi data, dan sinkronisasi basis data terpusat',
+                'Garansi pemeliharaan berkala, optimasi keamanan, serta pendampingan teknis purna-rilis',
+            ],
+        ],
+        'strategi-digital-marketing' => [
+            'name' => 'Strategi Digital Marketing',
+            'category' => 'Media Kreatif & Branding',
+            'description' => 'Pengelolaan strategi pemasaran digital terpadu untuk mengakselerasi pertumbuhan brand dan konversi penjualan online. Menggabungkan manajemen akun media sosial aktif, perancangan identitas merek, kampanye iklan online tertarget, dan produksi media kreatif.',
+            'features' => [
+                'Perencanaan kalender konten bulanan dan riset tren audiens yang relevan',
+                'Desain visual grafis feed profesional serta produksi video kreatif 2D/reels',
+                'Manajemen kampanye iklan digital terukur (Meta Ads & Google Ads)',
+                'Laporan analisis metrik performa berkala dan evaluasi strategi pertumbuhan engagement',
+            ],
+        ],
+    ],
+];
