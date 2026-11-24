@@ -121,22 +121,62 @@ class LandingController extends Controller
         $product->load([
             'productType.fields',
             'brand',
-            'variants' => fn ($query) => $query->where('status', 'available')->orderBy('harga', 'asc'),
+            'variants' => fn ($query) => $query->orderBy('harga', 'asc'),
+            'knowledgeDocuments',
         ]);
 
-        // Produk rekomendasi terkait dari tipe produk yang sama
-        $relatedProducts = Product::where('status', 'active')
-            ->where('id', '!=', $product->id)
-            ->where('tipe_produk_id', $product->tipe_produk_id)
-            ->with([
-                'brand',
-                'productType',
-                'variants' => fn ($q) => $q->where('status', 'available')->orderBy('harga', 'asc'),
-            ])
-            ->take(3)
-            ->get();
+        // Rekomendasi solusi terkait relevan: prioritaskan kategori/tipe produk yang sama
+        $relatedProducts = collect();
+        if ($product->tipe_produk_id) {
+            $relatedProducts = Product::where('status', 'active')
+                ->where('id', '!=', $product->id)
+                ->where('tipe_produk_id', $product->tipe_produk_id)
+                ->with([
+                    'brand',
+                    'productType',
+                    'variants' => fn ($q) => $q->where('status', 'available')->orderBy('harga', 'asc'),
+                ])
+                ->take(3)
+                ->get();
+        }
 
-        return view('landing.detail-produk', compact('product', 'relatedProducts'));
+        // Jika belum ada dalam kategori sama, gunakan keterkaitan fungsional domain yang terbukti
+        if ($relatedProducts->isEmpty()) {
+            $functionalClusters = [
+                'digital' => ['strategi-digital-marketing', 'pengembangan-aplikasi-kustom'],
+                'armada_logistik' => ['sewa-rental-alat-berat', 'rental-transportasi-kendaraan'],
+            ];
+
+            $matchedSlugs = [];
+            foreach ($functionalClusters as $cluster) {
+                if (in_array($product->slug, $cluster, true)) {
+                    $matchedSlugs = array_values(array_diff($cluster, [$product->slug]));
+                    break;
+                }
+            }
+
+            if (!empty($matchedSlugs)) {
+                $relatedProducts = Product::where('status', 'active')
+                    ->whereIn('slug', $matchedSlugs)
+                    ->with([
+                        'brand',
+                        'productType',
+                        'variants' => fn ($q) => $q->where('status', 'available')->orderBy('harga', 'asc'),
+                    ])
+                    ->take(3)
+                    ->get();
+            }
+        }
+
+        // Ambil FAQ resmi produk (MP-04)
+        $faqList = $product->faq_list;
+
+        // Ambil berkas dokumen brosur PDF resmi jika tersedia (MP-04)
+        $publicBrochure = $product->knowledgeDocuments
+            ?->filter(fn ($doc) => strtolower((string) $doc->tipe_dokumen) === 'pdf' || str_contains((string) $doc->tipe_mime, 'pdf'))
+            ?->first();
+
+        return view('landing.detail-produk', compact('product', 'relatedProducts', 'faqList', 'publicBrochure'));
     }
 
     /** Mengalihkan URL lama kontak ke section Hubungi Kami di Landing Page (301 Permanent Redirect). */
