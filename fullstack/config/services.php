@@ -60,4 +60,21 @@ return [
         'url' => env('AI_SERVICE_URL', 'http://localhost:8001'),
         'secret_key' => env('AI_SERVICE_SECRET_KEY', 'razen_ai_secret_random_token_98374827364'),
     ],
+
+    'serper' => [
+        'api_key' => env('SERPER_API_KEY', '46967f214333dfe2a95678c956b767a3c5c8a8e3'),
+        'daily_limit' => env('SERPER_DAILY_LIMIT', 2500),
+    ],
+
+    'lead_discovery' => [
+        'default' => env('LEAD_DISCOVERY_PROVIDER', 'serper'),
+        'serper' => [
+            'api_key' => env('SERPER_API_KEY', '46967f214333dfe2a95678c956b767a3c5c8a8e3'),
+            'daily_limit' => env('SERPER_DAILY_LIMIT', 2500),
+        ],
+        'google_places' => [
+            'api_key' => env('GOOGLE_PLACES_API_KEY', ''),
+            'daily_limit' => env('GOOGLE_PLACES_DAILY_LIMIT', 500),
+        ],
+    ],
 ];

@@ -77,7 +77,7 @@ class PencarianLeadController extends Controller
             ],
             $brandId,
             $user->id,
-            $validated['provider'] ?? null
+            $validated['provider'] ?? 'serper'
         );
 
         if (!$result['success']) {

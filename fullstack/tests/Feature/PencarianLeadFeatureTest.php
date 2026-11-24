@@ -6,6 +6,7 @@ use App\Models\Brand;
 use App\Models\LeadDiscoveryCandidate;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
 class PencarianLeadFeatureTest extends TestCase
@@ -38,17 +39,31 @@ class PencarianLeadFeatureTest extends TestCase
         $response = $this->actingAs($this->user)->get(route('staf_riset_data.lead.pencarian.index'));
 
         $response->assertStatus(200);
-        $response->assertSee('Pencarian Bisnis Baru (Google Places');
+        $response->assertSee('Pencarian Bisnis Baru');
         $response->assertSee('Antrean Calon Lead');
     }
 
     public function test_staf_riset_data_can_execute_search_and_see_staged_candidates()
     {
+        Http::fake([
+            'https://google.serper.dev/places' => Http::response([
+                'places' => [
+                    [
+                        'title' => 'PT Kontraktor Real',
+                        'address' => 'Jl. Sudirman No. 1, Jakarta',
+                        'phoneNumber' => '081234567890',
+                        'category' => 'Kontraktor',
+                        'cid' => '123456789',
+                    ]
+                ]
+            ], 200),
+        ]);
+
         $payload = [
             'query' => 'Kontraktor',
             'location' => 'Jakarta',
             'limit' => 5,
-            'provider' => 'mock_directory',
+            'provider' => 'serper',
         ];
 
         $response = $this->actingAs($this->user)
@@ -60,6 +75,7 @@ class PencarianLeadFeatureTest extends TestCase
         $this->assertDatabaseHas('calon_prospek_pencarian', [
             'merek_id' => $this->brand->id,
             'status' => 'pending',
+            'nama_bisnis' => 'PT Kontraktor Real',
         ]);
     }
 
@@ -68,8 +84,8 @@ class PencarianLeadFeatureTest extends TestCase
         $candidate = LeadDiscoveryCandidate::create([
             'merek_id' => $this->brand->id,
             'dibuat_oleh_id' => $this->user->id,
-            'penyedia' => 'mock_directory',
-            'tempat_id_eksternal' => 'mock_pl_999',
+            'penyedia' => 'serper',
+            'tempat_id_eksternal' => 'serper_pl_999',
             'nama_bisnis' => 'PT Mitra Sejahtera Sentosa',
             'kategori' => 'Konstruksi',
             'telepon' => '081299887766',
@@ -100,8 +116,8 @@ class PencarianLeadFeatureTest extends TestCase
         $candidate = LeadDiscoveryCandidate::create([
             'merek_id' => $this->brand->id,
             'dibuat_oleh_id' => $this->user->id,
-            'penyedia' => 'mock_directory',
-            'tempat_id_eksternal' => 'mock_pl_888',
+            'penyedia' => 'serper',
+            'tempat_id_eksternal' => 'serper_pl_888',
             'nama_bisnis' => 'Bisnis Tidak Relevan',
             'status' => 'pending',
         ]);
