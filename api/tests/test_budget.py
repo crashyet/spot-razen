@@ -30,7 +30,7 @@ def test_set_daily_budget():
     assert budget_service.get_daily_budget_usd() == 15.5
 
 @pytest.mark.asyncio
-async def test_budget_exceeded_switches_to_fallback():
+async def test_budget_exceeded_raises_error():
     # Set a tiny budget to trigger limit
     budget_service.set_daily_budget_usd(0.0001)
 
@@ -40,13 +40,15 @@ async def test_budget_exceeded_switches_to_fallback():
 
     assert budget_service.is_budget_exceeded() is True
 
-    # When generate_completion is called, it should switch to simulated fallback
-    res = await llm_service.generate_completion(
-        messages=[{"role": "user", "content": "Riset prospek"}],
-        service_name="research"
-    )
-    assert "content" in res
-    assert "token_usage" in res
+    # When generate_completion is called, it should raise HTTPException 429 (no simulated fallback)
+    from fastapi import HTTPException
+    with pytest.raises(HTTPException) as excinfo:
+        await llm_service.generate_completion(
+            messages=[{"role": "user", "content": "Riset prospek"}],
+            service_name="research"
+        )
+    assert excinfo.value.status_code == 429
+    assert "Kuota anggaran harian" in excinfo.value.detail
 
     # Restore reasonable budget
     budget_service.set_daily_budget_usd(10.0)

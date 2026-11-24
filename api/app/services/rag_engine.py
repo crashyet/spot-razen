@@ -65,11 +65,11 @@ class RAGEngine:
         )
 
         # 2. Sparse BM25 retrieval
-        # Gather matching documents from memory
-        candidate_records = [
-            c for c in vector_service.chunks_db
-            if c["brand_id"] == brand_id and (not product_id or c["product_id"] == product_id)
-        ]
+        # Gather matching documents from Qdrant / memory
+        candidate_records = vector_service.get_candidate_records(
+            brand_id=brand_id,
+            product_id=product_id
+        )
 
         sparse_ranks: Dict[str, int] = {}
         if candidate_records:

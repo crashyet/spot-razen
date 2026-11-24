@@ -17,5 +17,5 @@ async def generate_broadcast_copy(
     request: BroadcastCopyRequest,
     token: str = Depends(verify_bearer_token)
 ):
-    return broadcast_copy_service.generate_copy(request)
+    return await broadcast_copy_service.generate_copy(request)
 
