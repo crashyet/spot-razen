@@ -51,7 +51,8 @@ export const initCustomSelect = () => {
 
     const selectItem = (container, item) => {
         const value = item.dataset.value;
-        const text = item.querySelector('span') ? item.querySelector('span').textContent.trim() : item.textContent.trim();
+        const textSpan = item.querySelector('.custom-select-item-text');
+        const text = textSpan ? textSpan.textContent.trim() : (item.querySelector('span:not(.custom-select-check-slot)') ? item.querySelector('span:not(.custom-select-check-slot)').textContent.trim() : item.textContent.trim());
         const input = container.querySelector('.custom-select-input');
         const displayText = container.querySelector('.custom-select-display-text');
         const trigger = container.querySelector('.custom-select-trigger');
@@ -75,21 +76,86 @@ export const initCustomSelect = () => {
             }
         }
 
-        // Perbarui atribut aria-selected dan indikator centang
+        // Perbarui atribut aria-selected dan indikator centang di slot kiri
         container.querySelectorAll('.custom-select-item').forEach((el) => {
             el.setAttribute('aria-selected', 'false');
-            el.classList.remove('bg-[#EAF0FF]', 'text-[#1D2F8C]', 'font-semibold');
-            const svg = el.querySelector('svg');
-            if (svg) svg.remove();
+            el.classList.remove('bg-[#EAF0FF]', 'bg-slate-100', 'text-[#1D2F8C]', 'font-semibold');
+            if (el.dataset.value === '') {
+                el.classList.add('text-[#94A3B8]');
+            } else {
+                el.classList.add('text-[#0F172A]');
+            }
+            const checkSlot = el.querySelector('.custom-select-check-slot');
+            if (checkSlot) checkSlot.innerHTML = '';
         });
 
         item.setAttribute('aria-selected', 'true');
-        item.classList.add('bg-[#EAF0FF]', 'text-[#1D2F8C]', 'font-semibold');
-        item.insertAdjacentHTML('beforeend', '<svg class="w-4 h-4 text-[#1D2F8C] shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>');
+        if (value === '') {
+            item.classList.remove('text-[#0F172A]');
+            item.classList.add('bg-slate-100', 'text-[#94A3B8]', 'font-medium');
+            const activeCheckSlot = item.querySelector('.custom-select-check-slot');
+            if (activeCheckSlot) {
+                activeCheckSlot.innerHTML = '<svg class="w-4 h-4 text-[#94A3B8]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>';
+            }
+        } else {
+            item.classList.remove('text-[#0F172A]', 'text-[#94A3B8]');
+            item.classList.add('bg-[#EAF0FF]', 'text-[#1D2F8C]', 'font-semibold');
+            const activeCheckSlot = item.querySelector('.custom-select-check-slot');
+            if (activeCheckSlot) {
+                activeCheckSlot.innerHTML = '<svg class="w-4 h-4 text-[#1D2F8C]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>';
+            }
+        }
 
         closeDropdown(container);
         if (trigger) trigger.focus();
     };
+
+    // Sinkronisasi status visual seluruh custom select di halaman
+    const syncAllCustomSelects = () => {
+        document.querySelectorAll('.custom-select-container').forEach((container) => {
+            const input = container.querySelector('.custom-select-input');
+            const displayText = container.querySelector('.custom-select-display-text');
+            if (!input || !displayText) return;
+
+            const val = input.value;
+            if (val === '') {
+                displayText.classList.remove('text-[#0F172A]', 'font-medium');
+                displayText.classList.add('text-[#94A3B8]');
+            } else {
+                displayText.classList.add('text-[#0F172A]', 'font-medium');
+                displayText.classList.remove('text-[#94A3B8]');
+            }
+        });
+    };
+
+    // Sinkronisasi warna teks untuk seluruh native select di dashboard
+    const syncAllNativeSelects = () => {
+        document.querySelectorAll('select').forEach((sel) => {
+            const updateNative = () => {
+                if (sel.value === '' || sel.value === null) {
+                    sel.style.color = '#94A3B8';
+                } else {
+                    sel.style.color = '#0F172A';
+                }
+            };
+            updateNative();
+            if (!sel.dataset.colorBound) {
+                sel.dataset.colorBound = 'true';
+                sel.addEventListener('change', updateNative);
+            }
+        });
+    };
+
+    syncAllCustomSelects();
+    syncAllNativeSelects();
+
+    // Dukung form reset agar visual dropdown kembali ke placeholder
+    document.addEventListener('reset', (e) => {
+        setTimeout(() => {
+            syncAllCustomSelects();
+            syncAllNativeSelects();
+        }, 20);
+    });
 
     // Event delegation untuk pemicu dan opsi dropdown
     document.addEventListener('click', (e) => {

@@ -63,24 +63,10 @@ class KampanyeController extends Controller
         return view('manajer_pemasaran.kampanye.index', compact('campaigns', 'brands', 'products', 'pics'));
     }
 
-    /** Menampilkan formulir pembuatan kampanye baru. */
-    public function create(Request $request): View
+    /** Menampilkan formulir pembuatan kampanye baru (dialihkan ke modal pada indeks). */
+    public function create(Request $request): RedirectResponse
     {
-        $user = $request->user();
-        $brands = $user->accessibleBrands()->orderBy('nama')->get();
-
-        $products = Product::whereIn('merek_id', $brands->pluck('id'))
-            ->orderBy('nama')
-            ->get();
-
-        $pics = $user->isSuperAdmin()
-            ? User::where('is_active', true)->orderBy('name')->get()
-            : User::where('is_active', true)
-                ->whereHas('brands', fn ($q) => $q->whereIn('merek.id', $brands->pluck('id')))
-                ->orderBy('name')
-                ->get();
-
-        return view('manajer_pemasaran.kampanye.create', compact('brands', 'products', 'pics'));
+        return redirect()->route('manajer_pemasaran.kampanye.index', ['action' => 'create']);
     }
 
     /** Menyimpan data kampanye pemasaran baru. */
@@ -141,23 +127,12 @@ class KampanyeController extends Controller
         return view('manajer_pemasaran.kampanye.show', compact('kampanye', 'missingRequirements'));
     }
 
-    /** Menampilkan formulir edit kampanye. */
-    public function edit(Request $request, Campaign $kampanye): View
+    /** Menampilkan formulir edit kampanye (dialihkan ke modal pada indeks). */
+    public function edit(Request $request, Campaign $kampanye): RedirectResponse
     {
         $this->authorize('update', $kampanye);
 
-        $user = $request->user();
-        $brands = $user->accessibleBrands()->orderBy('nama')->get();
-        $products = Product::whereIn('merek_id', $brands->pluck('id'))->orderBy('nama')->get();
-
-        $pics = $user->isSuperAdmin()
-            ? User::where('is_active', true)->orderBy('name')->get()
-            : User::where('is_active', true)
-                ->whereHas('brands', fn ($q) => $q->whereIn('merek.id', $brands->pluck('id')))
-                ->orderBy('name')
-                ->get();
-
-        return view('manajer_pemasaran.kampanye.edit', compact('kampanye', 'brands', 'products', 'pics'));
+        return redirect()->route('manajer_pemasaran.kampanye.index', ['action' => 'edit', 'edit_slug' => $kampanye->slug]);
     }
 
     /** Memperbarui data kampanye. */

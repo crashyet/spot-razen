@@ -74,17 +74,6 @@
                     </p>
                 @endif
             </div>
-
-            {{-- Footer Tombol Tutup --}}
-            <div class="flex justify-end pt-2 border-t border-[#E2E8F0]">
-                <button
-                    type="button"
-                    data-modal-close="audit-modal-{{ $log->id }}"
-                    class="px-4 py-2 rounded-lg bg-[#EAF0FF] text-[#1D2F8C] hover:bg-[#d5e2ff] text-xs font-semibold transition-colors cursor-pointer"
-                >
-                    Tutup
-                </button>
-            </div>
         </div>
     </x-modal>
 @endforeach

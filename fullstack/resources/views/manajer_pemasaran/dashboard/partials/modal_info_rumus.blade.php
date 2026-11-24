@@ -26,15 +26,5 @@
                 <p class="text-[11px] text-amber-700 mt-1 font-medium">Status: Menunggu integrasi penerimaan pembayaran riil. Nilai estimasi penawaran proposal solusi tidak disamakan dengan omzet penerimaan kas.</p>
             </div>
         </div>
-
-        <div class="pt-2 flex justify-end">
-            <button
-                type="button"
-                data-modal-close="modal-info-rumus"
-                class="px-4 py-2 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors"
-            >
-                Tutup Informasi
-            </button>
-        </div>
     </div>
 </x-modal>

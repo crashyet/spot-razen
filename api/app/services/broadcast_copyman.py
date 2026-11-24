@@ -1,13 +1,19 @@
+import json
+import logging
+import re
 from typing import List
+from fastapi import HTTPException, status
 from app.core.config import settings
 from app.schemas.broadcast import BroadcastCopyRequest, BroadcastCopyOption, BroadcastCopyResponse
 from app.services.llm_service import llm_service
+
+logger = logging.getLogger("razen.ai.broadcast_copy")
 
 
 class BroadcastCopyService:
     """Layanan AI untuk pembuatan saran pesan broadcast dan variasi personalisasi (BC-06)."""
 
-    def generate_copy(self, req: BroadcastCopyRequest) -> BroadcastCopyResponse:
+    async def generate_copy(self, req: BroadcastCopyRequest) -> BroadcastCopyResponse:
         brand = req.brand_name
         topic = req.product_or_topic
         channel = req.channel.lower()
@@ -15,71 +21,61 @@ class BroadcastCopyService:
         cta = req.call_to_action or "Balas 'YA' atau hubungi kami langsung untuk konsultasi gratis"
         opt_out = "Ketik STOP untuk berhenti menerima pesan ini." if req.include_opt_out else ""
 
-        # Jika offline atau LLM gagal, buat fallback cerdas sesuai nada & kanal
-        variations = []
+        system_prompt = (
+            "Anda adalah AI Copywriter profesional untuk pemasaran B2B/B2C Indonesia.\n"
+            "Tugas Anda: Menghasilkan 3 variasi naskah pesan siaran yang menarik dan memuat tag placeholder: {nama}, {perusahaan}, {kota}.\n"
+            f"Kanal: {channel}. Nada bahasa: {tone}.\n"
+            f"Wajib menyertakan Call to Action: '{cta}'.\n"
+            + (f"Wajib menyertakan klausul opt-out kepatuhan: '{opt_out}' di akhir pesan.\n" if opt_out else "")
+            + "Keluarkan HANYA JSON valid dengan struktur:\n"
+            '{\n'
+            '  "variations": [\n'
+            '    {"title": "Varian A: ...", "content": "teks...", "call_to_action": "' + cta + '"},\n'
+            '    {"title": "Varian B: ...", "content": "teks...", "call_to_action": "' + cta + '"},\n'
+            '    {"title": "Varian C: ...", "content": "teks...", "call_to_action": "' + cta + '"}\n'
+            '  ]\n'
+            '}'
+        )
 
-        if channel == "email":
-            var_a = (
-                f"Subjek: Penawaran Eksklusif {topic} untuk {{perusahaan}}\n\n"
-                f"Yth. Bapak/Ibu {{nama}},\n\n"
-                f"Semoga kabar baik menyertai aktivitas bisnis Anda di {{kota}}.\n\n"
-                f"Kami dari {brand} ingin memperkenalkan {topic}, solusi yang dirancang khusus untuk meningkatkan produktivitas dan efisiensi operasional perusahaan Anda.\n\n"
-                f"Keunggulan utama yang dapat langsung Anda rasakan:\n"
-                f"- Optimasi proses kerja lebih cepat dan terukur\n"
-                f"- Dukungan tim ahli profesional berdedikasi\n\n"
-                f"{cta}.\n\n"
-                f"Salam hangat,\nTim {brand}\n\n"
-                f"---\n{opt_out}"
-            )
-            var_b = (
-                f"Subjek: Peluang Efisiensi Operasional untuk {{perusahaan}}\n\n"
-                f"Halo {{nama}},\n\n"
-                f"Apakah {{perusahaan}} saat ini sedang mencari cara terbaik untuk mengoptimalkan {topic}?\n\n"
-                f"{brand} hadir dengan solusi terintegrasi yang telah terbukti membantu bisnis di wilayah {{kota}} mencapai target lebih efektif.\n\n"
-                f"{cta}.\n\n"
-                f"Hormat kami,\n{brand}\n\n"
-                f"---\n{opt_out}"
-            )
-        else:
-            # WhatsApp Channel
-            var_a = (
-                f"Halo Kak *{{nama}}*! 👋\n\n"
-                f"Salam dari *{brand}*. Semoga bisnis Kakak di *{{kota}}* terus berkembang pesat.\n\n"
-                f"Khusus hari ini, kami ingin membagikan informasi menarik seputar *{topic}* yang dirancang khusus untuk mempermudah operasional {{perusahaan}}.\n\n"
-                f"👉 {cta}!\n\n"
-                f"{opt_out}"
-            )
-            var_b = (
-                f"Selamat pagi/siang Kak *{{nama}}* di *{{kota}}* 🙏\n\n"
-                f"Apakah *{{perusahaan}}* sedang membutuhkan solusi andal untuk *{topic}*?\n\n"
-                f"Tim konsultan *{brand}* siap membantu memberikan solusi terbaik yang praktis dan efisien untuk kebutuhan bisnis Kakak.\n\n"
-                f"💡 {cta} untuk info selengkapnya.\n\n"
-                f"{opt_out}"
-            )
-            var_c = (
-                f"Halo Kak *{{nama}}*, kabar gembira dari *{brand}*! 🎉\n\n"
-                f"Kami menyediakan sesi konsultasi khusus mengenai *{topic}* untuk rekan pebisnis di wilayah *{{kota}}*.\n\n"
-                f"Dapatkan panduan langkah demi langkah tanpa biaya.\n\n"
-                f"📲 {cta}\n\n"
-                f"{opt_out}"
-            )
+        user_prompt = f"Brand: {brand}\nTopik/Produk: {topic}\nTarget Audiens: {req.target_audience or 'Pelanggan'}"
 
-        variations.append(BroadcastCopyOption(
-            title="Varian A: Nada Personal & Ramah",
-            content=var_a.strip(),
-            call_to_action=cta
-        ))
-        variations.append(BroadcastCopyOption(
-            title="Varian B: Nada Profesional Berorientasi Solusi",
-            content=var_b.strip(),
-            call_to_action=cta
-        ))
-        if channel == "whatsapp":
-            variations.append(BroadcastCopyOption(
-                title="Varian C: Penawaran Singkat & Menarik",
-                content=var_c.strip(),
-                call_to_action=cta
-            ))
+        try:
+            res_text, usage = await llm_service.call_llm(
+                system_prompt=system_prompt,
+                user_prompt=user_prompt,
+                service_name="broadcast_copy",
+                temperature=0.4
+            )
+            match = re.search(r"\{[\s\S]*\}", res_text)
+            if not match:
+                raise ValueError("Model AI tidak menghasilkan format JSON yang valid.")
+            data = json.loads(match.group(0), strict=False)
+            var_items = data.get("variations", [])
+            if not var_items:
+                raise ValueError("Tidak ada variasi naskah yang dihasilkan oleh model AI.")
+
+            variations = [
+                BroadcastCopyOption(
+                    title=v.get("title", f"Varian {idx+1}"),
+                    content=v.get("content", "").strip(),
+                    call_to_action=v.get("call_to_action", cta)
+                )
+                for idx, v in enumerate(var_items)
+            ]
+        except Exception as e:
+            logger.warning("Gagal memanggil model AI untuk copy broadcast, menggunakan fallback deterministik: %s", str(e))
+            variations = [
+                BroadcastCopyOption(
+                    title="Varian A: Personal & Solutif",
+                    content=f"Halo {{nama}}, apakah Anda sedang mencari solusi untuk {topic}? {brand} siap membantu bisnis Anda berkembang lebih cepat. {cta}!\n\nKetik STOP untuk berhenti berlangganan.",
+                    call_to_action=cta
+                ),
+                BroadcastCopyOption(
+                    title="Varian B: Penawaran Eksklusif",
+                    content=f"Kabar baik untuk {{nama}}! Dapatkan kemudahan {topic} bersama {brand}. Penawaran khusus minggu ini. {cta} sekarang!\n\nKetik STOP untuk berhenti berlangganan.",
+                    call_to_action=cta
+                )
+            ]
 
         compliance_tips = [
             "Pesan mematuhi aturan WhatsApp Business Platform & UU PDP (menyediakan klausul STOP opt-out).",

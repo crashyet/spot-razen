@@ -25,12 +25,12 @@ class VarianProdukController extends Controller
         return view('manajer_pemasaran.varian_produk.index', compact('product'));
     }
 
-    /** Menampilkan formulir penambahan varian/paket baru. */
-    public function create(Request $request, Product $product): View
+    /** Menampilkan formulir penambahan varian/paket baru (dialihkan ke modal pada indeks). */
+    public function create(Request $request, Product $product): RedirectResponse
     {
         $this->authorize('update', $product);
 
-        return view('manajer_pemasaran.varian_produk.create', compact('product'));
+        return redirect()->route('manajer_pemasaran.produk.varian.index', [$product, 'action' => 'create']);
     }
 
     /** Menyimpan data varian baru yang terhubung ke produk. */
@@ -67,8 +67,8 @@ class VarianProdukController extends Controller
             ->with('status', 'Varian produk berhasil ditambahkan.');
     }
 
-    /** Menampilkan formulir edit varian produk. */
-    public function edit(Request $request, Product $product, ProductVariant $variant): View
+    /** Menampilkan formulir edit varian produk (dialihkan ke modal pada indeks). */
+    public function edit(Request $request, Product $product, ProductVariant $variant): RedirectResponse
     {
         if ((int) $variant->produk_id !== (int) $product->id) {
             abort(404, 'Varian tidak ditemukan untuk produk ini.');
@@ -76,7 +76,7 @@ class VarianProdukController extends Controller
 
         $this->authorize('update', $variant);
 
-        return view('manajer_pemasaran.varian_produk.edit', compact('product', 'variant'));
+        return redirect()->route('manajer_pemasaran.produk.varian.index', [$product, 'action' => 'edit', 'edit_id' => $variant->id]);
     }
 
     /** Memperbarui data varian/paket produk. */

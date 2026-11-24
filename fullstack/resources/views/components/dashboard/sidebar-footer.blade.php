@@ -6,14 +6,14 @@
             @csrf
             <button
                 type="submit"
-                class="sidebar-nav-item flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-medium text-rose-600 hover:text-rose-700 hover:bg-rose-50 transition-colors w-full focus:outline-none focus:ring-2 focus:ring-rose-500 cursor-pointer"
-                title="Keluar dari akun"
-                aria-label="Keluar dari akun"
+                class="sidebar-nav-item flex items-center gap-3 px-3 py-2.5 rounded-xl text-[15px] leading-snug font-medium text-rose-600 hover:text-rose-700 hover:bg-rose-50 transition-colors w-full focus:outline-none focus:ring-2 focus:ring-rose-500 cursor-pointer"
+                title="{{ __('dashboard.logout') }}"
+                aria-label="{{ __('dashboard.logout') }}"
             >
                 <svg class="h-4.5 w-4.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
                 </svg>
-                <span class="sidebar-text truncate font-semibold">Keluar</span>
+                <span class="sidebar-text truncate font-semibold">{{ __('dashboard.logout') }}</span>
             </button>
         </form>
     </div>
@@ -25,14 +25,14 @@
             <button
                 type="submit"
                 class="has-tooltip p-2 rounded-xl text-rose-600 hover:text-rose-700 hover:bg-rose-50 transition-colors focus:outline-none focus:ring-2 focus:ring-rose-500 cursor-pointer"
-                data-tooltip="Keluar"
-                title="Keluar dari akun"
-                aria-label="Keluar dari akun"
+                data-tooltip="{{ __('dashboard.logout') }}"
+                title="{{ __('dashboard.logout_account') }}"
+                aria-label="{{ __('dashboard.logout_account') }}"
             >
                 <svg class="h-4.5 w-4.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
                 </svg>
-                <span class="sr-only">Keluar</span>
+                <span class="sr-only">{{ __('dashboard.logout') }}</span>
             </button>
         </form>
     </div>

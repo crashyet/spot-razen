@@ -114,7 +114,39 @@ class LeadSource extends Model
 
     public function getAcquiredAtAttribute()
     {
-        return $this->attributes['tanggal_ambil'] ?? null;
+        return $this->tanggal_ambil;
+    }
+
+    /** Label manusiawi untuk jenis sumber perolehan prospek. */
+    public function sourceTypeLabel(): string
+    {
+        $type = $this->source_type ?? $this->tipe_sumber;
+
+        return match ($type) {
+            'google_places', 'serper', 'places_api' => 'Google Maps / Places API',
+            'manual_input', 'manual' => 'Input Manual Staf Riset',
+            'campaign_inbound', 'direct_form', 'inbound' => 'Inbound Form Kampanye',
+            'public_directory', 'public_web' => 'Direktori Bisnis Publik',
+            'referral' => 'Referral / Pertemuan Bisnis',
+            'file_import', 'csv_import', 'import_csv', 'import_excel' => 'Impor Berkas (CSV/Excel)',
+            'landing_page', 'form' => 'Landing Page Web',
+            'webhook' => 'Webhook Eksternal',
+            default => $type ? ucwords(str_replace('_', ' ', (string) $type)) : 'Sumber Prospek',
+        };
+    }
+
+    /** Label manusiawi untuk dasar hukum penggunaan data (UU PDP). */
+    public function legalBasisLabel(): string
+    {
+        $basis = $this->legal_basis ?? $this->dasar_hukum;
+
+        return match ($basis) {
+            'public_business_data', 'public_data' => 'Data Terbuka Direktori Bisnis Resmi',
+            'legitimate_interest' => 'Kepentingan Bisnis Sah (Legitimate Interest)',
+            'consent', 'opt_in' => 'Persetujuan Eksplisit Kontak (Consent)',
+            'contract' => 'Pra-Kontrak / Penawaran Kerjasama',
+            default => $basis ? ucwords(str_replace('_', ' ', (string) $basis)) : 'Tidak Ditentukan',
+        };
     }
 
     /** Relasi ke model Brand pemilik sumber prospek. */

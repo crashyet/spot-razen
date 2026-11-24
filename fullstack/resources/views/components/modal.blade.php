@@ -52,7 +52,7 @@
                 type="button"
                 data-modal-close="{{ $id }}"
                 class="rounded-lg p-1.5 text-[#64748B] hover:text-[#0F172A] hover:bg-slate-100 transition-colors focus:outline-none focus:ring-2 focus:ring-[#1D2F8C]"
-                aria-label="Tutup modal"
+                aria-label="{{ __('dashboard.close_dialog') }}"
             >
                 <svg class="h-4 w-4 sm:h-5 sm:w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <line x1="18" y1="6" x2="6" y2="18"></line>

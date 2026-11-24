@@ -54,10 +54,10 @@
         <div class="flex flex-wrap items-center gap-2">
             @if ($proposal->isDraft())
                 <a
-                    href="{{ route('staf_cs_sales.proposal.edit', $proposal) }}"
+                    href="{{ route('staf_cs_sales.proposal.index', ['action' => 'edit', 'edit_id' => $proposal->id]) }}"
                     class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-[#0F172A] text-xs sm:text-sm font-semibold transition-colors"
                 >
-                    Edit Draf
+                    {{ __('dashboard.edit') }}
                 </a>
                 <form method="POST" action="{{ route('staf_cs_sales.proposal.submit', $proposal) }}" data-confirm="Ajukan dokumen proposal ini untuk ditinjau oleh Manajer Pemasaran?" class="inline">
                     @csrf

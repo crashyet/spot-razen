@@ -2,7 +2,7 @@
 <div class="space-y-4 text-xs sm:text-sm">
     <div>
         <label for="block_type" class="block text-xs font-semibold text-[#0F172A] mb-1">
-            Kanal / Tipe Identifier <span class="text-rose-500">*</span>
+            Kanal / Tipe ID <span class="text-rose-500">*</span>
         </label>
         <select
             id="block_type"
@@ -18,7 +18,7 @@
 
     <div>
         <label for="block_identifier" class="block text-xs font-semibold text-[#0F172A] mb-1">
-            Nilai Identifier <span class="text-rose-500">*</span>
+            Nilai ID <span class="text-rose-500">*</span>
         </label>
         <input
             type="text"

@@ -3,10 +3,10 @@
 {{-- Modal Tambah Pengguna --}}
 <x-modal
     id="modal-tambah-pengguna"
-    title="Pendaftaran Pengguna Internal"
-    description="Lengkapi nama, email, role operasional, dan alokasi akses brand binaan staf."
+    :title="__('forms.user_registration_title')"
+    :description="__('forms.user_registration_desc')"
     size="2xl"
-    :autoOpen="$errors->any() && old('_action') === 'create_user'"
+    :autoOpen="request('action') === 'create' || ($errors->any() && old('_action') === 'create_user')"
 >
     <form method="POST" action="{{ route('super_admin.pengguna.store') }}" class="space-y-4">
         @csrf
@@ -19,10 +19,10 @@
 @foreach ($users as $u)
     <x-modal
         id="modal-ubah-pengguna-{{ $u->id }}"
-        title="Ubah Pengguna — {{ $u->name }}"
-        description="Perbarui informasi profil, role operasional, alokasi brand, atau reset password pengguna."
+        :title="__('forms.user_edit_title', ['name' => $u->name])"
+        :description="__('forms.user_edit_desc')"
         size="2xl"
-        :autoOpen="$errors->any() && old('_action') === 'edit_user' && (string)old('_edit_user_id') === (string)$u->id"
+        :autoOpen="(request('action') === 'edit' && (string)request('edit_id') === (string)$u->id) || ($errors->any() && old('_action') === 'edit_user' && (string)old('_edit_user_id') === (string)$u->id)"
     >
         <form method="POST" action="{{ route('super_admin.pengguna.update', $u) }}" class="space-y-4">
             @csrf

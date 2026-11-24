@@ -56,35 +56,11 @@ class RisetController extends Controller
 
         $researches = $query->paginate(15)->withQueryString();
         $brands = $user->accessibleBrands()->get();
+        $accessibleBrandIds = $user->isSuperAdmin() ? \App\Models\Brand::pluck('id') : $user->accessibleBrands()->pluck('merek.id');
 
-        return view('staf_riset_data.riset.index', compact('researches', 'brands'));
-    }
-
-    /** Menampilkan form inisiasi pembuatan dokumen riset dari lead. */
-    public function create(Request $request): View
-    {
-        $user = $request->user();
-        $lead = null;
-
-        if ($request->filled('lead_id')) {
-            $lead = Lead::with(['brand', 'business'])->findOrFail($request->lead_id);
-            abort_unless($user->canAccessBrand($lead->brand_id), 403, 'Akses brand ditolak.');
-            $templates = ResearchTemplate::active()
-                ->where(function ($q) use ($lead) {
-                    $q->where('tipe_cakupan', 'global')
-                        ->orWhere('merek_id', $lead->brand_id);
-                })->get();
-        } else {
-            $accessibleBrandIds = $user->isSuperAdmin()
-                ? \App\Models\Brand::pluck('id')
-                : $user->accessibleBrands()->pluck('merek.id');
-
-            $templates = ResearchTemplate::active()
-                ->where(function ($q) use ($accessibleBrandIds) {
-                    $q->where('tipe_cakupan', 'global')
-                        ->orWhereIn('merek_id', $accessibleBrandIds);
-                })->get();
-        }
+        $templates = ResearchTemplate::active()->where(function ($q) use ($accessibleBrandIds) {
+            $q->where('tipe_cakupan', 'global')->orWhereIn('merek_id', $accessibleBrandIds);
+        })->get();
 
         $leadsQuery = Lead::with('brand')->where('apakah_digabung', false);
         if (!$user->isSuperAdmin()) {
@@ -92,7 +68,23 @@ class RisetController extends Controller
         }
         $leads = $leadsQuery->latest()->limit(50)->get();
 
-        return view('staf_riset_data.riset.create', compact('lead', 'leads', 'templates'));
+        $selectedLead = $request->filled('lead_id') ? Lead::with(['brand', 'business'])->find($request->lead_id) : null;
+        $availableProducts = Product::whereIn('merek_id', $accessibleBrandIds)->where('status', 'active')->orderBy('nama')->get();
+
+        $targetEditResearch = null;
+        if ($request->query('action') === 'edit' && $request->filled('edit_id')) {
+            $targetEditResearch = ProspectResearch::with([
+                'lead.business', 'brand', 'template.questions', 'answers.question', 'needs.sources', 'sources', 'productRecommendations.product'
+            ])->find($request->query('edit_id'));
+        }
+
+        return view('staf_riset_data.riset.index', compact('researches', 'brands', 'templates', 'leads', 'selectedLead', 'availableProducts', 'targetEditResearch'));
+    }
+
+    /** Menampilkan form inisiasi pembuatan dokumen riset (dialihkan ke modal terpadu). */
+    public function create(Request $request): RedirectResponse
+    {
+        return redirect()->route('staf_riset_data.riset.index', array_merge($request->query(), ['action' => 'create']));
     }
 
     /** Menyimpan dokumen riset prospek baru. */
@@ -162,30 +154,11 @@ class RisetController extends Controller
         return view('staf_riset_data.riset.show', ['research' => $riset]);
     }
 
-    /** Menampilkan form editor analisis riset prospek. */
-    public function edit(ProspectResearch $riset): View
+    /** Menampilkan form editor analisis riset prospek (dialihkan ke modal terpadu). */
+    public function edit(ProspectResearch $riset): RedirectResponse
     {
         $this->authorize('update', $riset);
-
-        $riset->load([
-            'lead.business',
-            'brand',
-            'template.questions',
-            'answers.question',
-            'needs.sources',
-            'sources',
-            'productRecommendations.product',
-        ]);
-
-        $availableProducts = Product::where('merek_id', $riset->brand_id)
-            ->where('status', 'active')
-            ->orderBy('nama')
-            ->get();
-
-        return view('staf_riset_data.riset.edit', [
-            'research' => $riset,
-            'products' => $availableProducts,
-        ]);
+        return redirect()->route('staf_riset_data.riset.index', ['action' => 'edit', 'edit_id' => $riset->id]);
     }
 
     /** Memperbarui analisis, kuesioner, fakta, sumber, dan rekomendasi riset. */

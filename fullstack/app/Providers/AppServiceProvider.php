@@ -42,5 +42,7 @@ class AppServiceProvider extends ServiceProvider
         if (!in_array(request()->getHost(), ['localhost', '127.0.0.1', '[::1]'])) {
             \Illuminate\Support\Facades\Vite::useHotFile(storage_path('vite.hot.disabled'));
         }
+        // Standarisasi paginasi berbasis Tailwind CSS
+        \Illuminate\Pagination\Paginator::useTailwind();
     }
 }

@@ -56,7 +56,7 @@
             </div>
 
             <div class="md:col-span-3 flex items-end">
-                <button type="submit" class="w-full py-2.5 px-4 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs transition shadow-xs">
+                <button type="submit" class="w-fit inline-flex items-center justify-center py-2.5 px-4 rounded-xl bg-[#1D2F8C] hover:bg-[#17266F] text-white font-semibold text-xs transition shadow-xs whitespace-nowrap cursor-pointer">
                     Buat Tautan & QR
                 </button>
             </div>

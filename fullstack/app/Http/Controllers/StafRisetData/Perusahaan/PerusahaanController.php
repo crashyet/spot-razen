@@ -46,17 +46,10 @@ class PerusahaanController extends Controller
         return view('staf_riset_data.perusahaan.index', compact('businesses', 'brands'));
     }
 
-    /** Menampilkan form tambah perusahaan (fallback route). */
-    public function create(Request $request): View
+    /** Menampilkan form tambah perusahaan (dialihkan ke modal pada indeks). */
+    public function create(Request $request): RedirectResponse
     {
-        $user = $request->user();
-        $brandIds = $user->isSuperAdmin()
-            ? Brand::where('apakah_aktif', true)->pluck('id')
-            : $user->brands()->where('merek.apakah_aktif', true)->pluck('merek.id');
-
-        $brands = Brand::whereIn('id', $brandIds)->orderBy('nama')->get();
-
-        return view('staf_riset_data.perusahaan.create', compact('brands'));
+        return redirect()->route('staf_riset_data.perusahaan.index', ['action' => 'create']);
     }
 
     /** Mendaftarkan profil perusahaan baru. */
@@ -108,12 +101,12 @@ class PerusahaanController extends Controller
         return view('staf_riset_data.perusahaan.show', ['business' => $perusahaan]);
     }
 
-    /** Menampilkan form ubah data perusahaan (fallback route). */
-    public function edit(Request $request, LeadBusiness $perusahaan): View
+    /** Menampilkan form ubah data perusahaan (dialihkan ke modal pada indeks). */
+    public function edit(Request $request, LeadBusiness $perusahaan): RedirectResponse
     {
         $this->authorize('update', $perusahaan);
 
-        return view('staf_riset_data.perusahaan.edit', ['business' => $perusahaan]);
+        return redirect()->route('staf_riset_data.perusahaan.index', ['action' => 'edit', 'edit_slug' => $perusahaan->slug]);
     }
 
     /** Memperbarui profil perusahaan. */

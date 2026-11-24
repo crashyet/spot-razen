@@ -556,7 +556,7 @@
                 {{-- Tombol Aksi Lanjutan CS --}}
                 <div class="pt-2 border-t border-[#E2E8F0] space-y-2">
                     <a
-                        href="{{ route('staf_cs_sales.proposal.create', ['lead_id' => $activeLead->id]) }}"
+                        href="{{ route('staf_cs_sales.proposal.index', ['action' => 'create', 'lead_id' => $activeLead->id]) }}"
                         class="w-full block text-center py-2 px-3 rounded-xl bg-white border border-[#1D2F8C] text-[#1D2F8C] text-xs font-semibold hover:bg-[#EAF0FF] transition-colors"
                     >
                         + Buat Proposal Solusi

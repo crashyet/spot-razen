@@ -145,5 +145,41 @@ class TwoFactorAuthenticationService
 
         return $output;
     }
+
+    /**
+     * Mereset konfigurasi 2FA pengguna secara resmi:
+     * Mencabut TOTP secret lama, membatalkan recovery codes, mereset waktu konfirmasi,
+     * membersihkan sesi aktif terkait, dan mencatatnya ke AuditLog (S17).
+     */
+    public function resetTwoFactor(User $user, ?string $actorName = null): bool
+    {
+        $hadSecret = ! empty($user->two_factor_secret);
+
+        $user->two_factor_secret = null;
+        $user->two_factor_recovery_codes = null;
+        $user->two_factor_confirmed_at = null;
+        $user->save();
+
+        // Invalidate sesi aktif pengguna dari database sessions
+        if (\Illuminate\Support\Facades\Schema::hasTable('sessions')) {
+            \Illuminate\Support\Facades\DB::table('sessions')
+                ->where('user_id', $user->id)
+                ->delete();
+        }
+
+        \App\Models\AuditLog::record(
+            'two_factor_reset',
+            $user,
+            "Konfigurasi 2FA akun {$user->email} berhasil direset" . ($actorName ? " oleh {$actorName}" : "") . ". Pendaftaran ulang 2FA diwajibkan saat login berikutnya.",
+            null,
+            [
+                'user_id' => $user->id,
+                'role' => $user->role,
+                'had_previous_secret' => $hadSecret,
+            ]
+        );
+
+        return true;
+    }
 }
 

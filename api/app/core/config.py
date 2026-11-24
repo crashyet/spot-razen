@@ -17,9 +17,9 @@ class Settings(BaseSettings):
     AI_SERVICE_SECRET_KEY: str = Field(default="razen_ai_secret_random_token_98374827364", description="Bearer token secret")
 
     # LLM Settings
-    DEFAULT_FAST_MODEL: str = "gemini/gemini-1.5-flash"
-    DEFAULT_REASONING_MODEL: str = "gemini/gemini-1.5-flash"
-    FALLBACK_MODEL: str = "gpt-4o-mini"
+    DEFAULT_FAST_MODEL: str = "gemini/gemini-flash-lite-latest"
+    DEFAULT_REASONING_MODEL: str = "gemini/gemini-flash-lite-latest"
+    FALLBACK_MODEL: str = "gemini/gemini-3.1-flash-lite,gemini/gemini-flash-latest"
     DAILY_LLM_BUDGET_USD: float = Field(default=10.0, description="Daily limit in USD for all LLM calls (RS-07, DB-06)")
     USD_TO_IDR_RATE: float = Field(default=16000.0, description="Conversion rate USD to IDR")
 
@@ -33,6 +33,7 @@ class Settings(BaseSettings):
     QDRANT_URL: Optional[str] = None
     QDRANT_API_KEY: Optional[str] = None
     QDRANT_LOCAL_PATH: str = str(BASE_DIR / "data" / "qdrant_storage")
+    QDRANT_COLLECTION: str = "razen_staging_knowledge_hash128"
 
     # Embeddings
     EMBEDDING_MODEL: str = "text-embedding-3-small"

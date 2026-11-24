@@ -2,6 +2,7 @@ import json
 import re
 import logging
 from typing import Dict, Any, List, Optional
+from fastapi import HTTPException, status
 from app.services.llm_service import llm_service
 from app.services.rag_engine import rag_engine
 from app.schemas.chat import (
@@ -254,41 +255,11 @@ class ChatAgent:
         reply_text = llm_res.get("content", "")
         token_usage = llm_res.get("token_usage")
 
-        # Fallback response handling if simulated or empty
-        if not reply_text or "Simulated response:" in reply_text:
-            if should_handover:
-                if response_lang == "en":
-                    reply_text = f"Certainly {lead_name}, your request has been forwarded to our consultant team for direct assistance. Please kindly hold on a moment."
-                else:
-                    reply_text = f"Baik {lead_name}, pesan Anda kami teruskan segera ke staf konsultan kami agar dapat dibantu secara langsung. Mohon tunggu sebentar ya."
-            elif intent == "SCHEDULE_CONSULTATION":
-                slot_str = scheduled_consultation['slot_summary'] if scheduled_consultation else "waktu yang Anda pilih"
-                if response_lang == "en":
-                    reply_text = f"Great news {lead_name}! Your appointment for *{slot_str}* has been successfully recorded. Our dedicated consultant will connect with you right on time. (Type 'CS' if you'd like to adjust the time)."
-                else:
-                    reply_text = f"Kabar baik Kak {lead_name}! Jadwal *{slot_str}* berhasil kami catat dalam agenda tim konsultan kami. Tim kami akan menghubungi Anda tepat waktu sesuai jadwal. (Ketik 'CS' jika ingin menyesuaikan waktu)."
-            elif intent == "GENERAL_GREETING":
-                if response_lang == "en":
-                    reply_text = f"Hello {lead_name}! I am the official Virtual Assistant (AI). How can I assist you today regarding our products and offerings? (Type 'CS' anytime to connect with a human consultant)."
-                else:
-                    reply_text = f"Halo {lead_name}! Saya adalah Asisten Virtual (AI) resmi dari tim kami. Ada yang bisa kami bantu terkait informasi produk dan penawaran hari ini? (Ketik 'CS' kapan saja jika ingin berbicara langsung dengan staf konsultan kami)."
-            elif intent == "INQUIRY_PRICE":
-                if retrieved_chunks:
-                    snippet = retrieved_chunks[0].text[:200]
-                    if response_lang == "en":
-                        reply_text = f"Thank you {lead_name}. Based on our official catalog:\n{snippet}\n\nWould you like us to share the complete brochure?"
-                    else:
-                        reply_text = f"Terima kasih {lead_name}. Berdasarkan katalog resmi kami:\n{snippet}\n\nApakah berkenan jika kami kirimkan rincian brosur lengkapnya?"
-                else:
-                    if response_lang == "en":
-                        reply_text = f"Thank you for reaching out {lead_name}. For official pricing and package options, do you have any specific requirements in mind?"
-                    else:
-                        reply_text = f"Terima kasih atas pertanyaannya {lead_name}. Untuk rincian paket dan biaya resmi, apakah ada preferensi spesifik (jadwal atau tipe paket) yang Anda butuhkan?"
-            else:
-                if response_lang == "en":
-                    reply_text = f"Thank you for the information {lead_name}. Your preference has been noted. Is there anything else you'd like to explore? (Type 'CS' to reach our team)."
-                else:
-                    reply_text = f"Terima kasih informasinya {lead_name}. Data preferensi Anda telah kami catat. Ada detail lain yang ingin Anda ketahui? (Ketik 'CS' untuk terhubung ke staf konsultan kami)."
+        if not reply_text:
+            raise HTTPException(
+                status_code=status.HTTP_502_BAD_GATEWAY,
+                detail="Model AI tidak menghasilkan balasan teks percakapan."
+            )
 
         return ChatQueryResponse(
             reply_text=reply_text,

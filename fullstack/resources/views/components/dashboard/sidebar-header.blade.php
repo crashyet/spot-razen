@@ -7,7 +7,7 @@
 <div class="border-b border-[#E2E8F0] shrink-0 bg-white">
     {{-- Mode Terbuka (Expanded): Logo RazenFlow Murni di Kiri, Tombol Panah Penutup di Kanan --}}
     <div class="sidebar-header-expanded h-14 sm:h-16 px-3.5 sm:px-4 flex items-center justify-between gap-2">
-        <a href="{{ $dashboardRoute }}" class="sidebar-brand-link flex items-center focus:outline-none min-w-0 group" aria-label="RazenFlow Beranda" title="RazenFlow">
+        <a href="{{ $dashboardRoute }}" class="sidebar-brand-link flex items-center focus:outline-none min-w-0 group" aria-label="RazenFlow {{ __('dashboard.home') }}" title="RazenFlow">
             <img src="{{ asset('images/branding/RazenFlow_logo_background_removed.png') }}"
                  alt="RazenFlow"
                  class="h-8 sm:h-8.5 w-auto object-contain transition-transform group-hover:scale-102">
@@ -18,8 +18,8 @@
             type="button"
             id="sidebar-close-btn"
             class="sidebar-close-btn inline-flex items-center justify-center text-[#1D2F8C] hover:text-[#17266F] p-1 focus:outline-none transition-colors cursor-pointer"
-            aria-label="Kecilkan sidebar"
-            title="Kecilkan sidebar"
+            aria-label="{{ __('dashboard.collapse_sidebar') }}"
+            title="{{ __('dashboard.collapse_sidebar') }}"
         >
             <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="m11 17-5-5 5-5" />
@@ -33,10 +33,10 @@
         <button
             type="button"
             id="sidebar-logo-open-btn"
-            class="sidebar-logo-open-btn has-tooltip flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white hover:bg-slate-50 border border-[#E2E8F0] shadow-xs focus:outline-none focus:ring-2 focus:ring-[#1D2F8C] focus:ring-offset-2 transition-all cursor-pointer p-1.5"
-            data-tooltip="Buka Sidebar"
-            title="Buka sidebar"
-            aria-label="Buka sidebar"
+            class="sidebar-logo-open-btn has-tooltip flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white hover:bg-slate-50 border border-[#E2E8F0] shadow-xs focus:outline-none focus:ring-2 focus:ring-slate-300 transition-all cursor-pointer p-1.5"
+            data-tooltip="{{ __('dashboard.open_sidebar') }}"
+            title="{{ __('dashboard.open_sidebar') }}"
+            aria-label="{{ __('dashboard.open_sidebar') }}"
         >
             <img src="{{ asset('images/branding/razenflow_simbol_transparan.png') }}"
                  alt="RazenFlow"

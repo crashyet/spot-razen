@@ -46,13 +46,11 @@ class TemplateRisetController extends Controller
         return view('super_admin.template_riset.index', compact('templates', 'brands'));
     }
 
-    /** Menampilkan form pembuatan template riset baru. */
-    public function create(): View
+    /** Menampilkan form pembuatan template riset (dialihkan ke modal terpadu). */
+    public function create(): RedirectResponse
     {
         $this->authorize('create', ResearchTemplate::class);
-        $brands = Brand::where('apakah_aktif', true)->get();
-
-        return view('super_admin.template_riset.create', compact('brands'));
+        return redirect()->route('super_admin.template-riset.index', ['action' => 'create']);
     }
 
     /** Menyimpan template riset dan daftar pertanyaan awal. */

@@ -62,75 +62,34 @@ class ProposalController extends Controller
         $brandIds = $brands->pluck('id');
         $segments = \App\Models\Segment::whereIn('merek_id', $brandIds)->orderBy('nama')->get();
 
-        return view('staf_cs_sales.proposal.index', compact('proposals', 'brands', 'segments'));
+        $accessibleBrandIds = $user->isSuperAdmin() ? \App\Models\Brand::pluck('id') : $user->accessibleBrands()->pluck('merek.id');
+        $approvedResearches = ProspectResearch::whereIn('merek_id', $accessibleBrandIds)->where('status', 'approved')->where('apakah_dikunci', true)->with(['lead', 'brand', 'productRecommendations.product', 'needs'])->latest()->limit(50)->get();
+        $availableProducts = Product::whereIn('merek_id', $accessibleBrandIds)->whereIn('status', ['active', 'published'])->with('variants')->get();
+        $availableSales = User::where('is_active', true)->whereHas('brands', fn ($q) => $q->whereIn('merek.id', $accessibleBrandIds))->get();
+        $proposalTemplates = \App\Models\MarketingTemplate::whereIn('merek_id', $accessibleBrandIds)->whereIn('kategori', ['seksi_proposal', 'landing_page'])->whereIn('status', ['approved', 'aktif'])->get(['id', 'judul', 'kategori', 'isi_konten', 'tajuk_utama', 'merek_id']);
+
+        $selectedLead = $request->filled('lead_id') ? Lead::with(['brand', 'business'])->find($request->lead_id) : null;
+        $researchKey = $request->query('research', $request->query('research_id'));
+        $selectedResearch = null;
+        if ($researchKey) {
+            $selectedResearch = ProspectResearch::where('research_number', $researchKey)->when(is_numeric($researchKey), fn ($q) => $q->orWhere('id', $researchKey))->with(['productRecommendations.product', 'needs', 'lead.business'])->first();
+            if ($selectedResearch) $selectedLead = $selectedResearch->lead;
+        }
+
+        $targetEditProposal = null;
+        if ($request->query('action') === 'edit' && $request->filled('edit_id')) {
+            $targetEditProposal = SolutionProposal::with(['items.product', 'items.variant', 'items.need', 'research.needs', 'lead'])->find($request->query('edit_id'));
+        }
+
+        return view('staf_cs_sales.proposal.index', compact(
+            'proposals', 'brands', 'segments', 'approvedResearches', 'availableProducts', 'availableSales', 'proposalTemplates', 'selectedLead', 'selectedResearch', 'targetEditProposal'
+        ));
     }
 
-    /** Menampilkan form inisiasi pembuatan proposal dari riset yang telah disetujui. */
-    public function create(Request $request): View
+    /** Menampilkan form inisiasi pembuatan proposal (dialihkan ke modal terpadu). */
+    public function create(Request $request): RedirectResponse
     {
-        $user = $request->user();
-        $selectedLead = null;
-        $selectedResearch = null;
-
-        if ($request->filled('lead_id')) {
-            $selectedLead = Lead::with(['brand', 'business'])->findOrFail($request->lead_id);
-            abort_unless($user->canAccessBrand($selectedLead->brand_id), 403, 'Akses brand ditolak.');
-
-            $approvedResearches = ProspectResearch::where('prospek_id', $selectedLead->id)
-                ->where('status', 'approved')
-                ->where('apakah_dikunci', true)
-                ->with(['productRecommendations.product', 'needs'])
-                ->get();
-        } else {
-            $accessibleBrandIds = $user->isSuperAdmin()
-                ? \App\Models\Brand::pluck('id')
-                : $user->accessibleBrands()->pluck('merek.id');
-
-            $approvedResearches = ProspectResearch::whereIn('merek_id', $accessibleBrandIds)
-                ->where('status', 'approved')
-                ->where('apakah_dikunci', true)
-                ->with(['lead', 'brand', 'productRecommendations.product', 'needs'])
-                ->latest()
-                ->limit(50)
-                ->get();
-        }
-
-        $researchKey = $request->query('research', $request->query('research_id'));
-        if ($researchKey) {
-            $selectedResearch = ProspectResearch::where('research_number', $researchKey)
-                ->when(is_numeric($researchKey), fn ($q) => $q->orWhere('id', $researchKey))
-                ->with(['productRecommendations.product', 'needs', 'lead.business'])
-                ->firstOrFail();
-            abort_unless($user->canAccessBrand($selectedResearch->brand_id), 403, 'Akses brand ditolak.');
-            $selectedLead = $selectedResearch->lead;
-        }
-
-        $brandId = $selectedLead?->brand_id;
-        $availableProducts = $brandId
-            ? Product::where('merek_id', $brandId)->whereIn('status', ['active', 'published'])->with('variants')->get()
-            : collect();
-
-        $availableSales = $brandId
-            ? User::where('is_active', true)
-                ->whereHas('brands', fn ($q) => $q->where('merek.id', $brandId))
-                ->get()
-            : collect();
-
-        $proposalTemplates = $brandId
-            ? \App\Models\MarketingTemplate::where('merek_id', $brandId)
-                ->whereIn('kategori', ['seksi_proposal', 'landing_page'])
-                ->whereIn('status', ['approved', 'aktif'])
-                ->get(['id', 'judul', 'kategori', 'isi_konten', 'tajuk_utama'])
-            : collect();
-
-        return view('staf_cs_sales.proposal.create', compact(
-            'selectedLead',
-            'selectedResearch',
-            'approvedResearches',
-            'availableProducts',
-            'availableSales',
-            'proposalTemplates'
-        ));
+        return redirect()->route('staf_cs_sales.proposal.index', array_merge($request->query(), ['action' => 'create']));
     }
 
     /** Menyimpan draf dokumen proposal baru beserta rincian item produk. */
@@ -203,27 +162,11 @@ class ProposalController extends Controller
         return view('staf_cs_sales.proposal.show', compact('proposal'));
     }
 
-    /** Menampilkan form editor draf proposal penawaran. */
-    public function edit(SolutionProposal $proposal): View
+    /** Menampilkan form editor draf proposal (dialihkan ke modal terpadu). */
+    public function edit(SolutionProposal $proposal): RedirectResponse
     {
         $this->authorize('update', $proposal);
-
-        $proposal->load(['items.product', 'items.variant', 'items.need', 'research.needs']);
-        $availableProducts = Product::where('merek_id', $proposal->brand_id)
-            ->whereIn('status', ['active', 'published'])
-            ->with('variants')
-            ->get();
-
-        $availableSales = User::where('is_active', true)
-            ->whereHas('brands', fn ($q) => $q->where('merek.id', $proposal->brand_id))
-            ->get();
-
-        $proposalTemplates = \App\Models\MarketingTemplate::where('merek_id', $proposal->brand_id)
-            ->whereIn('kategori', ['seksi_proposal', 'landing_page'])
-            ->whereIn('status', ['approved', 'aktif'])
-            ->get(['id', 'judul', 'kategori', 'isi_konten', 'tajuk_utama']);
-
-        return view('staf_cs_sales.proposal.edit', compact('proposal', 'availableProducts', 'availableSales', 'proposalTemplates'));
+        return redirect()->route('staf_cs_sales.proposal.index', ['action' => 'edit', 'edit_id' => $proposal->id]);
     }
 
     /** Memperbarui draf proposal penawaran dan rincian item produk. */
