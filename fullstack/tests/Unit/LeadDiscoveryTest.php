@@ -9,7 +9,6 @@ use App\Models\LeadDiscoveryCandidate;
 use App\Models\User;
 use App\Services\LeadDiscovery\LeadDiscoveryManager;
 use App\Services\LeadDiscovery\Providers\GooglePlacesProvider;
-use App\Services\LeadDiscovery\Providers\MockB2BDirectoryProvider;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
@@ -40,81 +39,25 @@ class LeadDiscoveryTest extends TestCase
         $this->user->brands()->attach($this->brand->id);
     }
 
-    public function test_mock_directory_provider_searches_and_tracks_quota()
-    {
-        Cache::flush();
-        $provider = new MockB2BDirectoryProvider();
-
-        $result = $provider->search([
-            'query' => 'konstruksi',
-            'location' => 'Jakarta',
-            'limit' => 5,
-        ]);
-
-        $this->assertTrue($result['success']);
-        $this->assertNotEmpty($result['data']);
-        $this->assertLessThanOrEqual(5, count($result['data']));
-
-        $quota = $provider->getQuotaStatus();
-        $this->assertGreaterThan(0, $quota['used']);
-        $this->assertEquals(1000 - $quota['used'], $quota['remaining']);
-    }
-
-    public function test_google_places_provider_parses_response_correctly()
-    {
-        Cache::flush();
-
-        Http::fake([
-            'https://maps.googleapis.com/maps/api/place/textsearch/json*' => Http::response([
-                'status' => 'OK',
-                'results' => [
-                    [
-                        'place_id' => 'ChIJ1234567890',
-                        'name' => 'PT Kontraktor Jaya Abadi',
-                        'types' => ['contractor', 'point_of_interest'],
-                        'formatted_address' => 'Jl. Sudirman No. 10, Jakarta Selatan',
-                        'rating' => 4.7,
-                        'user_ratings_total' => 25,
-                        'geometry' => [
-                            'location' => ['lat' => -6.2146, 'lng' => 106.8451],
-                        ],
-                    ]
-                ],
-            ], 200),
-            'https://maps.googleapis.com/maps/api/place/details/json*' => Http::response([
-                'status' => 'OK',
-                'result' => [
-                    'formatted_phone_number' => '021-5551234',
-                    'international_phone_number' => '+62 21 5551234',
-                    'website' => 'https://kontraktorjaya.co.id',
-                ],
-            ], 200),
-        ]);
-
-        $provider = new GooglePlacesProvider([
-            'api_key' => 'fake-api-key',
-            'daily_limit' => 100,
-        ]);
-
-        $result = $provider->search([
-            'query' => 'kontraktor',
-            'location' => 'Jakarta',
-            'limit' => 1,
-        ]);
-
-        $this->assertTrue($result['success']);
-        $this->assertCount(1, $result['data']);
-
-        $item = $result['data'][0];
-        $this->assertEquals('PT Kontraktor Jaya Abadi', $item['name']);
-        $this->assertEquals('ChIJ1234567890', $item['place_id']);
-        $this->assertStringContainsString('5551234', $item['phone']);
-        $this->assertEquals('https://kontraktorjaya.co.id', $item['website']);
-        $this->assertEquals(4.7, $item['rating']);
-    }
-
     public function test_discovery_manager_search_and_stage_stores_candidates()
     {
+        Http::fake([
+            'https://google.serper.dev/places' => Http::response([
+                'places' => [
+                    [
+                        'title' => 'PT Barokah Umroh Nyata',
+                        'address' => 'Jl. Manyar No. 10, Surabaya',
+                        'phoneNumber' => '08123456789',
+                        'website' => 'https://barokah.id',
+                        'rating' => 4.8,
+                        'ratingCount' => 30,
+                        'category' => 'Travel Umroh',
+                        'cid' => '998877665544',
+                    ]
+                ]
+            ], 200),
+        ]);
+
         $manager = new LeadDiscoveryManager();
 
         $result = $manager->searchAndStage(
@@ -125,13 +68,14 @@ class LeadDiscoveryTest extends TestCase
             ],
             $this->brand->id,
             $this->user->id,
-            'mock_directory'
+            'serper'
         );
 
         $this->assertTrue($result['success']);
         $this->assertDatabaseHas('calon_prospek_pencarian', [
             'merek_id' => $this->brand->id,
             'status' => 'pending',
+            'nama_bisnis' => 'PT Barokah Umroh Nyata',
         ]);
     }
 
@@ -176,5 +120,109 @@ class LeadDiscoveryTest extends TestCase
             'tipe_sumber' => 'google_places',
             'dasar_hukum' => 'public_business_data',
         ]);
+    }
+
+    public function test_serper_is_default_provider_in_discovery_manager()
+    {
+        $manager = new LeadDiscoveryManager();
+        $provider = $manager->provider();
+
+        $this->assertEquals('serper', $provider->getIdentifier());
+        $this->assertInstanceOf(\App\Services\LeadDiscovery\Providers\SerperPlacesProvider::class, $provider);
+    }
+
+    public function test_serper_places_provider_parses_response_correctly()
+    {
+        Cache::flush();
+
+        Http::fake([
+            'https://google.serper.dev/places*' => Http::response([
+                'places' => [
+                    [
+                        'position' => 1,
+                        'title' => 'PT Kontraktor Gemilang Surabaya',
+                        'address' => 'Jl. Pemuda No. 12, Surabaya, East Java 60271',
+                        'latitude' => -7.2654,
+                        'longitude' => 112.7489,
+                        'rating' => 4.9,
+                        'ratingCount' => 88,
+                        'category' => 'Kontraktor Umum',
+                        'phoneNumber' => '0812-3456-7890',
+                        'website' => 'https://kontraktorsurabaya.co.id',
+                        'cid' => '1234567891011',
+                    ],
+                ],
+            ], 200),
+        ]);
+
+        $provider = new \App\Services\LeadDiscovery\Providers\SerperPlacesProvider([
+            'api_key' => 'dummy_serper_key',
+        ]);
+
+        $result = $provider->search([
+            'query' => 'Kontraktor',
+            'location' => 'Surabaya',
+            'limit' => 1,
+        ]);
+
+        $this->assertTrue($result['success']);
+        $this->assertCount(1, $result['data']);
+
+        $item = $result['data'][0];
+        $this->assertEquals('PT Kontraktor Gemilang Surabaya', $item['name']);
+        $this->assertEquals('0812-3456-7890', $item['phone']);
+        $this->assertEquals('https://kontraktorsurabaya.co.id', $item['website']);
+        $this->assertEquals('Jawa Timur', $item['province']);
+        $this->assertEquals(4.9, $item['rating']);
+        $this->assertEquals('serper_1234567891011', $item['place_id']);
+    }
+
+    public function test_google_places_provider_uses_live_public_directory_without_mock_catalog()
+    {
+        Cache::flush();
+
+        Http::fake([
+            'https://nominatim.openstreetmap.org/search*' => Http::response([
+                [
+                    'place_id' => 987654,
+                    'name' => 'Klinik Pratama Sehat Mandiri Real',
+                    'type' => 'clinic',
+                    'class' => 'amenity',
+                    'display_name' => 'Klinik Pratama Sehat Mandiri Real, Jl. Riau No. 50, Kota Bandung, Jawa Barat, Indonesia',
+                    'lat' => '-6.9123',
+                    'lon' => '107.6123',
+                    'place_rank' => 30,
+                    'importance' => 0.45,
+                    'address' => [
+                        'amenity' => 'Klinik Pratama Sehat Mandiri Real',
+                        'city' => 'Kota Bandung',
+                        'state' => 'Jawa Barat',
+                    ],
+                    'extratags' => [
+                        'phone' => '+62 22 7123456',
+                        'website' => 'https://klinikmandiri.id',
+                    ],
+                ]
+            ], 200),
+        ]);
+
+        // Provider tanpa API key (bukan mock)
+        $provider = new GooglePlacesProvider(['api_key' => '']);
+
+        $result = $provider->search([
+            'query' => 'Klinik',
+            'location' => 'Bandung',
+            'limit' => 1,
+        ]);
+
+        $this->assertTrue($result['success']);
+        $this->assertCount(1, $result['data']);
+
+        $place = $result['data'][0];
+        $this->assertEquals('Klinik Pratama Sehat Mandiri Real', $place['name']);
+        $this->assertEquals('+62 22 7123456', $place['phone']);
+        $this->assertEquals('Kota Bandung', $place['city']);
+        $this->assertEquals('https://klinikmandiri.id', $place['website']);
+        $this->assertStringStartsWith('osm_', $place['place_id']);
     }
 }

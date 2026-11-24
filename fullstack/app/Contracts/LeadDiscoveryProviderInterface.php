@@ -9,7 +9,7 @@ namespace App\Contracts;
 interface LeadDiscoveryProviderInterface
 {
     /**
-     * Nama unik pengenal penyedia (misal: 'google_places', 'mock_directory').
+     * Nama unik pengenal penyedia (misal: 'serper', 'google_places').
      */
     public function getIdentifier(): string;
 
