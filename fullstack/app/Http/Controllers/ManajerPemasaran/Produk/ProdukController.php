@@ -132,15 +132,26 @@ class ProdukController extends Controller
         $produk->load(['brand', 'productType.fields', 'owner', 'variants', 'campaigns', 'knowledgeDocuments']);
         $missingFields = $produk->missingRequiredFields();
 
-        return view('manajer_pemasaran.produk.show', compact('produk', 'missingFields'));
+        $user = $request->user();
+        $brands = $user->accessibleBrands()->orderBy('nama')->get();
+        $productTypes = ProductType::active()->with('fields')->orderBy('nama')->get();
+        $types = $productTypes;
+        $owners = $user->isSuperAdmin()
+            ? User::where('is_active', true)->orderBy('name')->get()
+            : User::where('is_active', true)
+                ->whereHas('brands', fn ($q) => $q->whereIn('merek.id', $brands->pluck('id')))
+                ->orderBy('name')
+                ->get();
+
+        return view('manajer_pemasaran.produk.show', compact('produk', 'missingFields', 'brands', 'productTypes', 'types', 'owners'));
     }
 
-    /** Menampilkan formulir edit produk (dialihkan ke modal pada indeks). */
+    /** Menampilkan formulir edit produk (dialihkan ke modal pada halaman detail produk). */
     public function edit(Request $request, Product $produk): RedirectResponse
     {
         $this->authorize('update', $produk);
 
-        return redirect()->route('manajer_pemasaran.produk.index', ['action' => 'edit', 'edit_slug' => $produk->slug]);
+        return redirect()->route('manajer_pemasaran.produk.show', ['produk' => $produk, 'action' => 'edit']);
     }
 
     /** Memperbarui data produk dan nilai atribut dinamisnya. */

@@ -42,10 +42,16 @@ class LeadImportController extends Controller
             ? Brand::where('apakah_aktif', true)->pluck('id')
             : $user->brands()->where('merek.apakah_aktif', true)->pluck('merek.id');
 
+        if (! $request->filled('merek_id') && $request->filled('brand_id')) {
+            $request->merge(['merek_id' => $request->input('brand_id')]);
+        }
+
         $request->validate([
             'merek_id' => ['required', 'integer', 'in:' . $brandIds->implode(',')],
             'file' => ['required', 'file', 'max:10240', 'mimes:csv,txt,xlsx'],
         ], [
+            'merek_id.required' => 'Pilih brand entitas tujuan impor prospek.',
+            'merek_id.in' => 'Anda tidak memiliki hak akses ke brand yang dipilih.',
             'brand_id.required' => 'Pilih brand entitas tujuan impor prospek.',
             'brand_id.in' => 'Anda tidak memiliki hak akses ke brand yang dipilih.',
             'file.required' => 'Unggah berkas CSV atau XLSX yang valid.',

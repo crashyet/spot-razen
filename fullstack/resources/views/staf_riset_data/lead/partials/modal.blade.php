@@ -7,7 +7,7 @@
         title="Pendaftaran Prospek Baru"
         description="Pencatatan profil kontak, atribusi kampanye, dan verifikasi dasar hukum perolehan data."
         size="4xl"
-        :autoOpen="$errors->any() && old('_action') === 'create_lead'"
+        :autoOpen="(isset($errors) && $errors->any()) && old('_action') === 'create_lead'"
     >
         <form method="POST" action="{{ route('staf_riset_data.lead.store') }}">
             @csrf
@@ -31,7 +31,7 @@
             title="Ubah Prospek — {{ $leadItem->name }}"
             description="Perbarui informasi profil kontak dan afiliasi produk atau kampanye."
             size="4xl"
-            :autoOpen="$errors->any() && old('_action') === 'edit_lead' && (string)old('_edit_lead_id') === (string)$leadItem->id"
+            :autoOpen="(isset($errors) && $errors->any()) && old('_action') === 'edit_lead' && (string)old('_edit_lead_id') === (string)$leadItem->id"
         >
             <form method="POST" action="{{ route('staf_riset_data.lead.update', $leadItem) }}">
                 @csrf
@@ -53,9 +53,31 @@
 {{-- Modal pencatatan perubahan izin kontak pada halaman detail --}}
 @if (isset($lead) && $lead)
     <x-modal
+        id="modal-ubah-lead-detail"
+        title="{{ __('leads.edit_lead') }} — {{ $lead->name }}"
+        description="{{ __('leads.edit_lead_desc') }}"
+        size="4xl"
+        :autoOpen="(isset($errors) && $errors->any()) && old('_action') === 'edit_lead_detail'"
+    >
+        <form method="POST" action="{{ route('staf_riset_data.lead.update', $lead) }}">
+            @csrf
+            @method('PUT')
+            <input type="hidden" name="_action" value="edit_lead_detail">
+            <input type="hidden" name="_redirect" value="detail">
+            @include('staf_riset_data.lead.partials.form', [
+                'lead' => $lead,
+                'brands' => $brands ?? collect(),
+                'businesses' => isset($businesses) ? $businesses->where('brand_id', $lead->brand_id) : collect(),
+                'products' => isset($products) ? $products->where('brand_id', $lead->brand_id) : collect(),
+                'campaigns' => isset($campaigns) ? $campaigns->where('brand_id', $lead->brand_id) : collect(),
+            ])
+        </form>
+    </x-modal>
+
+    <x-modal
         id="modal-catat-izin"
-        title="Pencatatan Status Izin Kontak"
-        description="Setiap perubahan persetujuan atau pencabutan izin wajib dicatat dalam buku besar audit."
+        title="{{ __('leads.record_consent_status') }}"
+        description="{{ __('leads.consent_ledger_sub') }}"
         size="lg"
     >
         <form method="POST" action="{{ route('staf_riset_data.lead.consent.store', $lead) }}" class="space-y-4">

@@ -1,10 +1,10 @@
 @extends('layouts.dashboard')
 
-@section('title', 'Varian Produk - ' . $product->name)
-@section('header-title', 'Varian Produk')
+@section('title', __('dashboard.variant_list_title') . ' - ' . $product->name)
+@section('header-title', __('dashboard.variant_list_title'))
 
 @section('content')
-<div class="space-y-4 max-w-6xl mx-auto">
+<div class="space-y-4 max-w-7xl mx-auto">
     {{-- Header Halaman --}}
     @include('manajer_pemasaran.varian_produk.partials.header')
 

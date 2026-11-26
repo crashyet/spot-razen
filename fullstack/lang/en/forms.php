@@ -57,15 +57,19 @@ return [
     'update_brand' => 'Update Brand',
 
     // Product Type Form & Modals
-    'product_type_registration_title' => 'Add New Product Type',
-    'product_type_registration_desc' => 'Configure product type schemas and necessary dynamic attributes.',
-    'product_type_edit_title' => 'Edit Product Type — :name',
-    'product_type_edit_desc' => 'Update type name, identifier slug, and product attribute schema.',
+    'product_type_registration_title' => 'Add Product Type',
+    'product_type_registration_desc' => 'Define additional attributes required for this product type.',
+    'product_type_edit_title' => 'Edit Product Type',
+    'product_type_edit_desc' => 'Define additional attributes required for this product type.',
     'type_name' => 'Product Type Name',
     'type_code' => 'Identifier Code (Slug)',
     'type_description' => 'Type Description',
+    'custom_field_definitions' => 'Custom Field Definitions',
+    'custom_field_definitions_desc' => 'Define additional attributes required for this product type.',
+    'add_field' => 'Add Field',
+    'no_custom_fields_yet' => 'No custom fields yet.',
     'save_type' => 'Save Product Type',
-    'update_type' => 'Update Product Type',
+    'update_type' => 'Save Product Type',
 
     // Automation Rules Form & Modals
     'rule_registration_title' => 'Add Automation Rule',

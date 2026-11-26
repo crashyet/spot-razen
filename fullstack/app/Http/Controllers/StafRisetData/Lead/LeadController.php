@@ -177,7 +177,12 @@ class LeadController extends Controller
             ->take(20)
             ->get();
 
-        return view('staf_riset_data.lead.show', compact('lead', 'auditLogs'));
+        $brands = Brand::where('apakah_aktif', true)->orderBy('nama')->get();
+        $businesses = LeadBusiness::where('merek_id', $lead->merek_id)->orderBy('nama')->get();
+        $products = Product::where('merek_id', $lead->merek_id)->orderBy('nama')->get();
+        $campaigns = Campaign::where('merek_id', $lead->merek_id)->orderBy('nama')->get();
+
+        return view('staf_riset_data.lead.show', compact('lead', 'auditLogs', 'brands', 'businesses', 'products', 'campaigns'));
     }
 
     /** Menampilkan form ubah lead (dialihkan ke modal pada indeks). */
@@ -206,6 +211,11 @@ class LeadController extends Controller
             oldValues: $before,
             newValues: $lead->only(['name', 'business_id', 'product_id', 'campaign_id', 'phone', 'email', 'city'])
         );
+
+        if ($request->input('_redirect') === 'detail') {
+            return redirect()->route('staf_riset_data.lead.show', $lead)
+                ->with('status', "Data prospek '{$lead->name}' berhasil diperbarui.");
+        }
 
         return redirect()->route('staf_riset_data.lead.index')
             ->with('status', "Data prospek '{$lead->name}' berhasil diperbarui.");

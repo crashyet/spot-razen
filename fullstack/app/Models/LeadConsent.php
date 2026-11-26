@@ -102,7 +102,12 @@ class LeadConsent extends Model
 
     public function getEffectiveAtAttribute()
     {
-        return $this->attributes['diperoleh_pada'] ?? null;
+        $val = $this->diperoleh_pada ?? $this->attributes['diperoleh_pada'] ?? null;
+        if (! $val) {
+            return null;
+        }
+
+        return $val instanceof \Carbon\CarbonInterface ? $val : \Carbon\Carbon::parse($val);
     }
 
     /** Relasi ke model Brand pemilik data. */
