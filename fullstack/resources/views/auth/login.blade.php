@@ -50,8 +50,8 @@
         </a>
     </header>
 
-    {{-- Area Formulir Login di Tengah --}}
-    <div class="relative z-10 flex-1 flex items-center justify-center px-4 py-6 sm:py-10">
+    {{-- Area Formulir Login di Tengah (dinaikkan ~35px) --}}
+    <div class="relative z-10 flex-1 flex items-center justify-center px-4 pt-3 sm:pt-6 pb-16 sm:pb-24">
         @include('auth.partials.form')
     </div>
 

@@ -57,15 +57,19 @@ return [
     'update_brand' => 'Perbarui Brand',
 
     // Formulir & Modal Tipe Produk
-    'product_type_registration_title' => 'Tambah Tipe Produk Baru',
-    'product_type_registration_desc' => 'Konfigurasikan skema tipe produk dan atribut dinamis yang diperlukan.',
-    'product_type_edit_title' => 'Ubah Tipe Produk — :name',
-    'product_type_edit_desc' => 'Perbarui nama tipe, kode pengenal, dan skema atribut produk.',
+    'product_type_registration_title' => 'Tambah Tipe Produk',
+    'product_type_registration_desc' => 'Tentukan atribut tambahan yang diperlukan untuk tipe produk ini.',
+    'product_type_edit_title' => 'Ubah Tipe Produk',
+    'product_type_edit_desc' => 'Tentukan atribut tambahan yang diperlukan untuk tipe produk ini.',
     'type_name' => 'Nama Tipe Produk',
     'type_code' => 'Kode Pengenal (Slug)',
     'type_description' => 'Deskripsi Tipe',
+    'custom_field_definitions' => 'Definisi Field Khusus Dinamis',
+    'custom_field_definitions_desc' => 'Tentukan atribut tambahan yang diperlukan untuk tipe produk ini.',
+    'add_field' => 'Tambah Field',
+    'no_custom_fields_yet' => 'Belum ada field khusus.',
     'save_type' => 'Simpan Tipe Produk',
-    'update_type' => 'Perbarui Tipe Produk',
+    'update_type' => 'Simpan Tipe Produk',
 
     // Formulir & Modal Aturan Otomasi
     'rule_registration_title' => 'Tambah Aturan Otomasi',

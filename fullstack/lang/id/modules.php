@@ -101,16 +101,23 @@ return [
 
     // Super Admin: Permintaan Penghapusan
     'deletion_requests' => [
-        'title' => 'Permintaan Penghapusan Data (Hak Dilupakan)',
-        'subtitle' => 'Kelola permohonan penghapusan data pribadi prospek/pelanggan sesuai kepatuhan regulasi privasi.',
-        'col_applicant' => 'Pemohon & Kontak',
-        'col_reason' => 'Alasan Permintaan',
-        'col_date' => 'Tanggal Pengajuan',
-        'col_status' => 'Status Otorisasi',
-        'col_actions' => 'Tindakan',
-        'approve' => 'Setujui & Hapus Data',
-        'reject' => 'Tolak Permohonan',
-        'empty' => 'Belum ada permohonan penghapusan data aktif.',
+        'title' => 'Permintaan Penghapusan Data',
+        'subtitle' => 'Kelola dan tindak lanjuti permintaan penghapusan data pribadi sesuai ketentuan yang berlaku.',
+        'add_request' => '+ Tambah Permintaan',
+        'modal_title' => 'Tambah Permintaan',
+        'modal_description' => 'Catat permintaan penghapusan data pribadi baru sesuai regulasi privasi.',
+        'search_placeholder' => 'Cari tiket, nama, atau email...',
+        'all_status' => 'Semua Status', 'all_brands' => 'Semua Merek',
+        'status_submitted' => 'Diajukan', 'status_verified' => 'Diverifikasi', 'status_completed' => 'Selesai', 'status_rejected' => 'Ditolak',
+        'col_ticket' => 'Tiket', 'col_applicant' => 'Pemohon', 'col_brand' => 'Merek', 'col_financial_history' => 'Histori Finansial', 'col_status' => 'Status', 'col_actions' => 'Tindakan',
+        'has_orders' => 'Ada Pesanan (Wajib Anonimkan)', 'no_orders' => 'Tidak Ada Transaksi',
+        'verify' => 'Verifikasi', 'reject' => 'Tolak', 'execute' => 'Eksekusi', 'anonymize' => 'Anonimkan', 'delete' => 'Hapus', 'processed' => 'Selesai diproses',
+        'empty' => 'Belum ada permintaan penghapusan data.',
+        'form_brand' => 'Merek Bisnis Terkait', 'form_brand_placeholder' => 'Pilih Merek...',
+        'form_name' => 'Nama Pemohon', 'form_name_placeholder' => 'Nama lengkap',
+        'form_email' => 'Alamat Surel', 'form_phone' => 'Nomor Telepon / WA',
+        'form_reason' => 'Alasan Permintaan', 'form_reason_placeholder' => 'Penjelasan permohonan penghapusan identitas...',
+        'cancel' => 'Batal', 'save_request' => 'Simpan Permintaan',
     ],
 
     // Super Admin: Template Riset & Bobot Skor

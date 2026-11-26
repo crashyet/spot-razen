@@ -114,7 +114,43 @@ class LeadSource extends Model
 
     public function getAcquiredAtAttribute()
     {
-        return $this->attributes['tanggal_ambil'] ?? null;
+        $val = $this->tanggal_ambil ?? $this->attributes['tanggal_ambil'] ?? null;
+        if (! $val) {
+            return null;
+        }
+
+        return $val instanceof \Carbon\CarbonInterface ? $val : \Carbon\Carbon::parse($val);
+    }
+
+    /** Label tipe perolehan sumber prospek yang ramah pengguna. */
+    public function sourceTypeLabel(): string
+    {
+        $type = (string) ($this->source_type ?? $this->attributes['tipe_sumber'] ?? '');
+
+        return match ($type) {
+            'google_places' => 'Google Places',
+            'manual_input', 'manual' => app()->getLocale() === 'en' ? 'Manual Input' : 'Input Manual',
+            'csv_import', 'import', 'excel_import' => app()->getLocale() === 'en' ? 'File Import' : 'Impor Berkas',
+            'website_form', 'form' => app()->getLocale() === 'en' ? 'Website Form' : 'Formulir Website',
+            'referral' => app()->getLocale() === 'en' ? 'Referral' : 'Rujukan / Rekomendasi',
+            'event' => app()->getLocale() === 'en' ? 'Event / Exhibition' : 'Pameran / Acara',
+            default => ucfirst(str_replace('_', ' ', $type ?: (app()->getLocale() === 'en' ? 'Other Source' : 'Sumber Lain'))),
+        };
+    }
+
+    /** Label dasar hukum perolehan sumber prospek. */
+    public function legalBasisLabel(): string
+    {
+        $basis = (string) ($this->legal_basis ?? $this->attributes['dasar_hukum'] ?? '');
+
+        return match ($basis) {
+            'consent' => app()->getLocale() === 'en' ? 'Explicit Consent' : 'Persetujuan Eksplisit',
+            'legitimate_interest' => app()->getLocale() === 'en' ? 'Legitimate Interest' : 'Kepentingan Sah (Legitimate Interest)',
+            'contract' => app()->getLocale() === 'en' ? 'Contractual Necessity' : 'Pelaksanaan Kontrak',
+            'legal_obligation' => app()->getLocale() === 'en' ? 'Legal Obligation' : 'Kewajiban Hukum',
+            'public_interest' => app()->getLocale() === 'en' ? 'Public Interest' : 'Kepentingan Publik',
+            default => ucfirst(str_replace('_', ' ', $basis ?: (app()->getLocale() === 'en' ? 'Unspecified' : 'Tidak Ditentukan'))),
+        };
     }
 
     /** Relasi ke model Brand pemilik sumber prospek. */

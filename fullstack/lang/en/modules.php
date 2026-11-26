@@ -101,16 +101,23 @@ return [
 
     // Super Admin: Deletion Requests
     'deletion_requests' => [
-        'title' => 'Data Deletion Requests (Right to Be Forgotten)',
-        'subtitle' => 'Manage personal data deletion requests from leads/customers according to privacy compliance.',
-        'col_applicant' => 'Applicant & Contact',
-        'col_reason' => 'Request Reason',
-        'col_date' => 'Submission Date',
-        'col_status' => 'Authorization Status',
-        'col_actions' => 'Actions',
-        'approve' => 'Approve & Purge Data',
-        'reject' => 'Reject Request',
-        'empty' => 'No active data deletion requests.',
+        'title' => 'Data Deletion Requests',
+        'subtitle' => 'Manage and review personal data deletion requests in accordance with applicable requirements.',
+        'add_request' => '+ Add Request',
+        'modal_title' => 'Add Request',
+        'modal_description' => 'Record a new personal data deletion request in compliance with privacy regulations.',
+        'search_placeholder' => 'Search ticket, name, or email...',
+        'all_status' => 'All Status', 'all_brands' => 'All Brands',
+        'status_submitted' => 'Submitted', 'status_verified' => 'Verified', 'status_completed' => 'Completed', 'status_rejected' => 'Rejected',
+        'col_ticket' => 'Ticket', 'col_applicant' => 'Applicant', 'col_brand' => 'Brand', 'col_financial_history' => 'Financial History', 'col_status' => 'Status', 'col_actions' => 'Actions',
+        'has_orders' => 'Has Orders (Anonymization Required)', 'no_orders' => 'No Transactions',
+        'verify' => 'Verify', 'reject' => 'Reject', 'execute' => 'Execute', 'anonymize' => 'Anonymize', 'delete' => 'Delete', 'processed' => 'Completed',
+        'empty' => 'No data deletion requests yet.',
+        'form_brand' => 'Associated Business Brand', 'form_brand_placeholder' => 'Select Brand...',
+        'form_name' => 'Applicant Name', 'form_name_placeholder' => 'Full name',
+        'form_email' => 'Email Address', 'form_phone' => 'Phone Number / WA',
+        'form_reason' => 'Request Reason', 'form_reason_placeholder' => 'Explanation for identity deletion request...',
+        'cancel' => 'Cancel', 'save_request' => 'Save Request',
     ],
 
     // Super Admin: Research Templates & Score Weights

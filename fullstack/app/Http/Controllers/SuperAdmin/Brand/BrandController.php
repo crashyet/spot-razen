@@ -107,13 +107,14 @@ class BrandController extends Controller
     public function show(Brand $brand): View
     {
         $brand->load('users');
+        $users = User::where('is_active', true)->orderBy('name')->get();
         $auditLogs = AuditLog::where('tipe_entitas', Brand::class)
             ->where('id_entitas', $brand->id)
             ->latest('created_at')
             ->limit(10)
             ->get();
 
-        return view('super_admin.brand.show', compact('brand', 'auditLogs'));
+        return view('super_admin.brand.show', compact('brand', 'users', 'auditLogs'));
     }
 
     /** Menampilkan formulir pengubahan informasi brand (dialihkan ke modal pada indeks). */
@@ -183,6 +184,11 @@ class BrandController extends Controller
                 $newValues
             );
         });
+
+        if (url()->previous() === route('super_admin.brand.show', $brand->slug) || str_contains(url()->previous(), "/super-admin/brand/{$brand->slug}")) {
+            return redirect()->route('super_admin.brand.show', $brand->slug)
+                ->with('status', "Informasi brand {$brand->nama} berhasil diperbarui.");
+        }
 
         return redirect()->route('super_admin.brand.index')
             ->with('status', "Informasi brand {$brand->nama} berhasil diperbarui.");

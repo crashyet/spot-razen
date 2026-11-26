@@ -94,13 +94,15 @@ class PenggunaController extends Controller
     public function show(User $pengguna): View
     {
         $pengguna->load('brands');
+        $roles = Role::cases();
+        $brands = Brand::orderBy('nama')->get();
         $auditLogs = AuditLog::where('tipe_entitas', User::class)
             ->where('id_entitas', $pengguna->id)
             ->latest('created_at')
             ->limit(10)
             ->get();
 
-        return view('super_admin.pengguna.show', compact('pengguna', 'auditLogs'));
+        return view('super_admin.pengguna.show', compact('pengguna', 'roles', 'brands', 'auditLogs'));
     }
 
     /** Menampilkan formulir pengubahan data pengguna (dialihkan ke modal pada indeks). */
@@ -162,6 +164,11 @@ class PenggunaController extends Controller
                 $newValues
             );
         });
+
+        if (url()->previous() === route('super_admin.pengguna.show', $pengguna) || str_contains(url()->previous(), "/super-admin/pengguna/{$pengguna->id}")) {
+            return redirect()->route('super_admin.pengguna.show', $pengguna)
+                ->with('status', "Data pengguna {$pengguna->name} berhasil diperbarui.");
+        }
 
         return redirect()->route('super_admin.pengguna.index')
             ->with('status', "Data pengguna {$pengguna->name} berhasil diperbarui.");

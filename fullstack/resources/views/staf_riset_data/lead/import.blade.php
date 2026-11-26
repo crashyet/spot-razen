@@ -1,26 +1,31 @@
 @extends('layouts.dashboard')
 
-@section('title', 'Impor Batch Prospek - Smart Service')
-@section('header-title', 'Impor Prospek')
+@section('title', __('leads.import_title') . ' - RazenFlow')
+@section('header-title', __('leads.import_title'))
 
 @section('content')
-<div class="space-y-4 max-w-5xl mx-auto">
+<div class="space-y-4 max-w-7xl mx-auto">
 
-    {{-- Header Halaman & Tombol Navigasi Kembali --}}
+    {{-- Header Halaman & Breadcrumb --}}
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-1">
         <div>
+            <div class="flex items-center gap-2 text-xs text-[#64748B] mb-1">
+                <a href="{{ route('staf_riset_data.lead.index') }}" class="hover:text-[#1D2F8C] transition-colors">{{ __('leads.lead_database') }}</a>
+                <span>/</span>
+                <span class="text-[#0F172A] font-semibold">{{ __('leads.import_title') }}</span>
+            </div>
             <h2 class="text-xl sm:text-2xl font-bold tracking-tight text-[#0F172A]">
-                Impor Data Prospek Batch
+                {{ __('leads.import_title') }}
             </h2>
-            <p class="mt-1 text-xs sm:text-sm text-[#64748B]">
-                Unggah berkas CSV atau XLSX, petakan kolom data, dan tentukan dasar hukum perolehan data.
+            <p class="mt-0.5 text-xs sm:text-sm text-[#64748B]">
+                {{ __('leads.import_subtitle') }}
             </p>
         </div>
         <a
             href="{{ route('staf_riset_data.lead.index') }}"
             class="px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-[#EAF0FF] text-[#1D2F8C] hover:bg-[#d5e2ff] transition-colors self-start sm:self-auto"
         >
-            Kembali ke Daftar
+            {{ __('leads.back') }}
         </a>
     </div>
 
@@ -46,7 +51,7 @@
         @include('staf_riset_data.lead.partials.import-mapping')
     @endif
 
-    {{-- Tahap 3: Pelacakan Antrean & Status Impor (R11) --}}
+    {{-- Tahap 3: Pelacakan Antrean & Status Impor --}}
     @if ($step === 'status' && isset($batch))
         @include('staf_riset_data.lead.partials.import-status')
     @endif

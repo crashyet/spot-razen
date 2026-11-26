@@ -2,15 +2,18 @@
 <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-1">
     <div>
         <div class="flex items-center gap-2">
-            <a href="{{ route('manajer_pemasaran.produk.show', $product) }}" class="text-xs text-[#1D2F8C] hover:underline font-semibold">
-                Kembali ke Detail Produk
+            <a href="{{ route('manajer_pemasaran.produk.show', $product) }}" class="inline-flex items-center gap-1 text-xs text-[#1D2F8C] hover:underline font-semibold">
+                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+                </svg>
+                <span>{{ __('dashboard.back_to_product_detail') }}</span>
             </a>
         </div>
         <h2 class="text-xl sm:text-2xl font-bold tracking-tight text-[#0F172A] mt-1">
-            Varian & Paket: {{ $product->name }}
+            {{ __('dashboard.variant_list_title') }}: {{ $product->name }}
         </h2>
         <p class="text-xs sm:text-sm text-[#64748B]">
-            Brand: <span class="font-semibold text-[#0F172A]">{{ $product->brand->name ?? '—' }}</span> | Kelola paket penawaran, struktur harga, dan kuota.
+            {{ __('dashboard.owning_brand') }}: <span class="font-semibold text-[#0F172A]">{{ $product->brand->name ?? '—' }}</span> | {{ __('dashboard.variant_subtitle') }}
         </p>
     </div>
     <button
@@ -21,6 +24,6 @@
         <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
         </svg>
-        <span>Tambah Varian Baru</span>
+        <span>{{ __('dashboard.add_new_variant') }}</span>
     </button>
 </div>

@@ -5,14 +5,22 @@
 
 @csrf
 
-<div class="space-y-6">
-    {{-- Identitas utama tipe produk --}}
-    <div class="bg-white rounded-xl border border-[#E2E8F0] p-4 sm:p-5 shadow-xs">
-        <h3 class="text-sm font-bold text-[#0F172A] border-b border-[#E2E8F0] pb-3 mb-4">
-            {{ __('forms.type_name') }}
-        </h3>
+<div class="space-y-5">
+    {{-- Notifikasi Error Validasi Formulir --}}
+    @if ($errors->any())
+        <div class="p-3.5 rounded-xl bg-red-50 border border-red-200 text-xs sm:text-sm text-red-700">
+            <span class="font-bold block mb-1">Terdapat kesalahan pada isian formulir:</span>
+            <ul class="list-disc list-inside space-y-0.5">
+                @foreach ($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
 
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+    {{-- Identitas Utama Tipe Produk --}}
+    <div class="space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
                 <label for="{{ $prefix }}name" class="block text-xs font-semibold text-[#0F172A] mb-1.5">
                     {{ __('forms.type_name') }} <span class="text-red-500">*</span>
@@ -44,41 +52,44 @@
                     <option value="0" {{ old('is_active', ($tipe_produk->is_active ?? true) ? '1' : '0') === '0' ? 'selected' : '' }}>{{ __('dashboard.inactive') }}</option>
                 </select>
             </div>
+        </div>
 
-            <div class="md:col-span-2">
-                <label for="{{ $prefix }}description" class="block text-xs font-semibold text-[#0F172A] mb-1.5">
-                    {{ __('forms.type_description') }}
-                </label>
-                <textarea
-                    id="{{ $prefix }}description"
-                    name="description"
-                    rows="2"
-                    class="w-full px-3 py-2 text-xs sm:text-sm rounded-lg border border-[#CBD5E1] bg-white focus:outline-none focus:ring-1 focus:ring-[#1D2F8C]"
-                    placeholder="Penjelasan ringkas peruntukan tipe produk ini..."
-                >{{ old('description', $tipe_produk->description ?? '') }}</textarea>
-                @error('description')
-                    <p class="mt-1 text-xs text-red-500">{{ $message }}</p>
-                @enderror
-            </div>
+        <div>
+            <label for="{{ $prefix }}description" class="block text-xs font-semibold text-[#0F172A] mb-1.5">
+                {{ __('forms.type_description') }}
+            </label>
+            <textarea
+                id="{{ $prefix }}description"
+                name="description"
+                rows="3"
+                class="w-full px-3 py-2 text-xs sm:text-sm rounded-lg border border-[#CBD5E1] bg-white focus:outline-none focus:ring-1 focus:ring-[#1D2F8C]"
+                placeholder="Penjelasan ringkas peruntukan tipe produk ini..."
+            >{{ old('description', $tipe_produk->description ?? '') }}</textarea>
+            @error('description')
+                <p class="mt-1 text-xs text-red-500">{{ $message }}</p>
+            @enderror
         </div>
     </div>
 
-    {{-- Konfigurasi field khusus dinamis tipe produk --}}
-    <div class="dynamic-fields-wrapper bg-white rounded-xl border border-[#E2E8F0] p-4 sm:p-5 shadow-xs">
-        <div class="flex items-center justify-between border-b border-[#E2E8F0] pb-3 mb-4">
+    {{-- Konfigurasi Field Khusus Dinamis Tipe Produk --}}
+    <div class="dynamic-fields-wrapper space-y-3 pt-3 border-t border-[#E2E8F0]">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
             <div>
-                <h3 class="text-sm font-bold text-[#0F172A]">
-                    Definisi Field Khusus Dinamis
-                </h3>
+                <h4 class="text-sm font-bold text-[#0F172A]">
+                    {{ __('forms.custom_field_definitions') }}
+                </h4>
                 <p class="text-xs text-[#64748B] mt-0.5">
-                    Tentukan atribut khusus yang akan diminta saat produk dengan tipe ini dibuat (teks, angka, tanggal, pilihan, file).
+                    {{ __('forms.custom_field_definitions_desc') }}
                 </p>
             </div>
             <button
                 type="button"
-                class="add-field-btn px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-[#EAF0FF] text-[#1D2F8C] hover:bg-[#d5e2ff] transition-colors cursor-pointer"
+                class="add-field-btn inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-[#EAF0FF] text-[#1D2F8C] hover:bg-[#d5e2ff] transition-colors w-fit whitespace-nowrap shrink-0 cursor-pointer"
             >
-                + Tambah Field Baru
+                <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+                </svg>
+                <span>{{ __('forms.add_field') }}</span>
             </button>
         </div>
 
@@ -86,16 +97,19 @@
             $existingFields = old('fields', isset($tipe_produk) && $tipe_produk->relationLoaded('fields') ? $tipe_produk->fields->toArray() : (isset($tipe_produk) ? $tipe_produk->fields()->get()->toArray() : []));
         @endphp
 
-        <div class="dynamic-fields-container space-y-4" data-field-count="{{ count($existingFields) }}">
+        <div class="dynamic-fields-container space-y-3" data-field-count="{{ count($existingFields) }}">
             @forelse($existingFields as $idx => $f)
-                <div class="field-row p-4 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] space-y-3 relative">
+                <div class="field-row p-3.5 sm:p-4 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] space-y-3 relative">
                     <div class="flex items-center justify-between">
                         <span class="text-xs font-bold text-[#1D2F8C] flex items-center gap-1.5">
                             <span class="w-5 h-5 rounded-full bg-[#EAF0FF] flex items-center justify-center text-[11px] font-bold">{{ $loop->iteration }}</span>
-                            Atribut: {{ $f['name'] ?? 'Field Baru' }}
+                            <span>Atribut: {{ $f['name'] ?? 'Field Baru' }}</span>
                         </span>
-                        <button type="button" class="remove-field-btn text-xs text-red-600 hover:text-red-700 font-medium cursor-pointer">
-                            Hapus
+                        <button type="button" class="remove-field-btn inline-flex items-center gap-1 text-xs text-rose-600 hover:text-rose-700 font-semibold cursor-pointer">
+                            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                            </svg>
+                            <span>{{ __('dashboard.delete') }}</span>
                         </button>
                     </div>
 
@@ -139,7 +153,7 @@
                             </select>
                         </div>
 
-                        <div class="flex items-center pt-5">
+                        <div class="flex items-center pt-2 sm:pt-5">
                             <label class="inline-flex items-center gap-2 cursor-pointer select-none">
                                 <input
                                     type="checkbox"
@@ -153,7 +167,7 @@
                         </div>
                     </div>
 
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1 border-t border-[#E2E8F0]/60">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-[#E2E8F0]/80">
                         <div>
                             <label class="block text-[11px] font-semibold text-[#64748B] mb-1">
                                 Opsi Pilihan (Jika Tipe Pilihan, pisahkan koma)
@@ -195,22 +209,22 @@
                     </div>
                 </div>
             @empty
-                <p class="empty-fields-alert text-xs text-[#64748B] py-3 text-center">
-                    Belum ada atribut khusus yang ditambahkan. Klik tombol "+ Tambah Field Baru" di atas.
-                </p>
+                <div class="empty-fields-alert py-5 px-4 rounded-xl border border-dashed border-[#CBD5E1] bg-[#F8FAFC] text-center">
+                    <p class="text-xs text-[#64748B]">{{ __('forms.no_custom_fields_yet') }}</p>
+                </div>
             @endforelse
         </div>
     </div>
 
-    {{-- Tombol aksi simpan dan batal formulir tipe produk --}}
-    <div class="flex items-center justify-end gap-3 pt-2">
-        <a
-            href="{{ route('super_admin.tipe_produk.index') }}"
+    {{-- Footer Tombol Aksi Simpan dan Batal --}}
+    <div class="flex items-center justify-end gap-3 pt-4 border-t border-[#E2E8F0]">
+        <button
+            type="button"
             data-modal-close
-            class="px-4 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-[#EAF0FF] text-[#1D2F8C] hover:bg-[#d5e2ff] transition-colors"
+            class="px-4 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-[#EAF0FF] text-[#1D2F8C] hover:bg-[#d5e2ff] transition-colors cursor-pointer"
         >
             {{ __('dashboard.cancel') }}
-        </a>
+        </button>
         <button
             type="submit"
             class="px-5 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-[#1D2F8C] text-white hover:bg-[#17266F] shadow-xs transition-colors cursor-pointer"
