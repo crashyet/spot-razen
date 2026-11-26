@@ -22,8 +22,8 @@
         </div>
 
         <div class="flex items-center gap-2.5">
-            <a href="{{ route('desainer_konten.template_pemasaran.show', $template) }}" class="px-4 py-2 text-xs font-semibold rounded-lg bg-[#EAF0FF] text-[#1D2F8C] hover:bg-[#dbe7ff] transition">
-                Kembali
+            <a href="{{ route('desainer_konten.template_pemasaran.show', $template) }}" class="h-10 px-3.5 inline-flex items-center justify-center text-xs font-semibold rounded-xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 transition-colors shadow-2xs whitespace-nowrap">
+                {{ __('dashboard.back') }}
             </a>
             <form action="{{ route('desainer_konten.template_pemasaran.kecepatan.measure', $template) }}" method="POST">
                 @csrf

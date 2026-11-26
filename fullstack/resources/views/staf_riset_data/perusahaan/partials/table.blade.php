@@ -9,7 +9,7 @@
                     <th class="px-4 py-3">Skala</th>
                     <th class="px-4 py-3">Lokasi / Kontak</th>
                     <th class="px-4 py-3">Total Kontak</th>
-                    <th class="px-4 py-3 text-right">Aksi</th>
+                    <th class="px-4 py-3 text-center">Aksi</th>
                 </tr>
             </thead>
             <tbody class="divide-y divide-[#E2E8F0]">
@@ -36,8 +36,8 @@
                         <td class="px-4 py-3 text-xs font-semibold text-[#0F172A]">
                             {{ $biz->leads_count }} kontak prospek
                         </td>
-                        <td class="px-4 py-3 text-right">
-                            <div class="inline-flex items-center justify-end gap-1.5">
+                        <td class="px-4 py-3 text-center">
+                            <div class="inline-flex items-center justify-center gap-1.5">
                                 <a
                                     href="{{ route('staf_riset_data.perusahaan.show', $biz) }}"
                                     class="px-2.5 py-1 text-xs font-medium rounded-lg bg-[#EAF0FF] text-[#1D2F8C] hover:bg-[#d5e2ff] transition-colors"

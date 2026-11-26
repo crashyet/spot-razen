@@ -27,7 +27,7 @@
                         <th scope="col" class="py-3 px-4">Brand</th>
                         <th scope="col" class="py-3 px-4 text-center">Skor Kecocokan</th>
                         <th scope="col" class="py-3 px-4">Analis</th>
-                        <th scope="col" class="py-3 px-4 text-right">Tindakan</th>
+                        <th scope="col" class="py-3 px-4 text-center">Tindakan</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-[#E2E8F0] text-[#0F172A]">
@@ -60,13 +60,15 @@
                             <td class="py-3.5 px-4 text-[#64748B] text-xs">
                                 {{ $res->analyst ? $res->analyst->name : '-' }}
                             </td>
-                            <td class="py-3.5 px-4 text-right">
-                                <a
-                                    href="{{ route('manajer_pemasaran.peninjauan-riset.show', $res) }}"
-                                    class="inline-flex items-center px-3 py-1.5 text-xs font-semibold rounded-lg bg-[#1D2F8C] text-white hover:bg-[#17266F] transition-colors"
-                                >
-                                    Tinjau Riset
-                                </a>
+                            <td class="py-3.5 px-4 text-center">
+                                <div class="inline-flex items-center justify-center">
+                                    <a
+                                        href="{{ route('manajer_pemasaran.peninjauan-riset.show', $res) }}"
+                                        class="inline-flex items-center px-3 py-1.5 text-xs font-semibold rounded-lg bg-[#1D2F8C] text-white hover:bg-[#17266F] transition-colors"
+                                    >
+                                        Tinjau Riset
+                                    </a>
+                                </div>
                             </td>
                         </tr>
                     @empty

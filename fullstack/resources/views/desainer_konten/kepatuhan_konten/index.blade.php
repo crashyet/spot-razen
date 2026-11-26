@@ -83,7 +83,7 @@
                         <th class="px-6 py-3">Versi</th>
                         <th class="px-6 py-3">Status Template</th>
                         <th class="px-6 py-3">Status Kepatuhan</th>
-                        <th class="px-6 py-3 text-right">Aksi</th>
+                        <th class="px-6 py-3 text-center">Aksi</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-[#E2E8F0]">
@@ -138,10 +138,12 @@
                                     {{ $kp[2] }}
                                 </span>
                             </td>
-                            <td class="px-6 py-4 text-right whitespace-nowrap space-x-2">
-                                <a href="{{ route('desainer_konten.kepatuhan_konten.show', $t) }}" class="px-3 py-1.5 text-xs font-semibold rounded bg-[#1D2F8C] text-white hover:bg-[#15236b] transition">
-                                    Tinjau Kepatuhan
-                                </a>
+                            <td class="px-6 py-4 text-center whitespace-nowrap">
+                                <div class="inline-flex items-center justify-center">
+                                    <a href="{{ route('desainer_konten.kepatuhan_konten.show', $t) }}" class="px-3 py-1.5 text-xs font-semibold rounded bg-[#1D2F8C] text-white hover:bg-[#15236b] transition">
+                                        Tinjau Kepatuhan
+                                    </a>
+                                </div>
                             </td>
                         </tr>
                     @empty

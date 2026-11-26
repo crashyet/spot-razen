@@ -1,4 +1,4 @@
-// Pengendali universal dropdown kustom Smart Service dengan aksesibilitas keyboard lengkap
+// Pengendali universal dropdown kustom Smart Service dengan penyesuaian lebar otomatis & aksesibilitas keyboard
 export const initCustomSelect = () => {
     let activeDropdown = null;
 
@@ -8,7 +8,14 @@ export const initCustomSelect = () => {
         const dropdown = container.querySelector('.custom-select-dropdown');
         const chevron = container.querySelector('.custom-select-chevron');
 
-        if (dropdown) dropdown.classList.add('hidden');
+        if (dropdown) {
+            dropdown.classList.add('hidden');
+            dropdown.classList.remove('right-0', 'left-auto');
+            dropdown.classList.add('left-0');
+            dropdown.style.left = '';
+            dropdown.style.right = '';
+            dropdown.style.maxWidth = '';
+        }
         if (trigger) trigger.setAttribute('aria-expanded', 'false');
         if (chevron) chevron.classList.remove('rotate-180');
         if (activeDropdown === container) activeDropdown = null;
@@ -16,24 +23,26 @@ export const initCustomSelect = () => {
 
     const openDropdown = (container) => {
         if (container.dataset.disabled === 'true') return;
-        if (activeDropdown && activeDropdown !== container) {
-            closeDropdown(activeDropdown);
-        }
+        if (activeDropdown && activeDropdown !== container) closeDropdown(activeDropdown);
 
         const trigger = container.querySelector('.custom-select-trigger');
         const dropdown = container.querySelector('.custom-select-dropdown');
         const chevron = container.querySelector('.custom-select-chevron');
-
         if (!dropdown || !trigger) return;
 
-        // Deteksi posisi viewport untuk mencegah overflow bawah
+        // Reset class dan style penyesuaian posisi horizontal & vertikal sebelumnya
+        dropdown.classList.remove('right-0', 'left-auto', 'top-full', 'bottom-full', 'mt-1', 'mb-1');
+        dropdown.classList.add('left-0');
+        dropdown.style.left = '';
+        dropdown.style.right = '';
+        dropdown.style.maxWidth = '';
+
+        // Deteksi posisi vertikal viewport untuk mencegah overflow bawah
         const rect = trigger.getBoundingClientRect();
         const spaceBelow = window.innerHeight - rect.bottom;
         if (spaceBelow < 240 && rect.top > 240) {
-            dropdown.classList.remove('top-full', 'mt-1');
             dropdown.classList.add('bottom-full', 'mb-1');
         } else {
-            dropdown.classList.remove('bottom-full', 'mb-1');
             dropdown.classList.add('top-full', 'mt-1');
         }
 
@@ -42,11 +51,28 @@ export const initCustomSelect = () => {
         if (chevron) chevron.classList.add('rotate-180');
         activeDropdown = container;
 
+        // Deteksi tabrakan horizontal dengan tepi kanan viewport (smart auto-placement)
+        const dropdownRect = dropdown.getBoundingClientRect();
+        const viewportWidth = window.innerWidth;
+
+        if (dropdownRect.right > viewportWidth - 16) {
+            // Sejajarkan ke tepi kanan pemicu jika melebihi batas kanan layar
+            dropdown.classList.remove('left-0');
+            dropdown.classList.add('right-0', 'left-auto');
+
+            const adjustedRect = dropdown.getBoundingClientRect();
+            // Jika setelah sejajar kanan justru menembus tepi kiri layar
+            if (adjustedRect.left < 16) {
+                dropdown.classList.remove('right-0', 'left-auto');
+                const offsetLeft = rect.left;
+                dropdown.style.left = `${Math.max(16 - offsetLeft, -offsetLeft + 16)}px`;
+                dropdown.style.maxWidth = `${viewportWidth - 32}px`;
+            }
+        }
+
         // Fokuskan item yang sedang terpilih atau item pertama
         const selectedItem = dropdown.querySelector('.custom-select-item[aria-selected="true"]') || dropdown.querySelector('.custom-select-item');
-        if (selectedItem) {
-            selectedItem.focus();
-        }
+        if (selectedItem) selectedItem.focus();
     };
 
     const selectItem = (container, item) => {
@@ -60,9 +86,7 @@ export const initCustomSelect = () => {
         if (input) {
             const oldValue = input.value;
             input.value = value;
-            if (oldValue !== value) {
-                input.dispatchEvent(new Event('change', { bubbles: true }));
-            }
+            if (oldValue !== value) input.dispatchEvent(new Event('change', { bubbles: true }));
         }
 
         if (displayText) {
@@ -76,15 +100,16 @@ export const initCustomSelect = () => {
             }
         }
 
+        if (trigger) {
+            trigger.setAttribute('title', text);
+            trigger.setAttribute('aria-label', text);
+        }
+
         // Perbarui atribut aria-selected dan indikator centang di slot kiri
         container.querySelectorAll('.custom-select-item').forEach((el) => {
             el.setAttribute('aria-selected', 'false');
             el.classList.remove('bg-[#EAF0FF]', 'bg-slate-100', 'text-[#1D2F8C]', 'font-semibold');
-            if (el.dataset.value === '') {
-                el.classList.add('text-[#94A3B8]');
-            } else {
-                el.classList.add('text-[#0F172A]');
-            }
+            el.classList.add(el.dataset.value === '' ? 'text-[#94A3B8]' : 'text-[#0F172A]');
             const checkSlot = el.querySelector('.custom-select-check-slot');
             if (checkSlot) checkSlot.innerHTML = '';
         });
@@ -115,9 +140,11 @@ export const initCustomSelect = () => {
         document.querySelectorAll('.custom-select-container').forEach((container) => {
             const input = container.querySelector('.custom-select-input');
             const displayText = container.querySelector('.custom-select-display-text');
+            const trigger = container.querySelector('.custom-select-trigger');
             if (!input || !displayText) return;
 
             const val = input.value;
+            const text = displayText.textContent.trim();
             if (val === '') {
                 displayText.classList.remove('text-[#0F172A]', 'font-medium');
                 displayText.classList.add('text-[#94A3B8]');
@@ -125,6 +152,7 @@ export const initCustomSelect = () => {
                 displayText.classList.add('text-[#0F172A]', 'font-medium');
                 displayText.classList.remove('text-[#94A3B8]');
             }
+            if (trigger && text) trigger.setAttribute('title', text);
         });
     };
 
@@ -132,11 +160,7 @@ export const initCustomSelect = () => {
     const syncAllNativeSelects = () => {
         document.querySelectorAll('select').forEach((sel) => {
             const updateNative = () => {
-                if (sel.value === '' || sel.value === null) {
-                    sel.style.color = '#94A3B8';
-                } else {
-                    sel.style.color = '#0F172A';
-                }
+                sel.style.color = (sel.value === '' || sel.value === null) ? '#94A3B8' : '#0F172A';
             };
             updateNative();
             if (!sel.dataset.colorBound) {
@@ -150,12 +174,17 @@ export const initCustomSelect = () => {
     syncAllNativeSelects();
 
     // Dukung form reset agar visual dropdown kembali ke placeholder
-    document.addEventListener('reset', (e) => {
+    document.addEventListener('reset', () => {
         setTimeout(() => {
             syncAllCustomSelects();
             syncAllNativeSelects();
         }, 20);
     });
+
+    // Tutup dropdown jika terjadi resize layar
+    window.addEventListener('resize', () => {
+        if (activeDropdown) closeDropdown(activeDropdown);
+    }, { passive: true });
 
     // Event delegation untuk pemicu dan opsi dropdown
     document.addEventListener('click', (e) => {
@@ -164,11 +193,8 @@ export const initCustomSelect = () => {
             const container = trigger.closest('.custom-select-container');
             if (container) {
                 const isOpen = trigger.getAttribute('aria-expanded') === 'true';
-                if (isOpen) {
-                    closeDropdown(container);
-                } else {
-                    openDropdown(container);
-                }
+                if (isOpen) closeDropdown(container);
+                else openDropdown(container);
             }
             return;
         }
@@ -176,13 +202,10 @@ export const initCustomSelect = () => {
         const item = e.target?.closest ? e.target.closest('.custom-select-item') : null;
         if (item) {
             const container = item.closest('.custom-select-container');
-            if (container) {
-                selectItem(container, item);
-            }
+            if (container) selectItem(container, item);
             return;
         }
 
-        // Klik di luar menutup dropdown aktif
         if (activeDropdown && (!e.target?.closest || !e.target.closest('.custom-select-container'))) {
             closeDropdown(activeDropdown);
         }
@@ -203,14 +226,11 @@ export const initCustomSelect = () => {
         const items = Array.from(activeDropdown.querySelectorAll('.custom-select-item'));
         if (items.length === 0) return;
 
-        // Prioritaskan elemen yang sedang benar-benar fokus di DOM sebelum atribut selected
         let currentActiveIndex = items.indexOf(document.activeElement);
         if (currentActiveIndex === -1) {
             currentActiveIndex = items.findIndex((it) => it.getAttribute('aria-selected') === 'true');
         }
-        if (currentActiveIndex === -1) {
-            currentActiveIndex = 0;
-        }
+        if (currentActiveIndex === -1) currentActiveIndex = 0;
 
         if (e.key === 'Escape') {
             e.preventDefault();

@@ -1,7 +1,7 @@
 @extends('layouts.dashboard')
 
-@section('title', $produk->name . ' - ' . __('dashboard.product_detail_title'))
-@section('header-title', __('dashboard.product_detail_title'))
+@section('title', $produk->name . ' - ' . __('marketing_products.product_detail_title'))
+@section('header-title', __('marketing_products.product_detail_title'))
 
 @section('content')
 <div class="space-y-4 max-w-7xl mx-auto">
@@ -21,15 +21,15 @@
         </div>
     @endif
 
-    {{-- Kontrol Siklus Hidup Produk --}}
+    {{-- Kontrol Status Penawaran Produk --}}
     @include('manajer_pemasaran.produk.partials.detail_lifecycle')
 
     {{-- Kartu Detail Utama & Kolom Samping --}}
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        <div class="lg:col-span-2">
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
+        <div>
             @include('manajer_pemasaran.produk.partials.detail_main_info')
         </div>
-        <div class="lg:col-span-1">
+        <div>
             @include('manajer_pemasaran.produk.partials.detail_side_info')
         </div>
     </div>

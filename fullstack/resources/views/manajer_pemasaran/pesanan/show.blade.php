@@ -32,9 +32,9 @@
         <div class="flex items-center gap-2">
             <a
                 href="{{ route('manajer_pemasaran.pesanan.index') }}"
-                class="px-3.5 py-2 text-xs font-semibold rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 transition-colors"
+                class="h-10 px-3.5 inline-flex items-center justify-center text-xs font-semibold rounded-xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 transition-colors shadow-2xs whitespace-nowrap"
             >
-                Kembali ke Daftar
+                {{ __('dashboard.back') }}
             </a>
         </div>
     </div>

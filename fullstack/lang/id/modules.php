@@ -267,7 +267,7 @@ return [
         'empty_research' => 'Belum ada dokumen riset prospek.',
         'duplicate_header' => 'Peninjauan Kandidat Prospek Duplikat',
         'duplicate_header_sub' => 'Pemeriksaan duplikasi kontak dan peninjauan penggabungan prospek.',
-        'back_to_lead_db' => 'Kembali ke Database Lead',
+        'back_to_lead_db' => 'Kembali',
     ],
 
     // Notifikasi

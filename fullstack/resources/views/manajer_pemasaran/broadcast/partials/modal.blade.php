@@ -1,8 +1,8 @@
 {{-- Modal Tambah Kampanye Broadcast dengan Backdrop Blur --}}
 <x-modal
     id="modal-tambah-broadcast"
-    title="Buat Kampanye Broadcast Baru (Warmup Engine)"
-    description="Pilih segmen sasaran, atur naskah pesan, serta tentukan rentang jeda acak keselamatan nomor."
+    :title="__('marketing_campaigns.create_broadcast_title')"
+    :description="__('marketing_campaigns.create_broadcast_desc')"
     size="4xl"
     :autoOpen="request('action') === 'create' || ($errors->any() && old('_action') === 'create_broadcast')"
 >

@@ -20,7 +20,7 @@ class IklanController extends Controller
     /**
      * Menampilkan dashboard integrasi iklan, akun terhubung, dan metrik biaya (AD-01, AD-05).
      */
-    public function index(): View
+    public function index(GoogleAdsService $googleAdsService): View
     {
         $defaultBrand = Brand::first();
         $brandId = $defaultBrand ? $defaultBrand->id : 1;
@@ -35,6 +35,7 @@ class IklanController extends Controller
         $totalKlik = AdCost::where('merek_id', $brandId)->sum('klik');
         $totalImpresi = AdCost::where('merek_id', $brandId)->sum('impresi');
 
+        $googleAdsConnection = $googleAdsService->testConnection();
         $googleAdsConfig = [
             'client_id' => config('google_ads.client_id'),
             'login_customer_id' => config('google_ads.login_customer_id'),
@@ -49,7 +50,8 @@ class IklanController extends Controller
             'totalBiaya',
             'totalKlik',
             'totalImpresi',
-            'googleAdsConfig'
+            'googleAdsConfig',
+            'googleAdsConnection'
         ));
     }
 

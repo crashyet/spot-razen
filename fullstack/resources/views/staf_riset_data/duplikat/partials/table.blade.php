@@ -9,7 +9,7 @@
                     <th class="px-4 py-3">Alasan Kesamaan</th>
                     <th class="px-4 py-3">Brand</th>
                     <th class="px-4 py-3">Status</th>
-                    <th class="px-4 py-3 text-right">Aksi</th>
+                    <th class="px-4 py-3 text-center">Aksi</th>
                 </tr>
             </thead>
             <tbody class="divide-y divide-[#E2E8F0]">
@@ -62,8 +62,8 @@
                         </td>
 
                         {{-- Aksi --}}
-                        <td class="px-4 py-3 text-right">
-                            <div class="inline-flex items-center justify-end gap-1.5">
+                        <td class="px-4 py-3 text-center">
+                            <div class="inline-flex items-center justify-center gap-1.5">
                                 @if ($dup->status === 'pending')
                                     <button
                                         type="button"

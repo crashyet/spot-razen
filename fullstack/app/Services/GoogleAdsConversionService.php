@@ -69,6 +69,19 @@ class GoogleAdsConversionService
             'waktu_konversi' => $now,
         ]);
 
+        if (!$this->googleAdsService->isConfigured() || !class_exists('Google\Ads\GoogleAds\V26\Common\UserIdentifier')) {
+            $msg = 'Integrasi Google Ads belum dikonfigurasi pada sistem.';
+            $log->update([
+                'status_pengiriman' => 'failed',
+                'pesan_kesalahan' => $msg,
+            ]);
+
+            return [
+                'status' => 'failed',
+                'message' => $msg,
+            ];
+        }
+
         try {
             $userIdentifiers = [];
 

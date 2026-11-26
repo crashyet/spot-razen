@@ -11,9 +11,9 @@
     <div>
         <a
             href="{{ route('staf_riset_data.lead.index') }}"
-            class="px-3.5 py-2 rounded-lg border border-[#CBD5E1] bg-white text-[#0F172A] text-xs sm:text-sm font-semibold hover:bg-slate-50 transition-colors shadow-xs"
+            class="h-10 px-3.5 inline-flex items-center justify-center text-xs font-semibold rounded-xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 transition-colors shadow-2xs whitespace-nowrap"
         >
-            {{ __('modules.research.back_to_lead_db') }}
+            {{ __('dashboard.back') }}
         </a>
     </div>
 </div>

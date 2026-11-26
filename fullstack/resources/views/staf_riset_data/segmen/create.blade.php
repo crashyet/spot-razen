@@ -10,8 +10,8 @@
             <h2 class="text-lg font-bold text-[#0F172A]">Definisikan Segmen Baru</h2>
             <p class="text-xs text-[#64748B]">Tentukan kriteria kueri dinamis atau daftar prospek statis.</p>
         </div>
-        <a href="{{ route('staf_riset_data.segmen.index') }}" class="px-3 py-1.5 rounded-lg bg-[#EAF0FF] text-xs font-semibold text-[#1D2F8C] hover:bg-[#d5e2ff] transition-colors">
-            Kembali
+        <a href="{{ route('staf_riset_data.segmen.index') }}" class="h-10 px-3.5 inline-flex items-center justify-center text-xs font-semibold rounded-xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 transition-colors shadow-2xs whitespace-nowrap">
+            {{ __('dashboard.back') }}
         </a>
     </div>
 

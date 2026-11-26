@@ -38,8 +38,11 @@ class KampanyeController extends Controller
             $query->where('kanal', $request->input('channel'));
         }
 
-        if ($request->filled('status')) {
-            $query->where('status', $request->input('status'));
+        $statusParam = $request->input('status');
+        if ($statusParam === 'active' || $statusParam === 'running') {
+            $query->where('status', 'running');
+        } elseif ($request->filled('status')) {
+            $query->where('status', $statusParam);
         }
 
         if ($request->filled('search')) {
@@ -51,6 +54,9 @@ class KampanyeController extends Controller
         }
 
         $campaigns = $query->paginate(12)->withQueryString();
+        $runningCampaignsCount = Campaign::whereIn('merek_id', $accessibleBrandIds)
+            ->where('status', 'running')
+            ->count();
         $brands = $user->accessibleBrands()->orderBy('nama')->get();
         $products = Product::whereIn('merek_id', $brands->pluck('id'))->orderBy('nama')->get();
         $pics = $user->isSuperAdmin()
@@ -60,7 +66,7 @@ class KampanyeController extends Controller
                 ->orderBy('name')
                 ->get();
 
-        return view('manajer_pemasaran.kampanye.index', compact('campaigns', 'brands', 'products', 'pics'));
+        return view('manajer_pemasaran.kampanye.index', compact('campaigns', 'brands', 'products', 'pics', 'runningCampaignsCount'));
     }
 
     /** Menampilkan formulir pembuatan kampanye baru (dialihkan ke modal pada indeks). */

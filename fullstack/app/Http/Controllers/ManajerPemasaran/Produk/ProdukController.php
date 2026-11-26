@@ -29,6 +29,8 @@ class ProdukController extends Controller
         $query = Product::whereIn('merek_id', $accessibleBrandIds)
             ->with(['brand', 'productType', 'owner'])
             ->withCount('variants')
+            ->withMin('variants as variants_min_price', 'harga')
+            ->withMax('variants as variants_max_price', 'harga')
             ->latest();
 
         if ($request->filled('brand_id')) {
@@ -53,6 +55,9 @@ class ProdukController extends Controller
         }
 
         $products = $query->paginate(12)->withQueryString();
+        $activeProductsCount = Product::whereIn('merek_id', $accessibleBrandIds)
+            ->where('status', 'active')
+            ->count();
         $brands = $user->accessibleBrands()->orderBy('nama')->get();
         $productTypes = ProductType::active()->with('fields')->orderBy('nama')->get();
         $types = $productTypes;
@@ -63,7 +68,14 @@ class ProdukController extends Controller
                 ->orderBy('name')
                 ->get();
 
-        return view('manajer_pemasaran.produk.index', compact('products', 'brands', 'productTypes', 'types', 'owners'));
+        return view('manajer_pemasaran.produk.index', compact(
+            'products',
+            'brands',
+            'productTypes',
+            'types',
+            'owners',
+            'activeProductsCount'
+        ));
     }
 
     /** Menampilkan formulir pembuatan produk baru (dialihkan ke modal pada indeks). */

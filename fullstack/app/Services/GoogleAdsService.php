@@ -25,6 +25,10 @@ class GoogleAdsService
             return $this->client;
         }
 
+        if (! class_exists('Google\Ads\GoogleAds\Lib\OAuth2TokenBuilder')) {
+            throw new \RuntimeException('Google Ads SDK belum terpasang atau tidak tersedia.');
+        }
+
         $oAuth2Credential = (new OAuth2TokenBuilder())
             ->withClientId(config('google_ads.client_id'))
             ->withClientSecret(config('google_ads.client_secret'))
@@ -159,16 +163,46 @@ class GoogleAdsService
     }
 
     /**
-     * Mengetes koneksi ke Google Ads API.
+     * Memeriksa kelengkapan konfigurasi Google Ads.
+     */
+    public function isConfigured(): bool
+    {
+        return !empty(config('google_ads.client_id'))
+            && !empty(config('google_ads.developer_token'))
+            && !empty(config('google_ads.refresh_token'));
+    }
+
+    /**
+     * Mengetes koneksi ke Google Ads API secara aman tanpa memicu fatal exception.
      */
     public function testConnection(): array
     {
+        if (! $this->isConfigured()) {
+            return [
+                'status' => 'not_configured',
+                'badge_status' => 'unconfigured',
+                'message' => 'Koneksi Google Ads belum tersedia.',
+                'description' => 'Periksa konfigurasi integrasi Google Ads sebelum menjalankan diagnostik.',
+            ];
+        }
+
+        if (! class_exists('Google\Ads\GoogleAds\Lib\OAuth2TokenBuilder')) {
+            return [
+                'status' => 'sdk_missing',
+                'badge_status' => 'unconfigured',
+                'message' => 'Koneksi Google Ads belum tersedia.',
+                'description' => 'Periksa konfigurasi integrasi Google Ads sebelum menjalankan diagnostik.',
+            ];
+        }
+
         try {
             $customers = $this->listAccessibleCustomers();
 
             return [
                 'status' => 'success',
+                'badge_status' => 'connected',
                 'message' => 'Berhasil terhubung ke Google Ads API!',
+                'description' => 'Kredensial integrasi tervalidasi dengan akun Google Ads.',
                 'accessible_customers' => $customers,
                 'count' => count($customers),
             ];
@@ -180,16 +214,19 @@ class GoogleAdsService
 
             return [
                 'status' => 'error',
-                'message' => $e->getMessage(),
+                'badge_status' => 'failed',
+                'message' => 'Pemeriksaan koneksi gagal.',
+                'description' => 'Terjadi kendala saat memeriksa integrasi. Silakan periksa konfigurasi atau log sistem.',
                 'code' => $e->getCode(),
-                'status_code' => $e->getStatus(),
             ];
         } catch (\Throwable $e) {
             Log::error('Google Ads General Error: ' . $e->getMessage());
 
             return [
                 'status' => 'error',
-                'message' => $e->getMessage(),
+                'badge_status' => 'failed',
+                'message' => 'Pemeriksaan koneksi gagal.',
+                'description' => 'Terjadi kendala saat memeriksa integrasi. Silakan periksa konfigurasi atau log sistem.',
             ];
         }
     }

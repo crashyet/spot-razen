@@ -9,7 +9,7 @@
                     <th class="px-4 py-3">Kontak Langsung</th>
                     <th class="px-4 py-3">Minat / Kampanye</th>
                     <th class="px-4 py-3">Kelayakan Kanal Kontak</th>
-                    <th class="px-4 py-3 text-right">Aksi</th>
+                    <th class="px-4 py-3 text-center">Aksi</th>
                 </tr>
             </thead>
             <tbody class="divide-y divide-[#E2E8F0]">
@@ -80,8 +80,8 @@
                                 </div>
                             </div>
                         </td>
-                        <td class="px-4 py-3 text-right">
-                            <div class="inline-flex items-center justify-end gap-1.5">
+                        <td class="px-4 py-3 text-center">
+                            <div class="inline-flex items-center justify-center gap-1.5">
                                 <a
                                     href="{{ route('staf_riset_data.lead.show', $lead) }}"
                                     class="px-2.5 py-1 text-xs font-semibold rounded-lg bg-[#EAF0FF] text-[#1D2F8C] hover:bg-[#d5e2ff] transition-colors"

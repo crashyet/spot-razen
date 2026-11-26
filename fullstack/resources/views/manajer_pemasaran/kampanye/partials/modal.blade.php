@@ -3,8 +3,8 @@
 {{-- Modal tambah kampanye pemasaran baru --}}
 <x-modal
     id="modal-tambah-kampanye"
-    title="Buat Kampanye Pemasaran Baru"
-    description="Rencanakan target promosi, alokasi anggaran, dan saluran pemasaran kampanye."
+    :title="__('marketing_campaigns.create_campaign_title')"
+    :description="__('marketing_campaigns.create_campaign_desc')"
     size="3xl"
     :autoOpen="request('action') === 'create' || ($errors->any() && old('_action') === 'create_campaign')"
 >
@@ -20,8 +20,8 @@
     @foreach($campaigns as $campItem)
         <x-modal
             id="modal-ubah-kampanye-{{ $campItem->slug }}"
-            title="Ubah Kampanye — {{ $campItem->name }}"
-            description="Perbarui informasi alokasi anggaran, periode jalan, dan target capaian kampanye."
+            :title="__('marketing_campaigns.edit_campaign') . ' — ' . $campItem->name"
+            :description="($campItem->brand->name ?? '') . ' • ' . ($campItem->product->name ?? __('marketing_campaigns.all_products'))"
             size="3xl"
             :autoOpen="(request('action') === 'edit' && request('edit_slug') === $campItem->slug) || ($errors->any() && old('_action') === 'edit_campaign' && old('_edit_slug') === $campItem->slug)"
         >

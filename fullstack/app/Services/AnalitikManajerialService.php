@@ -80,7 +80,7 @@ class AnalitikManajerialService
         $tingkatKonversi = $totalProspek > 0 ? round(($prospekMenang / $totalProspek) * 100, 1) : 0;
         $cpl = ($totalProspek > 0 && $biayaKampanye > 0) ? round($biayaKampanye / $totalProspek, 0) : null;
         $cac = ($prospekMenang > 0 && $biayaKampanye > 0) ? round($biayaKampanye / $prospekMenang, 0) : null;
-        $roas = ($biayaKampanye > 0) ? round($pendapatanRiil / $biayaKampanye, 2) : ($pendapatanRiil > 0 ? null : 0);
+        $roas = ($biayaKampanye > 0 && $pendapatanRiil > 0) ? round($pendapatanRiil / $biayaKampanye, 2) : null;
         $durasiHari = $rentang['mulai']->diffInDays($rentang['selesai']) + 1;
         $laluQuery = Lead::whereIn('merek_id', $accessibleBrandIds)
             ->where(fn ($q) => $q->where('apakah_digabung', false)->orWhereNull('apakah_digabung'))
@@ -135,14 +135,16 @@ class AnalitikManajerialService
         foreach ($tahapanRaw as $tahap) {
             $jml = $tahap['jumlah'];
             $konversi = $totalProspek > 0 ? round(($jml / $totalProspek) * 100, 1) : 0;
-            $penurunan = $sebelumnya > 0 ? round((($sebelumnya - $jml) / $sebelumnya) * 100, 1) : 0;
+            $konversiTahap = $sebelumnya > 0 ? round(($jml / $sebelumnya) * 100, 1) : null;
+            $penurunan = ($sebelumnya > 0 && $sebelumnya >= $jml) ? round((($sebelumnya - $jml) / $sebelumnya) * 100, 1) : null;
             $params = array_filter(['brand_id' => $filters['merek_id'] ?? null, 'product_id' => $filters['produk_id'] ?? null, 'stage' => $tahap['kunci']]);
             $corong[] = [
                 'kunci' => $tahap['kunci'],
                 'nama' => $tahap['nama'],
                 'jumlah' => $jml,
                 'persentase_konversi' => $konversi,
-                'penurunan_persen' => max(0, $penurunan),
+                'konversi_tahap' => $konversiTahap,
+                'penurunan_persen' => $penurunan,
                 'url_tautan' => route('manajer_pemasaran.tahapan_penjualan.index', $params),
             ];
             $sebelumnya = $jml;
@@ -158,7 +160,8 @@ class AnalitikManajerialService
         $rentang = $this->resolveRentangTanggal($filters);
 
         $stafUsers = User::whereHas('brands', fn ($b) => $b->whereIn('merek.id', $accessibleBrandIds))
-            ->where('role', 'staf_cs_sales');
+            ->where('role', 'staf_cs_sales')
+            ->where('is_active', true);
 
         if (!empty($filters['user_id'])) { $stafUsers->where('id', $filters['user_id']); }
 
@@ -180,10 +183,11 @@ class AnalitikManajerialService
                     $totalMenit += max(0, $waktuMulai->diffInMinutes($l->waktu_respons_pertama));
                 }
             }
-            $rataRespons = $sudahRespons->count() > 0 ? round($totalMenit / $sudahRespons->count(), 1) : 0;
+            $rataRespons = $sudahRespons->count() > 0 ? round($totalMenit / $sudahRespons->count(), 1) : null;
             $tepatSla = (clone $leadQuery)->whereIn('status_sla', ['selesai', 'tercapai'])->count();
-            $kepatuhanSla = $sudahRespons->count() > 0 ? round(($tepatSla / $sudahRespons->count()) * 100, 1) : 0;
+            $kepatuhanSla = $sudahRespons->count() > 0 ? round(($tepatSla / $sudahRespons->count()) * 100, 1) : null;
             $menang = (clone $leadQuery)->where('status', 'won')->count();
+            $rasioKonversi = $totalDitangani > 0 ? round(($menang / $totalDitangani) * 100, 1) : null;
 
             return [
                 'staf_id' => $staf->id,
@@ -194,7 +198,7 @@ class AnalitikManajerialService
                 'rata_respons_menit' => $rataRespons,
                 'kepatuhan_sla_persen' => $kepatuhanSla,
                 'prospek_menang' => $menang,
-                'rasio_konversi_persen' => $totalDitangani > 0 ? round(($menang / $totalDitangani) * 100, 1) : 0,
+                'rasio_konversi_persen' => $rasioKonversi,
                 'beban_kerja' => (clone $leadQuery)->whereNotIn('status', ['won', 'lost'])->count(),
             ];
         });

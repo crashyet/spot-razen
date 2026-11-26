@@ -92,7 +92,7 @@
                         <th scope="col" class="py-3 px-4 text-center">Jumlah Pertanyaan</th>
                         <th scope="col" class="py-3 px-4 text-center">Digunakan di Riset</th>
                         <th scope="col" class="py-3 px-4 text-center">Status</th>
-                        <th scope="col" class="py-3 px-4 text-right">Aksi</th>
+                        <th scope="col" class="py-3 px-4 text-center">Aksi</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-[#E2E8F0] text-[#0F172A]">
@@ -124,13 +124,15 @@
                                     {{ $tpl->is_active ? 'Aktif' : 'Nonaktif' }}
                                 </span>
                             </td>
-                            <td class="py-3.5 px-4 text-right">
-                                <a
-                                    href="{{ route('super_admin.template-riset.show', $tpl) }}"
-                                    class="px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-[#EAF0FF] text-[#1D2F8C] hover:bg-[#D6E4FF] transition-colors"
-                                >
-                                    Detail
-                                </a>
+                            <td class="py-3.5 px-4 text-center">
+                                <div class="inline-flex items-center justify-center">
+                                    <a
+                                        href="{{ route('super_admin.template-riset.show', $tpl) }}"
+                                        class="px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-[#EAF0FF] text-[#1D2F8C] hover:bg-[#D6E4FF] transition-colors"
+                                    >
+                                        Detail
+                                    </a>
+                                </div>
                             </td>
                         </tr>
                     @empty

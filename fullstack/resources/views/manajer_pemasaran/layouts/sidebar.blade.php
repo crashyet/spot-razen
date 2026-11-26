@@ -15,10 +15,13 @@
             </span>
             <div class="sidebar-section-divider hidden my-2 border-t border-[#E2E8F0]"></div>
             <nav class="space-y-1" aria-label="{{ __('dashboard.main_menu') }}">
-                {{-- Tautan Langsung: Dashboard --}}
+                {{-- Tautan Langsung: Dashboard (Tetap aktif saat membuka Atribusi Multi-Touch) --}}
+                @php
+                    $isDashboardActive = request()->routeIs(['manajer_pemasaran.dashboard', 'manajer_pemasaran.laporan.atribusi.*', 'manajer_pemasaran.laporan.atribusi']) || request()->is('manajer-pemasaran/laporan/atribusi*');
+                @endphp
                 <a
                     href="{{ route('manajer_pemasaran.dashboard') }}"
-                    class="sidebar-nav-item has-tooltip flex items-center gap-3 px-3 py-2.5 rounded-xl text-[15px] leading-snug transition-colors {{ request()->routeIs('manajer_pemasaran.dashboard') ? 'bg-[#EAF0FF] text-[#1D2F8C] font-semibold' : 'text-[#64748B] hover:text-[#0F172A] hover:bg-slate-50 font-medium' }}"
+                    class="sidebar-nav-item has-tooltip flex items-center gap-3 px-3 py-2.5 rounded-xl text-[14px] leading-snug transition-colors {{ $isDashboardActive ? 'bg-[#EAF0FF] text-[#1D2F8C] font-semibold' : 'text-[#64748B] hover:text-[#0F172A] hover:bg-slate-50 font-medium' }}"
                     data-tooltip="{{ __('dashboard.dashboard') }}"
                     title="{{ __('dashboard.dashboard') }}"
                 >
@@ -36,13 +39,35 @@
             </span>
             <div class="sidebar-section-divider hidden my-2 border-t border-[#E2E8F0]"></div>
             <div class="space-y-1">
+                @php
+                    $isProductIndex = request()->routeIs('manajer_pemasaran.produk.index');
+                    $isActiveProductsPage = $isProductIndex && request('status') === 'active';
+                    $isProductListPage = $isProductIndex && request('status') !== 'active';
+                    $isProductChild = request()->routeIs([
+                        'manajer_pemasaran.produk.show',
+                        'manajer_pemasaran.produk.edit',
+                        'manajer_pemasaran.produk.varian.*',
+                        'manajer_pemasaran.produk.pengetahuan.*',
+                        'manajer_pemasaran.produk.saran-segmen.*',
+                    ]);
+                    $isProductListActive = $isProductListPage || ($isProductChild && request('from') !== 'active_products');
+                    $isActiveProductsActive = $isActiveProductsPage || ($isProductChild && request('from') === 'active_products');
+                @endphp
                 {{-- Menu Accordion: Produk --}}
                 <x-dashboard.sidebar-accordion-item
                     id="produk"
                     :label="__('dashboard.master_products')"
                     :items="[
-                        ['label' => __('dashboard.product_list'), 'route' => 'manajer_pemasaran.produk.index', 'activePatterns' => ['manajer_pemasaran.produk.*']],
-                        ['label' => __('dashboard.active_products'), 'url' => route('manajer_pemasaran.produk.index', ['status' => 'active'])],
+                        [
+                            'label' => __('dashboard.product_list'),
+                            'route' => 'manajer_pemasaran.produk.index',
+                            'isActive' => $isProductListActive,
+                        ],
+                        [
+                            'label' => __('dashboard.active_products'),
+                            'url' => route('manajer_pemasaran.produk.index', ['status' => 'active']),
+                            'isActive' => $isActiveProductsActive,
+                        ],
                     ]"
                 >
                     <svg class="h-4.5 w-4.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
@@ -50,15 +75,26 @@
                     </svg>
                 </x-dashboard.sidebar-accordion-item>
 
+                @php
+                    $isCampaignIndex = request()->routeIs('manajer_pemasaran.kampanye.index');
+                    $isCampaignRunningPage = $isCampaignIndex && (request('status') === 'active' || request('status') === 'running');
+                    $isCampaignListPage = $isCampaignIndex && request('status') !== 'active' && request('status') !== 'running';
+                    $isCampaignChild = request()->routeIs(['manajer_pemasaran.kampanye.show', 'manajer_pemasaran.kampanye.edit']);
+                    $isCampaignListActive = $isCampaignListPage || ($isCampaignChild && request('from') !== 'running_campaigns');
+                    $isCampaignRunningActive = $isCampaignRunningPage || ($isCampaignChild && request('from') === 'running_campaigns');
+
+                    $isBroadcastActive = request()->routeIs('manajer_pemasaran.broadcast.*');
+                    $isIklanActive = request()->routeIs('manajer_pemasaran.iklan.*');
+                @endphp
                 {{-- Menu Accordion: Kampanye --}}
                 <x-dashboard.sidebar-accordion-item
                     id="kampanye"
                     :label="__('dashboard.marketing_campaigns')"
                     :items="[
-                        ['label' => __('dashboard.campaign_list'), 'route' => 'manajer_pemasaran.kampanye.index', 'activePatterns' => ['manajer_pemasaran.kampanye.*']],
-                        ['label' => __('dashboard.running_campaigns'), 'url' => route('manajer_pemasaran.kampanye.index', ['status' => 'active'])],
-                        ['label' => __('dashboard.broadcast_wa'), 'route' => 'manajer_pemasaran.broadcast.index', 'activePatterns' => ['manajer_pemasaran.broadcast.*']],
-                        ['label' => __('dashboard.ad_integration'), 'route' => 'manajer_pemasaran.iklan.index', 'activePatterns' => ['manajer_pemasaran.iklan.*']],
+                        ['label' => __('dashboard.campaign_list'), 'route' => 'manajer_pemasaran.kampanye.index', 'isActive' => $isCampaignListActive],
+                        ['label' => __('dashboard.running_campaigns'), 'url' => route('manajer_pemasaran.kampanye.index', ['status' => 'active']), 'isActive' => $isCampaignRunningActive],
+                        ['label' => __('dashboard.broadcast_wa'), 'route' => 'manajer_pemasaran.broadcast.index', 'isActive' => $isBroadcastActive],
+                        ['label' => __('dashboard.ad_integration'), 'route' => 'manajer_pemasaran.iklan.index', 'isActive' => $isIklanActive],
                     ]"
                 >
                     <svg class="h-4.5 w-4.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">

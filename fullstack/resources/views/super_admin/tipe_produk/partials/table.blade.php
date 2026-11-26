@@ -8,7 +8,7 @@
                     <th class="px-4 py-3">Slug Sistem</th>
                     <th class="px-4 py-3">Jumlah Produk</th>
                     <th class="px-4 py-3">Status</th>
-                    <th class="px-4 py-3 text-right">Aksi</th>
+                    <th class="px-4 py-3 text-center">Aksi</th>
                 </tr>
             </thead>
             <tbody class="divide-y divide-[#E2E8F0]">
@@ -39,8 +39,8 @@
                                 </button>
                             </form>
                         </td>
-                        <td class="px-4 py-3 text-right">
-                            <div class="inline-flex items-center justify-end gap-1.5">
+                        <td class="px-4 py-3 text-center">
+                            <div class="inline-flex items-center justify-center gap-1.5">
                                 <a
                                     href="{{ route('super_admin.tipe_produk.show', $type->slug) }}"
                                     class="px-2.5 py-1 text-xs font-semibold rounded-lg bg-[#EAF0FF] text-[#1D2F8C] hover:bg-[#d5e2ff] transition-colors"

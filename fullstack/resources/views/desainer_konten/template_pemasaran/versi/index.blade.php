@@ -20,8 +20,8 @@
         </div>
 
         <div class="flex items-center gap-3">
-            <a href="{{ route('desainer_konten.template_pemasaran.show', $template) }}" class="px-4 py-2 text-xs font-semibold rounded-lg bg-[#EAF0FF] text-[#1D2F8C] hover:bg-[#dbe7ff] transition">
-                Kembali ke Template
+            <a href="{{ route('desainer_konten.template_pemasaran.show', $template) }}" class="h-10 px-3.5 inline-flex items-center justify-center text-xs font-semibold rounded-xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 transition-colors shadow-2xs whitespace-nowrap">
+                {{ __('dashboard.back') }}
             </a>
         </div>
     </div>
@@ -66,7 +66,7 @@
                         <th class="px-6 py-3">Catatan Perubahan</th>
                         <th class="px-6 py-3">Waktu Penyimpanan</th>
                         <th class="px-6 py-3">Status</th>
-                        <th class="px-6 py-3 text-right">Aksi</th>
+                        <th class="px-6 py-3 text-center">Aksi</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-[#E2E8F0]">
@@ -105,18 +105,20 @@
                                     </span>
                                 @endif
                             </td>
-                            <td class="px-6 py-4 text-right whitespace-nowrap space-x-2">
-                                <a href="{{ route('desainer_konten.template_pemasaran.versi.show', [$template, $ver->id]) }}" class="px-2.5 py-1 text-xs font-semibold rounded bg-[#EAF0FF] text-[#1D2F8C] hover:bg-[#dbe7ff] transition">
-                                    Lihat Snapshot
-                                </a>
-                                @if($ver->nomor_versi != $template->versi_aktif)
-                                    <form action="{{ route('desainer_konten.template_pemasaran.versi.restore', [$template, $ver->id]) }}" method="POST" class="inline" data-confirm="Apakah Anda yakin ingin memulihkan versi {{ $ver->nomor_versi }}? Tindakan ini akan membuat versi baru v{{ $template->versi_aktif + 1 }} dengan isi snapshot tersebut tanpa menghapus histori.">
-                                        @csrf
-                                        <button type="submit" class="px-2.5 py-1 text-xs font-semibold rounded bg-[#1D2F8C] text-white hover:bg-[#15236b] transition">
-                                            Pulihkan
-                                        </button>
-                                    </form>
-                                @endif
+                            <td class="px-6 py-4 text-center whitespace-nowrap">
+                                <div class="inline-flex items-center justify-center gap-2">
+                                    <a href="{{ route('desainer_konten.template_pemasaran.versi.show', [$template, $ver->id]) }}" class="px-2.5 py-1 text-xs font-semibold rounded bg-[#EAF0FF] text-[#1D2F8C] hover:bg-[#dbe7ff] transition">
+                                        Lihat Snapshot
+                                    </a>
+                                    @if($ver->nomor_versi != $template->versi_aktif)
+                                        <form action="{{ route('desainer_konten.template_pemasaran.versi.restore', [$template, $ver->id]) }}" method="POST" class="inline" data-confirm="Apakah Anda yakin ingin memulihkan versi {{ $ver->nomor_versi }}? Tindakan ini akan membuat versi baru v{{ $template->versi_aktif + 1 }} dengan isi snapshot tersebut tanpa menghapus histori.">
+                                            @csrf
+                                            <button type="submit" class="px-2.5 py-1 text-xs font-semibold rounded bg-[#1D2F8C] text-white hover:bg-[#15236b] transition">
+                                                Pulihkan
+                                            </button>
+                                        </form>
+                                    @endif
+                                </div>
                             </td>
                         </tr>
                     @empty

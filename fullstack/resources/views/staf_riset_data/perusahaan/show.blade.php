@@ -13,8 +13,8 @@
             <span>/</span>
             <span class="text-[#0F172A] font-semibold">{{ $business->name }}</span>
         </div>
-        <a href="{{ route('staf_riset_data.perusahaan.index') }}" class="px-3 py-1.5 rounded-lg bg-[#EAF0FF] text-xs font-semibold text-[#1D2F8C] hover:bg-[#d5e2ff] transition-colors">
-            Kembali ke Daftar
+        <a href="{{ route('staf_riset_data.perusahaan.index') }}" class="h-10 px-3.5 inline-flex items-center justify-center text-xs font-semibold rounded-xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 transition-colors shadow-2xs whitespace-nowrap">
+            {{ __('dashboard.back') }}
         </a>
     </div>
 
@@ -89,7 +89,7 @@
                         <th class="px-4 py-3">WhatsApp</th>
                         <th class="px-4 py-3">Email</th>
                         <th class="px-4 py-3">Status Izin Kontak</th>
-                        <th class="px-4 py-3 text-right">Aksi</th>
+                        <th class="px-4 py-3 text-center">Aksi</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-[#E2E8F0]">
@@ -119,13 +119,15 @@
                                     </span>
                                 </div>
                             </td>
-                            <td class="px-4 py-3 text-right">
-                                <a
-                                    href="{{ route('staf_riset_data.lead.show', $leadItem) }}"
-                                    class="px-2.5 py-1 text-xs font-medium rounded-lg bg-[#EAF0FF] text-[#1D2F8C] hover:bg-[#d5e2ff] transition-colors"
-                                >
-                                    Detail Prospek
-                                </a>
+                            <td class="px-4 py-3 text-center">
+                                <div class="inline-flex items-center justify-center">
+                                    <a
+                                        href="{{ route('staf_riset_data.lead.show', $leadItem) }}"
+                                        class="px-2.5 py-1 text-xs font-medium rounded-lg bg-[#EAF0FF] text-[#1D2F8C] hover:bg-[#d5e2ff] transition-colors"
+                                    >
+                                        Detail Prospek
+                                    </a>
+                                </div>
                             </td>
                         </tr>
                     @empty

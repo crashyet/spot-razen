@@ -39,9 +39,9 @@
         <div>
             <a
                 href="{{ $actionRoute }}"
-                class="inline-flex items-center justify-center px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-[#1D2F8C] bg-[#EAF0FF] hover:bg-[#D5E2FF] transition-colors shadow-xs"
+                class="h-10 px-3.5 inline-flex items-center justify-center text-xs font-semibold rounded-xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 transition-colors shadow-2xs whitespace-nowrap"
             >
-                {{ $actionLabel ?? __('dashboard.back') }}
+                {{ __('dashboard.back') }}
             </a>
         </div>
     @endif

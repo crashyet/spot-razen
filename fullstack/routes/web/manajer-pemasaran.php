@@ -97,6 +97,7 @@ Route::middleware('role:manajer_pemasaran,super_admin')->group(function () {
         Route::get('/create', [SegmenController::class, 'create'])->name('create');
         Route::post('/', [SegmenController::class, 'store'])->name('store');
         Route::get('/{segmen:slug}', [SegmenController::class, 'show'])->name('show');
+        Route::put('/{segmen:slug}', [SegmenController::class, 'update'])->name('update');
     });
 
     // Peninjauan Proposal Solusi (Tahap 8)

@@ -1,7 +1,12 @@
+@php
+    $isRunningView = request('status') === 'active' || request('status') === 'running';
+    $pageTitle = $isRunningView ? __('marketing_campaigns.running_campaigns_title') : __('marketing_campaigns.campaign_list_title');
+@endphp
+
 @extends('layouts.dashboard')
 
-@section('title', 'Manajemen Kampanye - Smart Service')
-@section('header-title', 'Manajemen Kampanye')
+@section('title', $pageTitle . ' - RazenFlow')
+@section('header-title', $pageTitle)
 
 @section('content')
 <div class="space-y-4 max-w-7xl mx-auto">

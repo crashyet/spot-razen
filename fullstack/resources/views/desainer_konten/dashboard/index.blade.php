@@ -39,7 +39,7 @@
         <div class="bg-white rounded-xl border border-[#E2E8F0] p-4 shadow-xs">
             <span class="text-[11px] font-semibold text-[#64748B] uppercase tracking-wider block">Total Aset Merek</span>
             <div class="mt-2 flex items-baseline justify-between">
-                <span class="text-2xl font-bold text-[#1D2F8C]">{{ $totalAset }}</span>
+                <span class="text-2xl font-bold text-[#0F172A]">{{ $totalAset }}</span>
                 <a href="{{ route('desainer_konten.aset_merek.index') }}" class="text-xs text-[#1D2F8C] hover:underline">Kelola Aset</a>
             </div>
         </div>
@@ -55,7 +55,7 @@
         <div class="bg-white rounded-xl border border-[#E2E8F0] p-4 shadow-xs">
             <span class="text-[11px] font-semibold text-[#64748B] uppercase tracking-wider block">Menunggu Peninjauan</span>
             <div class="mt-2 flex items-baseline justify-between">
-                <span class="text-2xl font-bold {{ $perluPeninjauan > 0 ? 'text-amber-600' : 'text-emerald-600' }}">{{ $perluPeninjauan }}</span>
+                <span class="text-2xl font-bold text-[#0F172A]">{{ $perluPeninjauan }}</span>
                 <a href="{{ route('desainer_konten.kepatuhan_konten.index') }}" class="text-xs text-[#1D2F8C] hover:underline">Cek Kepatuhan</a>
             </div>
         </div>

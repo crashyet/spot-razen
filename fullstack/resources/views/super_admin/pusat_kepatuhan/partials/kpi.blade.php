@@ -13,8 +13,8 @@
     <div class="bg-white rounded-xl border border-[#E2E8F0] p-4 shadow-xs">
         <span class="text-[11px] font-semibold text-[#64748B] uppercase tracking-wider block">Prospek Teranonymisasi</span>
         <div class="mt-2 flex items-baseline justify-between">
-            <span class="text-2xl font-bold text-[#1D2F8C]">{{ number_format($totalAnonim) }}</span>
-            <span class="text-xs text-emerald-600 font-medium">Patuh Retensi</span>
+            <span class="text-2xl font-bold text-[#0F172A]">{{ number_format($totalAnonim) }}</span>
+            <span class="text-xs text-slate-500 font-medium">Patuh Retensi</span>
         </div>
     </div>
 
@@ -31,7 +31,7 @@
     <div class="bg-white rounded-xl border border-[#E2E8F0] p-4 shadow-xs">
         <span class="text-[11px] font-semibold text-[#64748B] uppercase tracking-wider block">Pemblokiran Global</span>
         <div class="mt-2 flex items-baseline justify-between">
-            <span class="text-2xl font-bold text-rose-700">{{ number_format($totalBlokir) }}</span>
+            <span class="text-2xl font-bold text-[#0F172A]">{{ number_format($totalBlokir) }}</span>
             <a href="{{ route('super_admin.daftar_blokir.index') }}" class="text-xs text-[#1D2F8C] hover:underline">Daftar Blokir</a>
         </div>
     </div>

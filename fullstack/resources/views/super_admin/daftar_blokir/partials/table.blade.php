@@ -9,7 +9,7 @@
                     <th class="px-4 py-3">{{ __('modules.blocklist.col_reason') }}</th>
                     <th class="px-4 py-3">Sumber Data</th>
                     <th class="px-4 py-3">{{ __('modules.blocklist.col_blocked_by') }}</th>
-                    <th class="px-4 py-3 text-right">{{ __('dashboard.table_actions') }}</th>
+                    <th class="px-4 py-3 text-center">{{ __('dashboard.table_actions') }}</th>
                 </tr>
             </thead>
             <tbody class="divide-y divide-[#E2E8F0]">
@@ -42,8 +42,8 @@
                         <td class="px-4 py-3 text-xs text-[#64748B]">
                             {{ $block->creator ? $block->creator->name : 'System' }}
                         </td>
-                        <td class="px-4 py-3 text-right">
-                            <form method="POST" action="{{ route('super_admin.daftar_blokir.destroy', $block) }}" class="inline" data-confirm="{{ __('modules.blocklist.unblock_confirm') }}">
+                        <td class="px-4 py-3 text-center">
+                            <form method="POST" action="{{ route('super_admin.daftar_blokir.destroy', $block) }}" class="inline-flex items-center justify-center" data-confirm="{{ __('modules.blocklist.unblock_confirm') }}">
                                 @csrf
                                 @method('DELETE')
                                 <button

@@ -9,7 +9,7 @@
                     <th class="px-4 py-3">{{ __('modules.deletion_requests.col_brand') }}</th>
                     <th class="px-4 py-3">{{ __('modules.deletion_requests.col_financial_history') }}</th>
                     <th class="px-4 py-3">{{ __('modules.deletion_requests.col_status') }}</th>
-                    <th class="px-4 py-3 text-right">{{ __('modules.deletion_requests.col_actions') }}</th>
+                    <th class="px-4 py-3 text-center">{{ __('modules.deletion_requests.col_actions') }}</th>
                 </tr>
             </thead>
             <tbody class="divide-y divide-[#E2E8F0]">
@@ -48,7 +48,8 @@
                                 {{ $statusLabel }}
                             </span>
                         </td>
-                        <td class="px-4 py-3 text-right space-x-1 whitespace-nowrap">
+                        <td class="px-4 py-3 text-center whitespace-nowrap">
+                            <div class="inline-flex items-center justify-center gap-1">
                             @if ($item->status === 'diajukan')
                                 <form action="{{ route('super_admin.permintaan_penghapusan.verifikasi', $item) }}" method="POST" class="inline">
                                     @csrf
@@ -75,6 +76,7 @@
                             @else
                                 <span class="text-[11px] text-[#94A3B8]">{{ __('modules.deletion_requests.processed') }}</span>
                             @endif
+                            </div>
                         </td>
                     </tr>
                 @empty

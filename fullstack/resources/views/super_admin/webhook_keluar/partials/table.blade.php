@@ -19,7 +19,7 @@
                     <th scope="col" class="px-6 py-3.5">{{ __('modules.webhooks.col_events') }}</th>
                     <th scope="col" class="px-6 py-3.5">{{ __('modules.webhooks.col_status') }}</th>
                     <th scope="col" class="px-6 py-3.5">{{ __('modules.webhooks.col_stats') }}</th>
-                    <th scope="col" class="px-6 py-3.5 text-right">{{ __('modules.webhooks.col_actions') }}</th>
+                    <th scope="col" class="px-6 py-3.5 text-center">{{ __('modules.webhooks.col_actions') }}</th>
                 </tr>
             </thead>
             <tbody class="divide-y divide-slate-100">
@@ -79,8 +79,8 @@
                                 <span class="text-slate-400 italic">Belum ada pengiriman</span>
                             @endif
                         </td>
-                        <td class="px-6 py-4 text-right">
-                            <div class="flex items-center justify-end gap-2">
+                        <td class="px-6 py-4 text-center">
+                            <div class="flex items-center justify-center gap-2">
                                 <form action="{{ route('super_admin.webhook_keluar.ping', $wh) }}" method="POST">
                                     @csrf
                                     <button

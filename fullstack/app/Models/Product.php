@@ -33,15 +33,10 @@ class Product extends Model
     /** Mutator dan Accessor kompatibilitas atribut. */
     public function getBahasaAktifAttribute($value): array
     {
-        if (is_array($value)) {
-            return !empty($value) ? $value : ['id'];
-        }
+        if (is_array($value)) return !empty($value) ? $value : ['id'];
         if (is_string($value)) {
             $decoded = json_decode($value, true);
-            if (is_array($decoded) && !empty($decoded)) {
-                return $decoded;
-            }
-            return array_filter(array_map('trim', explode(',', $value))) ?: ['id'];
+            return (is_array($decoded) && !empty($decoded)) ? $decoded : (array_filter(array_map('trim', explode(',', $value))) ?: ['id']);
         }
         return ['id'];
     }
@@ -57,34 +52,20 @@ class Product extends Model
             $this->attributes['bahasa_aktif'] = json_encode(['id']);
         }
     }
-    public function setNameAttribute($value): void { $this->attributes['nama'] = $value; }
-    public function getNameAttribute(): ?string { return $this->attributes['nama'] ?? null; }
-    public function setBrandIdAttribute($value): void { $this->attributes['merek_id'] = $value; }
-    public function getBrandIdAttribute(): ?int { return $this->attributes['merek_id'] ?? null; }
-    public function setProductTypeIdAttribute($value): void { $this->attributes['tipe_produk_id'] = $value; }
-    public function getProductTypeIdAttribute(): ?int { return $this->attributes['tipe_produk_id'] ?? null; }
-    public function setOwnerIdAttribute($value): void { $this->attributes['pemilik_id'] = $value; }
-    public function getOwnerIdAttribute(): ?int { return $this->attributes['pemilik_id'] ?? null; }
-    public function setDescriptionAttribute($value): void { $this->attributes['deskripsi'] = $value; }
-    public function getDescriptionAttribute(): ?string { return $this->attributes['deskripsi'] ?? null; }
-    public function setTargetMarketAttribute($value): void { $this->attributes['target_pasar'] = $value; }
-    public function getTargetMarketAttribute(): ?string { return $this->attributes['target_pasar'] ?? null; }
-    public function setServiceAreaAttribute($value): void { $this->attributes['wilayah_layanan'] = $value; }
-    public function getServiceAreaAttribute(): ?string { return $this->attributes['wilayah_layanan'] ?? null; }
-    public function setTermsAndConditionsAttribute($value): void { $this->attributes['syarat_ketentuan'] = $value; }
-    public function getTermsAndConditionsAttribute(): ?string { return $this->attributes['syarat_ketentuan'] ?? null; }
-    public function setTermsConditionsAttribute($value): void { $this->setTermsAndConditionsAttribute($value); }
-    public function getTermsConditionsAttribute(): ?string { return $this->getTermsAndConditionsAttribute(); }
-    public function setIsActiveAttribute($value): void { $this->attributes['status'] = $value ? 'active' : 'draft'; }
-    public function getIsActiveAttribute(): bool { return $this->status === 'active'; }
-    public function getApakahAktifAttribute(): bool { return $this->status === 'active'; }
-    public function setStatusAttribute($value): void { $this->attributes['status'] = ($value === 'published') ? 'active' : $value; }
-    public function setMediaPathAttribute($value): void { $this->attributes['jalur_media'] = $value; }
-    public function getMediaPathAttribute(): ?array { return $this->jalur_media; }
-    public function setCustomFieldValuesAttribute($value): void { $this->attributes['nilai_bidang_kustom'] = is_array($value) ? json_encode($value) : $value; }
-    public function getCustomFieldValuesAttribute(): ?array { return $this->nilai_bidang_kustom; }
-    public function setCustomFieldsAttribute($value): void { $this->setCustomFieldValuesAttribute($value); }
-    public function getCustomFieldsAttribute(): ?array { return $this->getCustomFieldValuesAttribute(); }
+    public function setNameAttribute($value): void { $this->attributes['nama'] = $value; } public function getNameAttribute(): ?string { return $this->attributes['nama'] ?? null; }
+    public function setBrandIdAttribute($value): void { $this->attributes['merek_id'] = $value; } public function getBrandIdAttribute(): ?int { return $this->attributes['merek_id'] ?? null; }
+    public function setProductTypeIdAttribute($value): void { $this->attributes['tipe_produk_id'] = $value; } public function getProductTypeIdAttribute(): ?int { return $this->attributes['tipe_produk_id'] ?? null; }
+    public function setOwnerIdAttribute($value): void { $this->attributes['pemilik_id'] = $value; } public function getOwnerIdAttribute(): ?int { return $this->attributes['pemilik_id'] ?? null; }
+    public function setDescriptionAttribute($value): void { $this->attributes['deskripsi'] = $value; } public function getDescriptionAttribute(): ?string { return $this->attributes['deskripsi'] ?? null; }
+    public function setTargetMarketAttribute($value): void { $this->attributes['target_pasar'] = $value; } public function getTargetMarketAttribute(): ?string { return $this->attributes['target_pasar'] ?? null; }
+    public function setServiceAreaAttribute($value): void { $this->attributes['wilayah_layanan'] = $value; } public function getServiceAreaAttribute(): ?string { return $this->attributes['wilayah_layanan'] ?? null; }
+    public function setTermsAndConditionsAttribute($value): void { $this->attributes['syarat_ketentuan'] = $value; } public function getTermsAndConditionsAttribute(): ?string { return $this->attributes['syarat_ketentuan'] ?? null; }
+    public function setTermsConditionsAttribute($value): void { $this->setTermsAndConditionsAttribute($value); } public function getTermsConditionsAttribute(): ?string { return $this->getTermsAndConditionsAttribute(); }
+    public function setIsActiveAttribute($value): void { $this->attributes['status'] = $value ? 'active' : 'draft'; } public function getIsActiveAttribute(): bool { return $this->status === 'active'; }
+    public function getApakahAktifAttribute(): bool { return $this->status === 'active'; } public function setStatusAttribute($value): void { $this->attributes['status'] = ($value === 'published') ? 'active' : $value; }
+    public function setMediaPathAttribute($value): void { $this->attributes['jalur_media'] = $value; } public function getMediaPathAttribute(): ?array { return $this->jalur_media; }
+    public function setCustomFieldValuesAttribute($value): void { $this->attributes['nilai_bidang_kustom'] = is_array($value) ? json_encode($value) : $value; } public function getCustomFieldValuesAttribute(): ?array { return $this->nilai_bidang_kustom; }
+    public function setCustomFieldsAttribute($value): void { $this->setCustomFieldValuesAttribute($value); } public function getCustomFieldsAttribute(): ?array { return $this->getCustomFieldValuesAttribute(); }
 
     /** URL gambar produk resmi atau aset kategori lokal terverifikasi. */
     public function getImageUrlAttribute(): ?string
@@ -105,8 +86,31 @@ class Product extends Model
     /** Estimasi harga mulai dari varian produk aktif termurah. */
     public function getBasePriceAttribute(): ?float
     {
+        return ($this->relationLoaded('variants') && $this->variants->isNotEmpty()) ? (float) $this->variants->min('harga') : null;
+    }
+
+    /** Rentang harga minimum dari varian produk. */
+    public function getVariantsMinPriceAttribute(): ?float
+    {
+        if (array_key_exists('variants_min_price', $this->attributes)) {
+            return $this->attributes['variants_min_price'] !== null ? (float) $this->attributes['variants_min_price'] : null;
+        }
         if ($this->relationLoaded('variants') && $this->variants->isNotEmpty()) {
-            return (float) $this->variants->min('harga');
+            $valid = $this->variants->pluck('harga')->filter(fn ($p) => $p !== null && (float) $p > 0);
+            return $valid->isNotEmpty() ? (float) $valid->min() : null;
+        }
+        return null;
+    }
+
+    /** Rentang harga maksimum dari varian produk. */
+    public function getVariantsMaxPriceAttribute(): ?float
+    {
+        if (array_key_exists('variants_max_price', $this->attributes)) {
+            return $this->attributes['variants_max_price'] !== null ? (float) $this->attributes['variants_max_price'] : null;
+        }
+        if ($this->relationLoaded('variants') && $this->variants->isNotEmpty()) {
+            $valid = $this->variants->pluck('harga')->filter(fn ($p) => $p !== null && (float) $p > 0);
+            return $valid->isNotEmpty() ? (float) $valid->max() : null;
         }
         return null;
     }

@@ -26,12 +26,11 @@
     {{-- Header Halaman --}}
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-            <a href="{{ route('manajer_pemasaran.peninjauan_proposal.index') }}" class="inline-flex items-center gap-1.5 text-xs text-[#1D2F8C] font-semibold hover:underline mb-1">
-                <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
-                </svg>
-                Kembali ke Daftar Tinjauan
-            </a>
+            <div class="mb-3">
+                <a href="{{ route('manajer_pemasaran.peninjauan_proposal.index') }}" class="h-10 px-3.5 inline-flex items-center justify-center text-xs font-semibold rounded-xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 transition-colors shadow-2xs whitespace-nowrap">
+                    {{ __('dashboard.back') }}
+                </a>
+            </div>
             <div class="flex items-center gap-3">
                 <h1 class="text-xl sm:text-2xl font-bold text-[#0F172A] tracking-tight">{{ $proposal->proposal_number }}</h1>
                 @php

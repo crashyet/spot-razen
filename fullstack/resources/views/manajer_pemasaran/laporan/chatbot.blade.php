@@ -56,17 +56,17 @@
         </div>
         <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs">
             <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Selesai Tanpa Manusia</p>
-            <p class="text-2xl font-bold text-emerald-600 mt-2">{{ $laporan['persentase_selesai_tanpa_manusia'] }}%</p>
+            <p class="text-2xl font-bold text-slate-900 mt-2">{{ $laporan['persentase_selesai_tanpa_manusia'] }}%</p>
             <p class="text-xs text-slate-500 mt-1">{{ $laporan['selesai_tanpa_manusia'] }} percakapan diselesaikan bot</p>
         </div>
         <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs">
             <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Tingkat Serah-Terima (CS)</p>
-            <p class="text-2xl font-bold text-indigo-600 mt-2">{{ $laporan['tingkat_serah_terima_persen'] }}%</p>
+            <p class="text-2xl font-bold text-slate-900 mt-2">{{ $laporan['tingkat_serah_terima_persen'] }}%</p>
             <p class="text-xs text-slate-500 mt-1">{{ $laporan['total_serah_terima'] }} dialihkan ke staf operasional</p>
         </div>
         <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs">
             <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Indeks Kepuasan Rata-rata</p>
-            <p class="text-2xl font-bold text-[#1D2F8C] mt-2">{{ $laporan['rata_kepuasan'] }}<span class="text-sm font-normal text-slate-400">/5.0</span></p>
+            <p class="text-2xl font-bold text-slate-900 mt-2">{{ $laporan['rata_kepuasan'] }}<span class="text-sm font-normal text-slate-400">/5.0</span></p>
             <p class="text-xs text-slate-500 mt-1">Penilaian responsif calon pelanggan</p>
         </div>
     </div>

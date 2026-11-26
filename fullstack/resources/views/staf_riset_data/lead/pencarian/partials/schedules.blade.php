@@ -36,7 +36,7 @@
                     <th class="p-3">Terakhir Jalan</th>
                     <th class="p-3">Total Didapat</th>
                     <th class="p-3">Status</th>
-                    <th class="p-3 text-right">Aksi</th>
+                    <th class="p-3 text-center">Aksi</th>
                 </tr>
             </thead>
             <tbody class="divide-y divide-[#E2E8F0]">
@@ -72,8 +72,8 @@
                                 <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-[#64748B] border border-slate-200">Dijeda</span>
                             @endif
                         </td>
-                        <td class="p-3 text-right whitespace-nowrap">
-                            <div class="inline-flex items-center gap-1.5">
+                        <td class="p-3 text-center whitespace-nowrap">
+                            <div class="inline-flex items-center justify-center gap-1.5">
                                 <form action="{{ route('staf_riset_data.lead.pencarian.jadwal.run', $sch) }}" method="POST" class="inline">
                                     @csrf
                                     <button type="submit" class="px-2 py-1 rounded bg-[#EAF0FF] text-[#1D2F8C] hover:bg-[#d5e2ff] text-[11px] font-semibold cursor-pointer" title="Jalankan pencarian sekarang">

@@ -20,7 +20,7 @@
                     <th class="px-4 py-3">Tindakan</th>
                     <th class="px-4 py-3">Status</th>
                     <th class="px-4 py-3">Eksekusi Terakhir</th>
-                    <th class="px-4 py-3 text-right">Aksi</th>
+                    <th class="px-4 py-3 text-center">Aksi</th>
                 </tr>
             </thead>
             <tbody class="divide-y divide-[#E2E8F0]">
@@ -63,17 +63,19 @@
                         <td class="px-4 py-3 text-xs text-[#64748B]">
                             {{ $kb->dieksekusi_terakhir_pada ? $kb->dieksekusi_terakhir_pada->translatedFormat('d M Y, H:i') : 'Belum pernah' }}
                         </td>
-                        <td class="px-4 py-3 text-right">
+                        <td class="px-4 py-3 text-center">
                             @if ($kb->apakah_aktif)
-                                <form method="POST" action="{{ route('super_admin.pusat_kepatuhan.kebijakan.eksekusi', $kb) }}" class="inline" data-confirm="Jalankan eksekusi kebijakan '{{ $kb->nama }}' sekarang? Tindakan ini akan memproses prospek non-aktif yang memenuhi kriteria.">
-                                    @csrf
-                                    <button
-                                        type="submit"
-                                        class="px-2.5 py-1 text-xs font-semibold rounded-lg bg-[#EAF0FF] text-[#1D2F8C] hover:bg-[#d5e2ff] transition-colors cursor-pointer"
-                                    >
-                                        Jalankan Sekarang
-                                    </button>
-                                </form>
+                                <div class="inline-flex items-center justify-center">
+                                    <form method="POST" action="{{ route('super_admin.pusat_kepatuhan.kebijakan.eksekusi', $kb) }}" class="inline" data-confirm="Jalankan eksekusi kebijakan '{{ $kb->nama }}' sekarang? Tindakan ini akan memproses prospek non-aktif yang memenuhi kriteria.">
+                                        @csrf
+                                        <button
+                                            type="submit"
+                                            class="px-2.5 py-1 text-xs font-semibold rounded-lg bg-[#EAF0FF] text-[#1D2F8C] hover:bg-[#d5e2ff] transition-colors cursor-pointer"
+                                        >
+                                            Jalankan Sekarang
+                                        </button>
+                                    </form>
+                                </div>
                             @else
                                 <span class="text-xs text-[#94A3B8] italic">Non-aktif</span>
                             @endif

@@ -8,7 +8,7 @@
                     <th class="px-4 py-3">{{ __('dashboard.table_role') }}</th>
                     <th class="px-4 py-3">{{ __('dashboard.table_brand_access') }}</th>
                     <th class="px-4 py-3">{{ __('dashboard.table_status') }}</th>
-                    <th class="px-4 py-3 text-right">{{ __('dashboard.table_actions') }}</th>
+                    <th class="px-4 py-3 text-center">{{ __('dashboard.table_actions') }}</th>
                 </tr>
             </thead>
             <tbody class="divide-y divide-[#E2E8F0]">
@@ -51,8 +51,8 @@
                                 </button>
                             </form>
                         </td>
-                        <td class="px-4 py-3 text-right">
-                            <div class="inline-flex items-center justify-end gap-1.5">
+                        <td class="px-4 py-3 text-center">
+                            <div class="inline-flex items-center justify-center gap-1.5">
                                 <a
                                     href="{{ route('super_admin.pengguna.show', $u) }}"
                                     class="px-2.5 py-1 text-xs font-medium rounded-lg bg-[#EAF0FF] text-[#1D2F8C] hover:bg-[#d5e2ff] transition-colors"

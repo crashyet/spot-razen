@@ -16,9 +16,9 @@
         </div>
         <a
             href="{{ route('manajer_pemasaran.produk.varian.index', $product) }}"
-            class="px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-[#EAF0FF] text-[#1D2F8C] hover:bg-[#d5e2ff] transition-colors"
+            class="h-10 px-3.5 inline-flex items-center justify-center text-xs font-semibold rounded-xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 transition-colors shadow-2xs whitespace-nowrap"
         >
-            Kembali
+            {{ __('dashboard.back') }}
         </a>
     </div>
 

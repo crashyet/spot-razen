@@ -14,13 +14,13 @@ class CsvReportExporter
 
         $callback = function () use ($kolomHeader, $barisData) {
             $handle = fopen('php://output', 'w');
-            fputcsv($handle, $kolomHeader);
+            fputcsv($handle, $kolomHeader, escape: "\\");
             foreach ($barisData as $baris) {
                 $sanitized = array_map(function ($val) {
                     $str = (string) $val;
                     return ($str !== '' && in_array($str[0], ['=', '+', '-', '@'], true)) ? "'" . $str : $str;
                 }, $baris);
-                fputcsv($handle, $sanitized);
+                fputcsv($handle, $sanitized, escape: "\\");
             }
             fclose($handle);
         };

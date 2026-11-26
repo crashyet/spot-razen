@@ -47,7 +47,7 @@ class LaporanKinerjaCSController extends Controller
 
         $stafUsers = User::whereHas('brands', function ($b) use ($accessibleBrandIds) {
             $b->whereIn('merek.id', $accessibleBrandIds);
-        })->where('role', 'staf_cs_sales')->orderBy('name')->get();
+        })->where('role', 'staf_cs_sales')->where('is_active', true)->orderBy('name')->get();
 
         $kinerjaStaf = $this->analitikService->getLaporanKinerjaCS($user, $filters);
 
@@ -105,10 +105,10 @@ class LaporanKinerjaCSController extends Controller
                 $item['email'],
                 $item['total_ditangani'],
                 $item['belum_respons'],
-                $item['rata_respons_menit'],
-                $item['kepatuhan_sla_persen'] . '%',
+                $item['rata_respons_menit'] !== null ? $item['rata_respons_menit'] : '—',
+                $item['kepatuhan_sla_persen'] !== null ? $item['kepatuhan_sla_persen'] . '%' : '—',
                 $item['prospek_menang'],
-                $item['rasio_konversi_persen'] . '%',
+                $item['rasio_konversi_persen'] !== null ? $item['rasio_konversi_persen'] . '%' : '—',
                 $item['beban_kerja'],
             ];
         })->toArray();

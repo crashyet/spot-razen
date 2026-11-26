@@ -1,7 +1,12 @@
+@php
+    $isActiveView = request('status') === 'active';
+    $pageTitle = $isActiveView ? __('marketing_products.active_products_title') : __('marketing_products.master_products_title');
+@endphp
+
 @extends('layouts.dashboard')
 
-@section('title', 'Master Produk - Smart Service')
-@section('header-title', 'Master Produk')
+@section('title', $pageTitle . ' - RazenFlow')
+@section('header-title', $pageTitle)
 
 @section('content')
 <div class="space-y-4 max-w-7xl mx-auto">

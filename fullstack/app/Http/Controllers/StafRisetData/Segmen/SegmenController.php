@@ -27,12 +27,22 @@ class SegmenController extends Controller
         $query = Segment::with(['brand', 'creator'])
             ->whereIn('merek_id', $brandIds);
 
-        if ($request->filled('brand_id') && in_array((int) $request->brand_id, $brandIds->toArray())) {
-            $query->where('merek_id', (int) $request->brand_id);
+        $brandId = $request->input('brand_id') ?? $request->input('merek_id');
+        if (!empty($brandId) && in_array((int) $brandId, $brandIds->toArray())) {
+            $query->where('merek_id', (int) $brandId);
         }
 
-        if ($request->filled('type')) {
-            $query->where('type', $request->type);
+        $type = $request->input('type') ?? $request->input('tipe');
+        if (!empty($type)) {
+            $query->where('tipe', $type);
+        }
+
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $query->where(function ($q) use ($search) {
+                $q->where('nama', 'like', "%{$search}%")
+                    ->orWhere('deskripsi', 'like', "%{$search}%");
+            });
         }
 
         $segments = $query->latest()->paginate(10)->withQueryString();
@@ -95,7 +105,11 @@ class SegmenController extends Controller
             newValues: ['name' => $segment->name, 'merek_id' => $segment->brand_id, 'type' => $segment->type]
         );
 
-        return redirect()->route('staf_riset_data.segmen.index')
+        $targetRoute = $request->user()->role === 'manajer_pemasaran'
+            ? 'manajer_pemasaran.segmen.index'
+            : 'staf_riset_data.segmen.index';
+
+        return redirect()->route($targetRoute)
             ->with('status', "Segmen '{$segment->name}' berhasil dibuat.");
     }
 
@@ -168,7 +182,11 @@ class SegmenController extends Controller
             newValues: $segmen->only(['name', 'type', 'description', 'filters'])
         );
 
-        return redirect()->route('staf_riset_data.segmen.index')
+        $targetRoute = $request->user()->role === 'manajer_pemasaran'
+            ? 'manajer_pemasaran.segmen.index'
+            : 'staf_riset_data.segmen.index';
+
+        return redirect()->route($targetRoute)
             ->with('status', "Segmen '{$segmen->name}' berhasil diperbarui.");
     }
 

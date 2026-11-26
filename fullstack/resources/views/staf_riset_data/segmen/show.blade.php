@@ -24,8 +24,8 @@
                 </svg>
                 Ekspor Segmen (CSV)
             </button>
-            <a href="{{ route('staf_riset_data.segmen.index') }}" class="px-3 py-1.5 rounded-lg bg-[#EAF0FF] text-xs font-semibold text-[#1D2F8C] hover:bg-[#d5e2ff] transition-colors">
-                Kembali ke Daftar
+            <a href="{{ route('staf_riset_data.segmen.index') }}" class="h-10 px-3.5 inline-flex items-center justify-center text-xs font-semibold rounded-xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 transition-colors shadow-2xs whitespace-nowrap">
+                {{ __('dashboard.back') }}
             </a>
         </div>
     </div>
@@ -50,7 +50,7 @@
 
         {{-- Metrik Nyata Capaian Prospek --}}
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-            <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/70">
+            <div class="p-3.5 rounded-xl border border-slate-200 bg-white shadow-2xs">
                 <span class="text-xs font-semibold text-[#64748B] block">Total Prospek Memenuhi Kriteria</span>
                 <div class="mt-1 flex items-baseline gap-2">
                     <span class="text-2xl font-bold text-[#0F172A]">{{ number_format($totalMatched) }}</span>
@@ -58,19 +58,19 @@
                 </div>
             </div>
 
-            <div class="p-3.5 rounded-xl border border-emerald-200 bg-emerald-50/60">
-                <span class="text-xs font-semibold text-emerald-800 block">Sah Dihubungi via WhatsApp</span>
+            <div class="p-3.5 rounded-xl border border-slate-200 bg-white shadow-2xs">
+                <span class="text-xs font-semibold text-[#64748B] block">Sah Dihubungi via WhatsApp</span>
                 <div class="mt-1 flex items-baseline gap-2">
-                    <span class="text-2xl font-bold text-emerald-700">{{ number_format($whatsappEligible) }}</span>
-                    <span class="text-xs text-emerald-700 font-medium">Opt-in & Valid</span>
+                    <span class="text-2xl font-bold text-[#0F172A]">{{ number_format($whatsappEligible) }}</span>
+                    <span class="text-xs text-[#64748B] font-medium">Opt-in & Valid</span>
                 </div>
             </div>
 
-            <div class="p-3.5 rounded-xl border border-sky-200 bg-sky-50/60">
-                <span class="text-xs font-semibold text-sky-800 block">Sah Dihubungi via Email</span>
+            <div class="p-3.5 rounded-xl border border-slate-200 bg-white shadow-2xs">
+                <span class="text-xs font-semibold text-[#64748B] block">Sah Dihubungi via Email</span>
                 <div class="mt-1 flex items-baseline gap-2">
-                    <span class="text-2xl font-bold text-sky-700">{{ number_format($emailEligible) }}</span>
-                    <span class="text-xs text-sky-700 font-medium">Opt-in & Valid</span>
+                    <span class="text-2xl font-bold text-[#0F172A]">{{ number_format($emailEligible) }}</span>
+                    <span class="text-xs text-[#64748B] font-medium">Opt-in & Valid</span>
                 </div>
             </div>
         </div>
@@ -110,7 +110,7 @@
                         <th class="px-4 py-3">WhatsApp</th>
                         <th class="px-4 py-3">Email</th>
                         <th class="px-4 py-3">Kelayakan Komunikasi</th>
-                        <th class="px-4 py-3 text-right">Aksi</th>
+                        <th class="px-4 py-3 text-center">Aksi</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-[#E2E8F0]">
@@ -143,13 +143,15 @@
                                     </span>
                                 </div>
                             </td>
-                            <td class="px-4 py-3 text-right">
-                                <a
-                                    href="{{ route('staf_riset_data.lead.show', $lead) }}"
-                                    class="px-2.5 py-1 text-xs font-medium rounded-lg bg-[#EAF0FF] text-[#1D2F8C] hover:bg-[#d5e2ff] transition-colors"
-                                >
-                                    Detail
-                                </a>
+                            <td class="px-4 py-3 text-center">
+                                <div class="inline-flex items-center justify-center">
+                                    <a
+                                        href="{{ route('staf_riset_data.lead.show', $lead) }}"
+                                        class="px-2.5 py-1 text-xs font-medium rounded-lg bg-[#EAF0FF] text-[#1D2F8C] hover:bg-[#d5e2ff] transition-colors"
+                                    >
+                                        Detail
+                                    </a>
+                                </div>
                             </td>
                         </tr>
                     @empty

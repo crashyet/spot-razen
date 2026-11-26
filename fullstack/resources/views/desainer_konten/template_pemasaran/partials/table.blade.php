@@ -31,7 +31,7 @@
                         <th class="px-4 py-3">Versi</th>
                         <th class="px-4 py-3">Status Konten</th>
                         <th class="px-4 py-3">Kepatuhan Klaim</th>
-                        <th class="px-4 py-3 text-right">Tindakan</th>
+                        <th class="px-4 py-3 text-center">Tindakan</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-[#E2E8F0]">
@@ -97,8 +97,8 @@
                                     </span>
                                 @endif
                             </td>
-                            <td class="px-4 py-3 text-right">
-                                <div class="inline-flex items-center gap-1.5">
+                            <td class="px-4 py-3 text-center">
+                                <div class="inline-flex items-center justify-center gap-1.5">
                                     <a
                                         href="{{ route('desainer_konten.template_pemasaran.show', $t) }}"
                                         class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-[#1D2F8C] bg-[#EAF0FF] hover:bg-[#D5E2FF] transition-colors"

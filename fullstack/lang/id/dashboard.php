@@ -252,7 +252,7 @@ return [
     'variant_list_title' => 'Varian & Paket',
     'variant_subtitle' => 'Kelola paket penawaran, struktur harga, dan kuota.',
     'add_new_variant' => 'Tambah Varian Baru',
-    'back_to_product_detail' => 'Kembali ke Detail Produk',
+    'back_to_product_detail' => 'Kembali',
     'col_variant_sku' => 'Nama Varian & SKU',
     'col_unit_price' => 'Harga Satuan',
     'col_quota_stock' => 'Kuota / Stok',

@@ -14,13 +14,13 @@
             <span class="text-xs font-semibold text-[#64748B] block">Total Baris Diproses</span>
             <span class="text-2xl font-bold text-[#0F172A] mt-1 block">{{ number_format($result['total'] ?? 0) }}</span>
         </div>
-        <div class="p-4 rounded-xl border border-emerald-200 bg-emerald-50/60">
-            <span class="text-xs font-semibold text-emerald-800 block">Berhasil Disimpan</span>
-            <span class="text-2xl font-bold text-emerald-700 mt-1 block">{{ number_format($result['imported'] ?? 0) }}</span>
+        <div class="p-4 rounded-xl border border-slate-200 bg-white">
+            <span class="text-xs font-semibold text-[#64748B] block">Berhasil Disimpan</span>
+            <span class="text-2xl font-bold text-[#0F172A] mt-1 block">{{ number_format($result['imported'] ?? 0) }}</span>
         </div>
-        <div class="p-4 rounded-xl border {{ ($result['failed'] ?? 0) > 0 ? 'border-rose-200 bg-rose-50/60' : 'border-slate-200 bg-slate-50' }}">
-            <span class="text-xs font-semibold {{ ($result['failed'] ?? 0) > 0 ? 'text-rose-800' : 'text-[#64748B]' }} block">Gagal / Ditolak</span>
-            <span class="text-2xl font-bold {{ ($result['failed'] ?? 0) > 0 ? 'text-rose-700' : 'text-[#0F172A]' }} mt-1 block">{{ number_format($result['failed'] ?? 0) }}</span>
+        <div class="p-4 rounded-xl border border-slate-200 bg-white">
+            <span class="text-xs font-semibold text-[#64748B] block">Gagal / Ditolak</span>
+            <span class="text-2xl font-bold text-[#0F172A] mt-1 block">{{ number_format($result['failed'] ?? 0) }}</span>
         </div>
     </div>
 

@@ -9,7 +9,7 @@
                     <th scope="col" class="py-3 px-4">Brand</th>
                     <th scope="col" class="py-3 px-4 text-center">Skor Kecocokan</th>
                     <th scope="col" class="py-3 px-4 text-center">Status</th>
-                    <th scope="col" class="py-3 px-4 text-right">Aksi</th>
+                    <th scope="col" class="py-3 px-4 text-center">Aksi</th>
                 </tr>
             </thead>
             <tbody class="divide-y divide-[#E2E8F0] text-[#0F172A]">
@@ -69,8 +69,8 @@
                         </td>
 
                         {{-- Aksi --}}
-                        <td class="py-3.5 px-4 text-right">
-                            <div class="flex items-center justify-end gap-1.5">
+                        <td class="py-3.5 px-4 text-center">
+                            <div class="flex items-center justify-center gap-1.5">
                                 <a
                                     href="{{ route('staf_riset_data.riset.show', $res) }}"
                                     class="px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-[#EAF0FF] text-[#1D2F8C] hover:bg-[#D6E4FF] transition-colors"

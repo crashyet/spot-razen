@@ -8,8 +8,8 @@
 
     <div class="flex items-center justify-between">
         <div>
-            <a href="{{ route('manajer_pemasaran.broadcast.index') }}" class="text-xs text-blue-600 hover:underline flex items-center gap-1 font-semibold mb-1">
-                &larr; Kembali ke Daftar Broadcast
+            <a href="{{ route('manajer_pemasaran.broadcast.index') }}" class="h-10 px-3.5 inline-flex items-center justify-center text-xs font-semibold rounded-xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 transition-colors shadow-2xs whitespace-nowrap mb-3">
+                {{ __('dashboard.back') }}
             </a>
             <h2 class="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">
                 Konfigurasi Broadcast & Pemanasan (Warmup)

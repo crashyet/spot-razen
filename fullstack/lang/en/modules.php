@@ -267,7 +267,7 @@ return [
         'empty_research' => 'No prospect research documents yet.',
         'duplicate_header' => 'Duplicate Lead Candidate Review',
         'duplicate_header_sub' => 'Contact duplication inspection and prospect merge evaluation.',
-        'back_to_lead_db' => 'Back to Lead Database',
+        'back_to_lead_db' => 'Back',
     ],
 
     // Notifications

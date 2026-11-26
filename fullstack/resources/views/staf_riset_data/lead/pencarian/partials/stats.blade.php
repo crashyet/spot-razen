@@ -18,10 +18,10 @@
     <div class="bg-white rounded-xl border border-[#E2E8F0] p-5 shadow-xs flex items-center justify-between">
         <div>
             <p class="text-xs font-semibold text-[#64748B] uppercase tracking-wider">{{ __('leads.stat_imported') }}</p>
-            <p class="text-2xl font-bold text-emerald-600 mt-1">{{ number_format($totalImported) }}</p>
+            <p class="text-2xl font-bold text-[#0F172A] mt-1">{{ number_format($totalImported) }}</p>
             <p class="text-xs text-[#64748B] mt-0.5">{{ __('leads.stat_imported_sub') }}</p>
         </div>
-        <div class="h-11 w-11 rounded-lg bg-emerald-50 border border-emerald-200/60 flex items-center justify-center text-emerald-600">
+        <div class="h-11 w-11 rounded-lg bg-slate-50 border border-slate-200 flex items-center justify-center text-slate-600">
             <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>
@@ -36,13 +36,13 @@
                 <div class="mt-1 flex items-center gap-2">
                     <span class="inline-block h-2 w-2 rounded-full bg-emerald-500 shrink-0"></span>
                     <span class="text-xs font-semibold text-[#0F172A] truncate">{{ $prov['display_name'] ?? 'Google Places' }}:</span>
-                    <span class="text-xs font-bold text-[#1D2F8C] whitespace-nowrap">{{ $prov['quota']['remaining'] ?? 'Unlimited' }} sisa</span>
+                    <span class="text-xs font-bold text-[#0F172A] whitespace-nowrap">{{ $prov['quota']['remaining'] ?? 'Unlimited' }} sisa</span>
                 </div>
             @empty
                 <div class="mt-1 flex items-center gap-2">
                     <span class="inline-block h-2 w-2 rounded-full bg-emerald-500 shrink-0"></span>
                     <span class="text-xs font-semibold text-[#0F172A]">Google Places API:</span>
-                    <span class="text-xs font-bold text-[#1D2F8C]">Aktif</span>
+                    <span class="text-xs font-bold text-[#0F172A]">Aktif</span>
                 </div>
             @endforelse
             <p class="text-xs text-[#64748B] mt-0.5">{{ __('leads.stat_quota_sub') }}</p>

@@ -75,12 +75,12 @@ class AnalitikBiayaDanAtribusiService
         $wonLeads = $wonLeadsQuery->get();
 
         if ($wonLeads->count() === 0) {
-            $fallbackQuery = Lead::whereIn('merek_id', $accessibleBrandIds)
-                ->where(fn ($q) => $q->where('apakah_digabung', false)->orWhereNull('apakah_digabung'))
-                ->whereIn('status', ['won', 'proposal', 'negotiation', 'qualified'])
-                ->with(['interactions' => fn ($iq) => $iq->orderBy('created_at'), 'orders']);
-            $filterApplicator($fallbackQuery, $filters);
-            $wonLeads = $fallbackQuery->latest('updated_at')->limit(50)->get();
+            return [
+                'total_konversi' => 0,
+                'total_omzet' => 0,
+                'total_omzet_format' => 'Rp 0',
+                'komparasi' => [],
+            ];
         }
 
         $normalisasiKanal = function (?string $rawKanal, ?Lead $lead = null): string {
@@ -109,7 +109,7 @@ class AnalitikBiayaDanAtribusiService
         foreach ($wonLeads as $lead) {
             $nilaiOmzet = (float) $lead->orders->sum('total_harga');
             if ($nilaiOmzet <= 0) {
-                $nilaiOmzet = (float) SolutionProposal::where('prospek_id', $lead->id)->whereIn('status', ['accepted', 'approved', 'sent'])->value('total_harga') ?: 500000;
+                $nilaiOmzet = (float) SolutionProposal::where('prospek_id', $lead->id)->whereIn('status', ['accepted', 'approved'])->value('total_harga') ?: 0;
             }
             $totalNilaiOmzet += $nilaiOmzet;
 

@@ -9,7 +9,7 @@
                     <th class="py-3.5 px-4 w-2/12 whitespace-nowrap">{{ __('dashboard.col_quota_stock') }}</th>
                     <th class="py-3.5 px-4 w-2/12 whitespace-nowrap">{{ __('dashboard.col_validity_period') }}</th>
                     <th class="py-3.5 px-4 w-1/12 whitespace-nowrap">{{ __('dashboard.col_availability') }}</th>
-                    <th class="py-3.5 px-4 w-1/12 text-right whitespace-nowrap">{{ __('dashboard.table_actions') }}</th>
+                    <th class="py-3.5 px-4 w-1/12 text-center whitespace-nowrap">{{ __('dashboard.table_actions') }}</th>
                 </tr>
             </thead>
             <tbody class="divide-y divide-[#E2E8F0]">
@@ -25,7 +25,7 @@
                             @endif
                         </td>
                         <td class="py-3.5 px-4">
-                            <span class="whitespace-nowrap font-bold text-[#1D2F8C] block">Rp {{ number_format($v->price, 0, ',', '.') }}</span>
+                            <span class="whitespace-nowrap font-bold text-[#0F172A] block">Rp {{ number_format($v->price, 0, ',', '.') }}</span>
                             @if($v->tax_info)
                                 <span class="block text-[10px] text-[#64748B] font-normal whitespace-nowrap">{{ $v->tax_info }}</span>
                             @endif
@@ -57,8 +57,8 @@
                                 </span>
                             @endif
                         </td>
-                        <td class="py-3.5 px-4 text-right whitespace-nowrap">
-                            <div class="inline-flex items-center gap-1.5 justify-end">
+                        <td class="py-3.5 px-4 text-center whitespace-nowrap">
+                            <div class="inline-flex items-center gap-1.5 justify-center">
                                 <button
                                     type="button"
                                     data-modal-open="modal-ubah-varian-{{ $v->id }}"

@@ -34,9 +34,9 @@
 
             <a
                 href="{{ route('desainer_konten.template_pemasaran.show', $template) }}"
-                class="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-[#1D2F8C] bg-[#EAF0FF] hover:bg-[#D5E2FF] transition-colors ml-2"
+                class="h-10 px-3.5 inline-flex items-center justify-center text-xs font-semibold rounded-xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 transition-colors shadow-2xs whitespace-nowrap ml-2"
             >
-                Kembali
+                {{ __('dashboard.back') }}
             </a>
         </div>
     </div>

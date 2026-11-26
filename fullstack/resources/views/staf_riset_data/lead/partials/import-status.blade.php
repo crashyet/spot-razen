@@ -68,17 +68,17 @@
             <span class="text-[11px] font-semibold text-[#64748B] block">Total Baris</span>
             <span class="text-xl font-bold text-[#0F172A] mt-0.5 block">{{ number_format($batch->total_rows) }}</span>
         </div>
-        <div class="p-3.5 rounded-xl border border-emerald-200 bg-emerald-50/50">
-            <span class="text-[11px] font-semibold text-emerald-800 block">Berhasil Diimpor</span>
-            <span class="text-xl font-bold text-emerald-700 mt-0.5 block">{{ number_format($batch->imported_rows) }}</span>
+        <div class="p-3.5 rounded-xl border border-slate-200 bg-white">
+            <span class="text-[11px] font-semibold text-[#64748B] block">Berhasil Diimpor</span>
+            <span class="text-xl font-bold text-[#0F172A] mt-0.5 block">{{ number_format($batch->imported_rows) }}</span>
         </div>
-        <div class="p-3.5 rounded-xl border {{ $batch->failed_rows > 0 ? 'border-rose-200 bg-rose-50/50' : 'border-slate-200 bg-slate-50' }}">
-            <span class="text-[11px] font-semibold {{ $batch->failed_rows > 0 ? 'text-rose-800' : 'text-[#64748B]' }} block">Gagal / Ditolak</span>
-            <span class="text-xl font-bold {{ $batch->failed_rows > 0 ? 'text-rose-700' : 'text-[#0F172A]' }} mt-0.5 block">{{ number_format($batch->failed_rows) }}</span>
+        <div class="p-3.5 rounded-xl border border-slate-200 bg-white">
+            <span class="text-[11px] font-semibold text-[#64748B] block">Gagal / Ditolak</span>
+            <span class="text-xl font-bold text-[#0F172A] mt-0.5 block">{{ number_format($batch->failed_rows) }}</span>
         </div>
-        <div class="p-3.5 rounded-xl border border-indigo-200 bg-indigo-50/50">
-            <span class="text-[11px] font-semibold text-indigo-800 block">Checkpoint Terakhir</span>
-            <span class="text-xl font-bold text-indigo-700 mt-0.5 block">#{{ number_format($batch->checkpoint_offset) }}</span>
+        <div class="p-3.5 rounded-xl border border-slate-200 bg-white">
+            <span class="text-[11px] font-semibold text-[#64748B] block">Checkpoint Terakhir</span>
+            <span class="text-xl font-bold text-[#0F172A] mt-0.5 block">#{{ number_format($batch->checkpoint_offset) }}</span>
         </div>
     </div>
 

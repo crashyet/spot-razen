@@ -220,7 +220,7 @@
                         <th class="px-4 py-3">Brand</th>
                         <th class="px-4 py-3 text-center">Skor Kecocokan</th>
                         <th class="px-4 py-3 text-center">Status</th>
-                        <th class="px-4 py-3 text-right">Aksi</th>
+                        <th class="px-4 py-3 text-center">Aksi</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100">
@@ -263,13 +263,15 @@
                                     </span>
                                 @endif
                             </td>
-                            <td class="px-4 py-3 text-right">
-                                <a
-                                    href="{{ route('staf_riset_data.riset.show', $r->id) }}"
-                                    class="px-2.5 py-1 text-xs font-medium rounded-lg bg-[#EAF0FF] text-[#1D2F8C] hover:bg-[#d5e2ff] transition-colors"
-                                >
-                                    Detail
-                                </a>
+                            <td class="px-4 py-3 text-center">
+                                <div class="inline-flex items-center justify-center">
+                                    <a
+                                        href="{{ route('staf_riset_data.riset.show', $r->id) }}"
+                                        class="px-2.5 py-1 text-xs font-medium rounded-lg bg-[#EAF0FF] text-[#1D2F8C] hover:bg-[#d5e2ff] transition-colors"
+                                    >
+                                        Detail
+                                    </a>
+                                </div>
                             </td>
                         </tr>
                     @empty

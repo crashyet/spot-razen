@@ -8,12 +8,9 @@
     <div class="flex items-center justify-between gap-4 mb-5">
         <a
             href="{{ route('manajer_pemasaran.peninjauan-riset.index') }}"
-            class="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-[#1D2F8C] hover:text-[#17266F] transition-colors"
+            class="h-10 px-3.5 inline-flex items-center justify-center text-xs font-semibold rounded-xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 transition-colors shadow-2xs whitespace-nowrap"
         >
-            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-            </svg>
-            <span>Kembali ke Daftar Peninjauan</span>
+            {{ __('dashboard.back') }}
         </a>
 
         <div class="text-xs text-[#64748B]">

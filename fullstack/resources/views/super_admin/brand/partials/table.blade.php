@@ -8,7 +8,7 @@
                     <th class="px-4 py-3">Perusahaan / Legalitas</th>
                     <th class="px-4 py-3">Kontak & Domain</th>
                     <th class="px-4 py-3">Status</th>
-                    <th class="px-4 py-3 text-right">Aksi</th>
+                    <th class="px-4 py-3 text-center">Aksi</th>
                 </tr>
             </thead>
             <tbody class="divide-y divide-[#E2E8F0]">
@@ -70,8 +70,8 @@
                         </td>
 
                         {{-- Kolom Aksi --}}
-                        <td class="px-4 py-3 text-right">
-                            <div class="inline-flex items-center justify-end gap-1.5">
+                        <td class="px-4 py-3 text-center">
+                            <div class="inline-flex items-center justify-center gap-1.5">
                                 <a
                                     href="{{ route('super_admin.brand.show', $brand->slug) }}"
                                     class="px-2.5 py-1 text-xs font-medium rounded-lg bg-[#EAF0FF] text-[#1D2F8C] hover:bg-[#d5e2ff] transition-colors"

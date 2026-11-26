@@ -9,7 +9,7 @@
                     <th class="px-4 py-3">Aktivitas</th>
                     <th class="px-4 py-3">Modul / Objek</th>
                     <th class="px-4 py-3">Deskripsi Singkat</th>
-                    <th class="px-4 py-3 text-right">Detail</th>
+                    <th class="px-4 py-3 text-center">Detail</th>
                 </tr>
             </thead>
             <tbody class="divide-y divide-[#E2E8F0]">
@@ -48,14 +48,16 @@
                         </td>
 
                         {{-- Tombol Detail Modal --}}
-                        <td class="px-4 py-3 text-right whitespace-nowrap">
-                            <button
-                                type="button"
-                                data-modal-open="audit-modal-{{ $log->id }}"
-                                class="px-2.5 py-1 text-xs font-medium rounded-lg bg-[#EAF0FF] text-[#1D2F8C] hover:bg-[#d5e2ff] transition-colors cursor-pointer"
-                            >
-                                Lihat Detail
-                            </button>
+                        <td class="px-4 py-3 text-center whitespace-nowrap">
+                            <div class="inline-flex items-center justify-center">
+                                <button
+                                    type="button"
+                                    data-modal-open="audit-modal-{{ $log->id }}"
+                                    class="px-2.5 py-1 text-xs font-medium rounded-lg bg-[#EAF0FF] text-[#1D2F8C] hover:bg-[#d5e2ff] transition-colors cursor-pointer"
+                                >
+                                    Lihat Detail
+                                </button>
+                            </div>
                         </td>
                     </tr>
                 @empty

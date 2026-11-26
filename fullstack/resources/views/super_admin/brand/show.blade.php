@@ -44,7 +44,7 @@
             </button>
             <a
                 href="{{ route('super_admin.brand.index') }}"
-                class="w-fit inline-flex items-center justify-center h-10 px-4 rounded-xl bg-[#EAF0FF] text-xs sm:text-sm font-semibold text-[#1D2F8C] hover:bg-[#d5e2ff] transition-colors shadow-2xs whitespace-nowrap"
+                class="h-10 px-3.5 inline-flex items-center justify-center text-xs font-semibold rounded-xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 transition-colors shadow-2xs whitespace-nowrap"
             >
                 {{ __('dashboard.back') }}
             </a>

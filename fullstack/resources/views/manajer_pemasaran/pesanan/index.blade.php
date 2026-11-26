@@ -31,7 +31,7 @@
             </a>
             <a
                 href="{{ route('manajer_pemasaran.dashboard') }}"
-                class="w-fit inline-flex items-center justify-center px-3.5 py-2 text-xs font-semibold rounded-xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 transition-colors whitespace-nowrap shadow-2xs"
+                class="h-10 px-3.5 inline-flex items-center justify-center text-xs font-semibold rounded-xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 transition-colors shadow-2xs whitespace-nowrap"
             >
                 {{ __('dashboard.back') }}
             </a>
@@ -55,24 +55,24 @@
         </div>
 
         <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-xs">
-            <span class="text-[11px] font-semibold text-amber-600 uppercase tracking-wider block">Menunggu Bayar</span>
-            <div class="mt-1.5 text-lg sm:text-xl font-bold text-amber-600">
+            <span class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider block">Menunggu Bayar</span>
+            <div class="mt-1.5 text-lg sm:text-xl font-bold text-slate-900">
                 {{ number_format($menungguBayarCount) }}
             </div>
             <p class="text-[11px] text-slate-400 mt-1">Invoice aktif belum lunas</p>
         </div>
 
         <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-xs">
-            <span class="text-[11px] font-semibold text-emerald-600 uppercase tracking-wider block">Pesanan Lunas</span>
-            <div class="mt-1.5 text-lg sm:text-xl font-bold text-emerald-600">
+            <span class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider block">Pesanan Lunas</span>
+            <div class="mt-1.5 text-lg sm:text-xl font-bold text-slate-900">
                 {{ number_format($lunasCount) }}
             </div>
             <p class="text-[11px] text-slate-400 mt-1">Transaksi terverifikasi</p>
         </div>
 
         <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-xs">
-            <span class="text-[11px] font-semibold text-rose-600 uppercase tracking-wider block">Pengajuan Refund</span>
-            <div class="mt-1.5 text-lg sm:text-xl font-bold text-rose-600">
+            <span class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider block">Pengajuan Refund</span>
+            <div class="mt-1.5 text-lg sm:text-xl font-bold text-slate-900">
                 {{ number_format($refundPendingCount) }}
             </div>
             <p class="text-[11px] text-slate-400 mt-1">Menunggu persetujuan manajer</p>
