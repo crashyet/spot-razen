@@ -32,6 +32,16 @@ class AppServiceProvider extends ServiceProvider
         // Registrasi Observer Atribusi & Konversi Iklan (AD-02, AD-08)
         \App\Models\Lead::observe(\App\Observers\LeadObserver::class);
 
+        // Force HTTPS URL generator when behind Cloudflare / HTTPS tunnel
+        if (str_starts_with(config('app.url'), 'https://') || request()->header('X-Forwarded-Proto') === 'https') {
+            \Illuminate\Support\Facades\URL::forceScheme('https');
+        }
+
+        // If accessed from outside (e.g. cloudflared tunnel or local network IP),
+        // fallback to compiled production assets so browser does not load insecure http://[::1]:5173
+        if (!in_array(request()->getHost(), ['localhost', '127.0.0.1', '[::1]'])) {
+            \Illuminate\Support\Facades\Vite::useHotFile(storage_path('vite.hot.disabled'));
+        }
         // Standarisasi paginasi berbasis Tailwind CSS
         \Illuminate\Pagination\Paginator::useTailwind();
     }

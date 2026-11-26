@@ -15,7 +15,7 @@ return new class extends Migration
             $table->foreignId('dibuat_oleh_id')->nullable()->constrained('users')->nullOnDelete();
             $table->string('kata_kunci', 150);
             $table->string('lokasi', 100);
-            $table->string('penyedia', 50)->default('mock_directory');
+            $table->string('penyedia', 50)->default('google_places');
             $table->string('frekuensi', 20)->default('daily')->index(); // daily, weekly, monthly
             $table->unsignedInteger('kuota_maksimal')->default(20);
             $table->boolean('apakah_aktif')->default(true)->index();

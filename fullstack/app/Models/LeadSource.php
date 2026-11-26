@@ -128,28 +128,32 @@ class LeadSource extends Model
         $type = (string) ($this->source_type ?? $this->attributes['tipe_sumber'] ?? '');
 
         return match ($type) {
-            'google_places' => 'Google Places',
-            'manual_input', 'manual' => app()->getLocale() === 'en' ? 'Manual Input' : 'Input Manual',
-            'csv_import', 'import', 'excel_import' => app()->getLocale() === 'en' ? 'File Import' : 'Impor Berkas',
-            'website_form', 'form' => app()->getLocale() === 'en' ? 'Website Form' : 'Formulir Website',
-            'referral' => app()->getLocale() === 'en' ? 'Referral' : 'Rujukan / Rekomendasi',
+            'google_places', 'serper', 'places_api' => 'Google Maps / Places API',
+            'manual_input', 'manual' => app()->getLocale() === 'en' ? 'Manual Input' : 'Input Manual Staf Riset',
+            'campaign_inbound', 'direct_form', 'inbound' => app()->getLocale() === 'en' ? 'Inbound Campaign Form' : 'Inbound Form Kampanye',
+            'public_directory', 'public_web' => app()->getLocale() === 'en' ? 'Public Business Directory' : 'Direktori Bisnis Publik',
+            'referral' => app()->getLocale() === 'en' ? 'Referral / Business Meeting' : 'Referral / Pertemuan Bisnis',
+            'file_import', 'csv_import', 'import_csv', 'import_excel', 'import', 'excel_import' => app()->getLocale() === 'en' ? 'File Import (CSV/Excel)' : 'Impor Berkas (CSV/Excel)',
+            'landing_page', 'website_form', 'form' => app()->getLocale() === 'en' ? 'Website / Landing Page' : 'Landing Page / Formulir Web',
             'event' => app()->getLocale() === 'en' ? 'Event / Exhibition' : 'Pameran / Acara',
-            default => ucfirst(str_replace('_', ' ', $type ?: (app()->getLocale() === 'en' ? 'Other Source' : 'Sumber Lain'))),
+            'webhook' => 'Webhook Eksternal',
+            default => $type ? ucwords(str_replace('_', ' ', $type)) : (app()->getLocale() === 'en' ? 'Other Source' : 'Sumber Prospek'),
         };
     }
 
-    /** Label dasar hukum perolehan sumber prospek. */
+    /** Label dasar hukum perolehan sumber prospek (UU PDP). */
     public function legalBasisLabel(): string
     {
         $basis = (string) ($this->legal_basis ?? $this->attributes['dasar_hukum'] ?? '');
 
         return match ($basis) {
-            'consent' => app()->getLocale() === 'en' ? 'Explicit Consent' : 'Persetujuan Eksplisit',
-            'legitimate_interest' => app()->getLocale() === 'en' ? 'Legitimate Interest' : 'Kepentingan Sah (Legitimate Interest)',
-            'contract' => app()->getLocale() === 'en' ? 'Contractual Necessity' : 'Pelaksanaan Kontrak',
+            'public_business_data', 'public_data' => app()->getLocale() === 'en' ? 'Open Official Business Directory' : 'Data Terbuka Direktori Bisnis Resmi',
+            'legitimate_interest' => app()->getLocale() === 'en' ? 'Legitimate Business Interest' : 'Kepentingan Bisnis Sah (Legitimate Interest)',
+            'consent', 'opt_in' => app()->getLocale() === 'en' ? 'Explicit Contact Consent' : 'Persetujuan Eksplisit Kontak (Consent)',
+            'contract' => app()->getLocale() === 'en' ? 'Pre-contract / Cooperation Offer' : 'Pra-Kontrak / Penawaran Kerjasama',
             'legal_obligation' => app()->getLocale() === 'en' ? 'Legal Obligation' : 'Kewajiban Hukum',
             'public_interest' => app()->getLocale() === 'en' ? 'Public Interest' : 'Kepentingan Publik',
-            default => ucfirst(str_replace('_', ' ', $basis ?: (app()->getLocale() === 'en' ? 'Unspecified' : 'Tidak Ditentukan'))),
+            default => $basis ? ucwords(str_replace('_', ' ', $basis)) : (app()->getLocale() === 'en' ? 'Unspecified' : 'Tidak Ditentukan'),
         };
     }
 

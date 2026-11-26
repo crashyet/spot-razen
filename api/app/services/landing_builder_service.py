@@ -2,6 +2,7 @@ import json
 import logging
 import re
 from typing import Dict, Any, List
+from fastapi import HTTPException, status
 from app.schemas.landing_draft import LandingDraftRequest, LandingDraftResponse
 from app.services.llm_service import llm_service
 
@@ -67,7 +68,6 @@ class LandingBuilderService:
         ]
 
         # Panggil LLM dengan perlindungan anggaran harian
-        ai_success = False
         parsed_data = {}
         try:
             res = await llm_service.generate_completion(
@@ -79,17 +79,19 @@ class LandingBuilderService:
             )
             raw_content = res.get("content", "")
             json_match = re.search(r"\{[\s\S]*\}", raw_content)
-            if json_match:
-                parsed_data = json.loads(json_match.group(0), strict=False)
-                if parsed_data.get("judul") and parsed_data.get("tajuk_utama"):
-                    ai_success = True
+            if not json_match:
+                raise ValueError("Model AI tidak menghasilkan keluaran format JSON yang valid.")
+            parsed_data = json.loads(json_match.group(0), strict=False)
+            if not parsed_data.get("judul") or not parsed_data.get("tajuk_utama"):
+                raise ValueError("Format JSON dari AI tidak memuat kolom 'judul' atau 'tajuk_utama'.")
+        except HTTPException:
+            raise
         except Exception as e:
-            logger.warning(f"AI Landing Builder LLM call failed, fallback used: {e}")
-            ai_success = False
-
-        # Jika AI gagal atau tidak menghasilkan JSON valid, gunakan fallback deterministik
-        if not ai_success:
-            parsed_data = self._generate_deterministic_draft(req)
+            logger.error(f"AI Landing Builder LLM call failed: {e}", exc_info=True)
+            raise HTTPException(
+                status_code=status.HTTP_502_BAD_GATEWAY,
+                detail=f"Gagal menghasilkan draf landing page dengan AI: {str(e)}"
+            )
 
         # Rakit susunan blok lengkap LP-02
         blocks = self._assemble_lp02_blocks(req, parsed_data)
@@ -110,7 +112,7 @@ class LandingBuilderService:
 
         return LandingDraftResponse(
             success=True,
-            source="ai" if ai_success else "fallback",
+            source="ai",
             judul=parsed_data.get("judul", f"Landing Page {product}"),
             tajuk_utama=parsed_data.get("tajuk_utama", f"Solusi Terpadu {product} bersama {brand}"),
             manfaat=manfaat_list,
@@ -119,35 +121,6 @@ class LandingBuilderService:
             susunan_blok=blocks,
             compliance_notes=compliance_notes
         )
-
-    def _generate_deterministic_draft(self, req: LandingDraftRequest) -> Dict[str, Any]:
-        """Menghasilkan draf deterministik berbasis data profil murni (Fallback Cerdas)."""
-        brand = req.brand_name.strip()
-        product = req.product_name.strip()
-        desc = req.description or f"Layanan terintegrasi dan berkualitas tinggi dari {brand}."
-
-        manfaat = [
-            f"Kualitas terjamin dengan standar operasional profesional dari {brand}",
-            f"Didukung tim ahli berdedikasi dan responsif melayani wilayah {req.service_area or 'nasional'}",
-            f"Transparansi biaya dan ketentuan resmi tanpa biaya tersembunyi",
-            f"Solusi dirancang tepat sasaran untuk kebutuhan {req.target_market or 'pelanggan'}"
-        ]
-
-        faqs = req.existing_faqs if req.existing_faqs else [
-            {"pertanyaan": f"Bagaimana cara memesan layanan {product}?", "jawaban": f"Pilih varian paket yang Anda butuhkan di halaman ini dan klik tombol pesan untuk diproses oleh tim {brand}."},
-            {"pertanyaan": f"Apakah layanan mencakup wilayah {req.service_area or 'kami'}?", "jawaban": f"Ya, {product} melayani wilayah {req.service_area or 'seluruh Indonesia'} sesuai ketentuan resmi."},
-            {"pertanyaan": "Bagaimana skema pembayaran yang berlaku?", "jawaban": "Kami mendukung berbagai metode pembayaran resmi termasuk transfer bank, virtual account, dan QRIS."}
-        ]
-
-        return {
-            "judul": f"Landing Page Resmi {product} - {brand}",
-            "tajuk_utama": f"Solusi Andal {product} untuk Hasil Maksimal",
-            "hero_deskripsi": desc,
-            "manfaat": manfaat,
-            "item_faq": faqs,
-            "ajakan_bertindak": "Pesan Sekarang & Konsultasi Gratis",
-            "cta_catatan": "Layanan resmi terverifikasi. Tim kami siap mendampingi kebutuhan Anda."
-        }
 
     def _assemble_lp02_blocks(self, req: LandingDraftRequest, data: Dict[str, Any]) -> List[Dict[str, Any]]:
         """Menyusun 8 blok standar LP-02 dengan keterikatan data resmi."""

@@ -19,14 +19,14 @@ help:
 	@echo "================================================================="
 	@echo " 🚀 SPOT-RAZEN (Razen Smart Service) - Development Commands"
 	@echo "================================================================="
-	@echo "  make dev (atau make run)      - Jalankan AI (:8001) & WA Gateway (:8002) bersamaan"
+	@echo "  make dev (atau make run)      - Jalankan AI (:8991) & WA Gateway (:8992) bersamaan"
 	@echo "                                  (Laravel sudah otomatis aktif di Nginx :8990)"
 	@echo "  make dev-services             - Alias untuk menjalankan AI + WA"
 	@echo "  make dev-all                  - Jalankan semua service termasuk Artisan & Vite dev"
 	@echo ""
 	@echo " Perintah Individual Service:"
-	@echo "  make dev-api                  - Jalankan FastAPI AI service saja (:8001)"
-	@echo "  make dev-wa                   - Jalankan WhatsApp Gateway saja (:8002)"
+	@echo "  make dev-api                  - Jalankan FastAPI AI service saja (:8991)"
+	@echo "  make dev-wa                   - Jalankan WhatsApp Gateway saja (:8992)"
 	@echo "  make dev-fullstack            - Jalankan Laravel via php artisan serve (:8000)"
 	@echo "  make dev-vite                 - Jalankan Vite dev server saja (:5173)"
 	@echo ""
@@ -133,9 +133,12 @@ test: test-fullstack test-api
 # --- Hentikan Port Nyangkut ---
 
 stop:
-	@echo "Menghentikan proses di port 8000, 8001, 8002, dan 5173..."
+	@echo "Menghentikan proses di port 8000, 8001, 8002, 5173, 8990, 8991, 8992..."
 	@fuser -k 8000/tcp 2>/dev/null || true
 	@fuser -k 8001/tcp 2>/dev/null || true
 	@fuser -k 8002/tcp 2>/dev/null || true
 	@fuser -k 5173/tcp 2>/dev/null || true
+	@fuser -k 8990/tcp 2>/dev/null || true
+	@fuser -k 8991/tcp 2>/dev/null || true
+	@fuser -k 8992/tcp 2>/dev/null || true
 	@echo "Selesai."

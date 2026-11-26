@@ -70,10 +70,14 @@ class LandingPageSpeedService
     /** Menyimpan hasil pengukuran kecepatan ke tabel riwayat (LP-10). */
     protected function simpanLaporanHasil(MarketingTemplate $template, string $targetUrl, array $metrics): LandingPageSpeedReport
     {
-        $waktuLcp = (float) ($metrics['waktu_lcp'] ?? 1.85);
-        $waktuFcp = (float) ($metrics['waktu_fcp'] ?? 0.85);
-        $waktuTtfb = (float) ($metrics['waktu_ttfb'] ?? 150.0);
-        $ukuranKb = (float) ($metrics['total_ukuran_kb'] ?? 120.0);
+        if (! isset($metrics['waktu_lcp'])) {
+            throw new \DomainException('Pengukuran performa gagal: Nilai metrik LCP tidak terdeteksi dari hasil browser.');
+        }
+
+        $waktuLcp = (float) $metrics['waktu_lcp'];
+        $waktuFcp = (float) ($metrics['waktu_fcp'] ?? 0.0);
+        $waktuTtfb = (float) ($metrics['waktu_ttfb'] ?? 0.0);
+        $ukuranKb = (float) ($metrics['total_ukuran_kb'] ?? 0.0);
 
         $apakahLolos = $waktuLcp < self::AMBANG_BATAS_LCP;
         $skor = $metrics['skor_kecepatan'] ?? $this->hitungSkorPerforma($waktuLcp, $waktuFcp, $ukuranKb);

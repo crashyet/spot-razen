@@ -43,7 +43,7 @@
                     class="w-full h-10 px-3 rounded-lg border border-[#CBD5E1] bg-white text-xs sm:text-sm text-[#0F172A] focus:border-[#1D2F8C] focus:ring-1 focus:ring-[#1D2F8C] focus:outline-none cursor-pointer"
                 >
                     @foreach ($providers as $prov)
-                        <option value="{{ $prov['identifier'] ?? ($prov['id'] ?? '') }}">{{ $prov['display_name'] }}</option>
+                        <option value="{{ $prov['identifier'] ?? ($prov['id'] ?? '') }}" {{ ($prov['identifier'] ?? '') === 'serper' ? 'selected' : '' }}>{{ $prov['display_name'] }}</option>
                     @endforeach
                 </select>
             </div>

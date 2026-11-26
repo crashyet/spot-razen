@@ -1,6 +1,7 @@
 import json
 import re
 import logging
+from fastapi import HTTPException, status
 from app.services.llm_service import llm_service
 from app.schemas.proposal import (
     ProposalSynthesizeRequest, ProposalSynthesizeResponse
@@ -52,7 +53,7 @@ class ProposalEngine:
         content = llm_res.get("content", "")
         token_usage = llm_res.get("token_usage")
 
-        # Try parsing JSON
+        # Parsing JSON
         try:
             match = re.search(r'\{.*\}', content, re.DOTALL)
             if match:
@@ -68,28 +69,14 @@ class ProposalEngine:
                     call_to_action=data.get("call_to_action", "Hubungi perwakilan konsultan kami untuk implementasi."),
                     token_usage=token_usage
                 )
-        except Exception:
-            pass
-
-        # Fallback structured proposal
-        return ProposalSynthesizeResponse(
-            status="SUCCESS",
-            proposal_title=f"Proposal Penawaran Kerjasama {req.product_name} - {req.lead_name}",
-            executive_summary=f"Dokumen ini merangkum rekomendasi solusi {req.product_name} dari {req.brand_name} yang disesuaikan untuk mendukung target operasional {req.lead_name}.",
-            problem_statement=f"Berdasarkan analisis kebutuhan, {req.lead_name} menghadapi tantangan dalam: " + (", ".join(req.pain_points) if req.pain_points else "optimalisasi proses kerja."),
-            proposed_solution=f"Kami mengusulkan implementasi paket '{req.selected_variant_name}' yang memberikan kepastian mutu, keandalan, dan efisiensi waktu.",
-            deliverables=[
-                f"Penyediaan unit/layanan paket {req.selected_variant_name}",
-                "Dukungan teknis dan konsultasi berkala",
-                "Laporan transparansi operasional"
-            ],
-            implementation_steps=[
-                "1. Konfirmasi spesifikasi & penandatanganan kesepakatan",
-                "2. Mobilisasi sumber daya dan onboarding",
-                "3. Serah terima dan pemantauan performa"
-            ],
-            call_to_action="Silakan hubungi account manager kami untuk konfirmasi jadwal pelaksanaan.",
-            token_usage=token_usage
-        )
+            raise ValueError("Keluaran LLM tidak memuat dokumen JSON yang valid.")
+        except HTTPException:
+            raise
+        except Exception as e:
+            logger.error("Gagal menyusun proposal AI: %s", str(e), exc_info=True)
+            raise HTTPException(
+                status_code=status.HTTP_502_BAD_GATEWAY,
+                detail=f"Gagal menyusun proposal otomatis: Model AI tidak menghasilkan keluaran proposal terstruktur yang valid ({str(e)})."
+            )
 
 proposal_engine = ProposalEngine()
