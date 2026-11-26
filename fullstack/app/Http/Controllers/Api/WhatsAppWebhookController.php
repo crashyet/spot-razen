@@ -49,7 +49,19 @@ class WhatsAppWebhookController extends Controller
         }
 
         // Ekstrak dan normalisasi nomor telepon
-        $rawNumber = explode('@', $senderJid)[0];
+        $senderPhone = $messageData['senderPhone'] ?? null;
+        if (!$senderPhone && str_ends_with($senderJid, '@lid')) {
+            $lidNum = explode('@', $senderJid)[0];
+            $sessionFile = base_path('../wa-service/sessions/' . $instance . '/lid-mapping-' . $lidNum . '_reverse.json');
+            if (file_exists($sessionFile)) {
+                $decoded = json_decode(file_get_contents($sessionFile), true);
+                if (!empty($decoded)) {
+                    $senderPhone = $decoded;
+                }
+            }
+        }
+
+        $rawNumber = $senderPhone ?: explode('@', $senderJid)[0];
         $normalizedPhone = ContactNormalizer::normalizePhone($rawNumber);
 
         // Cari atau buat data Brand default
@@ -254,6 +266,7 @@ class WhatsAppWebhookController extends Controller
                     'is_reply' => true,
                     'is_template' => true,
                     'instance' => $instance,
+                    'target_jid' => $senderJid,
                     'sender_name' => 'Sistem Pemesanan SPOT',
                 ]);
             }
@@ -341,6 +354,7 @@ class WhatsAppWebhookController extends Controller
             $outboundGateway->kirimPesan($lead, 'whatsapp', $handoverMessage, [
                 'is_reply' => true,
                 'instance' => $instance,
+                'target_jid' => $senderJid,
                 'sender_name' => 'Razen AI Bot (Eskalasi)',
             ]);
 
@@ -418,6 +432,7 @@ class WhatsAppWebhookController extends Controller
             $outboundGateway->kirimPesan($lead, 'whatsapp', $bookingReply, [
                 'is_reply' => true,
                 'instance' => $instance,
+                'target_jid' => $senderJid,
                 'sender_name' => 'Razen AI Bot (Jadwal)',
             ]);
 
@@ -446,6 +461,7 @@ class WhatsAppWebhookController extends Controller
         $outboundGateway->kirimPesan($lead, 'whatsapp', $replyText, [
             'is_reply' => true,
             'instance' => $instance,
+            'target_jid' => $senderJid,
             'sender_name' => 'Razen AI Bot',
         ]);
 

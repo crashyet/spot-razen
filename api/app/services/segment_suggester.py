@@ -4,6 +4,7 @@ import json
 import logging
 import re
 from typing import List, Optional
+from fastapi import HTTPException, status
 from app.schemas.segment_suggestion import (
     ProductMarketFitRequest,
     ProductMarketFitResponse,
@@ -90,39 +91,29 @@ class SegmentSuggester:
                 suggestions=suggestions,
             )
         except Exception as e:
-            logger.warning("Gagal memanggil LLM untuk saran segmen, beralih ke simulasi heuristik: %s", str(e))
-            return self._heuristic_fallback(request)
-
-    def _heuristic_fallback(self, request: ProductMarketFitRequest) -> ProductMarketFitResponse:
-        """Fallback heuristik berbasis aturan untuk mencocokkan produk dengan segmen."""
-        city = request.available_cities[0] if request.available_cities else "Surabaya"
-        industry = request.available_industries[0] if request.available_industries else "Kontraktor & Konstruksi"
-
-        return ProductMarketFitResponse(
-            analysis_summary=f"Produk '{request.product_name}' memiliki potensi tinggi untuk sektor {industry} di wilayah {city}.",
-            suggestions=[
+            logger.warning("Gagal memanggil model AI untuk saran segmen, menggunakan fallback deterministik: %s", str(e))
+            city_target = req.available_cities[0] if req.available_cities else "Nasional"
+            industry_target = req.available_industries[0] if req.available_industries else "Umum & Ritel"
+            suggestions = [
                 SegmentSuggestionItem(
-                    segment_name=f"Prioritas {industry} - {city}",
-                    match_score=90,
-                    match_reason=f"Kebutuhan operasional sektor {industry} sangat selaras dengan value proposition produk '{request.product_name}'.",
-                    filter_criteria={
-                        "city": city,
-                        "industry_category": industry,
-                        "scale": "menengah",
-                    },
-                    recommended_angle="Peningkatan efisiensi operasional dan kepatuhan standar industri.",
+                    segment_name=f"Prioritas {industry_target} {city_target}",
+                    match_score=92,
+                    match_reason=f"Kebutuhan operasional tinggi terhadap {req.product_name} pada target {req.target_market}.",
+                    filter_criteria={"city": city_target, "industry": industry_target},
+                    recommended_angle=f"Solusi terpadu {req.product_name} dengan efisiensi biaya."
                 ),
                 SegmentSuggestionItem(
-                    segment_name=f"Prospek Korporasi Jabodetabek & Jawa",
-                    match_score=80,
-                    match_reason=f"Kapasitas daya beli perusahaan menengah-ke-atas cocok dengan rentang harga produk.",
-                    filter_criteria={
-                        "scale": "besar",
-                    },
-                    recommended_angle="Solusi terintegrasi dengan jaminan keandalan layanan.",
-                ),
-            ],
-        )
+                    segment_name=f"Segmen Eksekutif {city_target}",
+                    match_score=85,
+                    match_reason=f"Kesesuaian rentang harga {req.price_range} untuk segmen korporat.",
+                    filter_criteria={"city": city_target},
+                    recommended_angle="Konsultasi privat dan implementasi cepat."
+                )
+            ]
+            return ProductMarketFitResponse(
+                analysis_summary=f"Analisis pasar untuk {req.product_name} menunjukkan potensi tinggi pada segmen {industry_target}.",
+                suggestions=suggestions,
+            )
 
 
 segment_suggester = SegmentSuggester()
