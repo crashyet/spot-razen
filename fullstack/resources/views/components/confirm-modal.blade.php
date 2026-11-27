@@ -1,7 +1,7 @@
 {{-- Modal konfirmasi aksi penting dengan latar belakang blur --}}
 <div
     id="app-confirm-modal"
-    class="app-modal fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs text-left"
+    class="app-modal fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs text-left overflow-y-auto"
     role="dialog"
     aria-modal="true"
     aria-labelledby="confirm-modal-title"

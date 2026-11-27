@@ -1,6 +1,6 @@
 {{-- Filter Pencarian dan Penyaringan Interaksi Komunikasi --}}
 <div class="bg-white border border-[#E2E8F0] rounded-2xl p-4 sm:p-5 mb-6 shadow-xs">
-    <form method="GET" action="{{ route('staf_cs_sales.komunikasi.index') }}" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
+    <form method="GET" action="{{ route('staf_cs_sales.komunikasi.index') }}" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_auto] gap-3 sm:gap-4 items-end">
         {{-- Pencarian Kata Kunci --}}
         <div>
             <label for="search" class="block text-xs font-semibold text-[#0F172A] mb-1.5">{{ __('dashboard.search') }}</label>
@@ -11,7 +11,7 @@
                     id="search"
                     value="{{ request('search') }}"
                     placeholder="{{ __('dashboard.search_placeholder') }}"
-                    class="w-full text-xs sm:text-sm pl-9 pr-3 py-2 rounded-xl border border-[#E2E8F0] placeholder:text-[#94A3B8] focus:outline-none focus:ring-2 focus:ring-slate-100 focus:border-[#94A3B8]"
+                    class="w-full h-10 text-xs sm:text-sm pl-9 pr-3 py-2 rounded-xl border border-[#CBD5E1] bg-white text-[#0F172A] placeholder:text-[#94A3B8] focus:outline-none focus:border-[#1D2F8C] focus:ring-1 focus:ring-[#1D2F8C] transition-colors"
                 >
                 <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[#94A3B8]">
                     <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -72,11 +72,11 @@
             />
         </div>
 
-        {{-- Tombol Aksi Filter --}}
-        <div class="flex items-end gap-2">
+        {{-- Tombol Aksi Filter & Reset --}}
+        <div class="flex items-center gap-2 shrink-0">
             <button
                 type="submit"
-                class="h-10 w-10 flex items-center justify-center rounded-xl bg-[#1D2F8C] text-white hover:bg-[#152369] transition-colors shadow-xs shrink-0 cursor-pointer"
+                class="h-10 w-10 flex items-center justify-center rounded-xl bg-[#1D2F8C] text-white hover:bg-[#152369] transition-colors shadow-xs shrink-0 cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#1D2F8C] focus:ring-offset-1"
                 aria-label="{{ __('dashboard.filter') }}"
                 title="{{ __('dashboard.filter') }}"
             >
@@ -86,9 +86,8 @@
             </button>
             <x-button-reset
                 :href="route('staf_cs_sales.komunikasi.index')"
-                title="{{ __('dashboard.reset_filter') }}"
-                label="{{ __('dashboard.reset_filter') }}"
-                class="rounded-xl"
+                title="{{ __('dashboard.reset_filter')"
+                label="{{ __('dashboard.reset_filter')"
             />
         </div>
     </form>

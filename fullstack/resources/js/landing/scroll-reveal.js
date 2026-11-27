@@ -27,26 +27,34 @@ export function initScrollReveal() {
     // Pelacakan arah scroll: 'down' (turun) atau 'up' (naik)
     let lastScrollY = window.scrollY || window.pageYOffset;
     let scrollDirection = 'down';
+    let wasNearTop = lastScrollY <= 20;
+    let ticking = false;
 
-    const updateScrollDirection = () => {
+    const handleScrollUpdate = () => {
         const currentScrollY = window.scrollY || window.pageYOffset;
         const delta = currentScrollY - lastScrollY;
+        const isNearTop = currentScrollY <= 20;
 
-        // Jika kembali mendekati Hero / puncak halaman (scrollY <= 20)
-        if (currentScrollY <= 20) {
+        // Reset elemen hanya satu kali saat transisi kembali ke puncak halaman
+        if (isNearTop) {
             scrollDirection = 'down';
+            if (!wasNearTop) {
+                wasNearTop = true;
+                const windowHeight = window.innerHeight || document.documentElement.clientHeight;
+                revealItems.forEach((item) => {
+                    const r = item.getBoundingClientRect();
+                    if (r.top >= windowHeight) {
+                        item.removeAttribute('data-revealed');
+                        item.removeAttribute('data-instant');
+                        item.style.removeProperty('--reveal-delay');
+                    }
+                });
+            }
             lastScrollY = currentScrollY;
-            const windowHeight = window.innerHeight || document.documentElement.clientHeight;
-            revealItems.forEach((item) => {
-                const r = item.getBoundingClientRect();
-                if (r.top >= windowHeight) {
-                    item.removeAttribute('data-revealed');
-                    item.removeAttribute('data-instant');
-                    item.style.removeProperty('--reveal-delay');
-                }
-            });
             return;
         }
+
+        wasNearTop = false;
 
         // Toleransi 2px untuk menghindari jitter subpixel
         if (Math.abs(delta) >= 2) {
@@ -55,7 +63,15 @@ export function initScrollReveal() {
         }
     };
 
-    window.addEventListener('scroll', updateScrollDirection, { passive: true });
+    window.addEventListener('scroll', () => {
+        if (!ticking) {
+            window.requestAnimationFrame(() => {
+                handleScrollUpdate();
+                ticking = false;
+            });
+            ticking = true;
+        }
+    }, { passive: true });
 
     let staggerCounter = 0;
     let timerReset = null;

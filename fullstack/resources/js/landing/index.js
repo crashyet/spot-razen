@@ -17,16 +17,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // 2. Kontrol Header Scroll Transparan ke Blur Solid
     const siteHeader = document.getElementById('site-header');
+    let isHeaderScrolled = false;
     const updateHeaderScroll = () => {
         if (!siteHeader) return;
-        if (window.scrollY > 20) {
-            siteHeader.classList.add('is-scrolled');
-        } else {
-            siteHeader.classList.remove('is-scrolled');
+        const scrolled = (window.scrollY || window.pageYOffset) > 20;
+        if (scrolled !== isHeaderScrolled) {
+            isHeaderScrolled = scrolled;
+            siteHeader.classList.toggle('is-scrolled', scrolled);
         }
     };
-    window.addEventListener('scroll', updateHeaderScroll, { passive: true });
-    updateHeaderScroll();
 
     // 3. Navigasi Menu Mobile
     const mobileMenuButton = document.getElementById('mobile-menu-button');
@@ -174,8 +173,26 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         };
 
-        window.addEventListener('scroll', updateNavActiveSection, { passive: true });
+        let navTicking = false;
+        const onLandingScroll = () => {
+            if (!navTicking) {
+                window.requestAnimationFrame(() => {
+                    updateHeaderScroll();
+                    updateNavActiveSection();
+                    navTicking = false;
+                });
+                navTicking = true;
+            }
+        };
+
+        window.addEventListener('scroll', onLandingScroll, { passive: true });
+        updateHeaderScroll();
         updateNavActiveSection();
+    } else if (siteHeader) {
+        window.addEventListener('scroll', () => {
+            window.requestAnimationFrame(updateHeaderScroll);
+        }, { passive: true });
+        updateHeaderScroll();
     }
 
     // 6. Katalog Filter Kategori: Auto-Submit & Penyesuaian Lebar Ringkas

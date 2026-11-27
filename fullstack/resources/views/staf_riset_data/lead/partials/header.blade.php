@@ -15,12 +15,13 @@
         >
             {{ __('modules.research.search_google_places') }}
         </a>
-        <a
-            href="{{ route('staf_riset_data.lead.import.create') }}"
-            class="w-fit inline-flex items-center justify-center px-3.5 py-2 rounded-xl bg-[#EAF0FF] text-[#1D2F8C] text-xs sm:text-sm font-semibold hover:bg-[#d5e2ff] transition-colors shadow-2xs whitespace-nowrap"
+        <button
+            type="button"
+            data-modal-open="modal-impor-berkas"
+            class="w-fit inline-flex items-center justify-center px-3.5 py-2 rounded-xl bg-[#EAF0FF] text-[#1D2F8C] text-xs sm:text-sm font-semibold hover:bg-[#d5e2ff] transition-colors shadow-2xs whitespace-nowrap cursor-pointer"
         >
             {{ __('modules.research.import_file') }}
-        </a>
+        </button>
         <a
             href="{{ route('staf_riset_data.duplikat.index') }}"
             class="w-fit inline-flex items-center justify-center px-3.5 py-2 rounded-xl bg-[#EAF0FF] text-[#1D2F8C] text-xs sm:text-sm font-semibold hover:bg-[#d5e2ff] transition-colors shadow-2xs whitespace-nowrap"

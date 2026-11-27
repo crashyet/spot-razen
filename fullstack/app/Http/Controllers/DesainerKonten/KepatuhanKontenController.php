@@ -9,6 +9,7 @@ use App\Services\KepatuhanKontenService;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
@@ -31,26 +32,49 @@ class KepatuhanKontenController extends Controller
         $query = MarketingTemplate::with(['brand', 'creator'])
             ->whereIn('merek_id', $accessibleBrandIds);
 
+        if ($request->filled('q')) {
+            $keyword = '%' . strtolower($request->input('q')) . '%';
+            $query->where(function ($q) use ($keyword) {
+                $q->whereRaw('LOWER(judul) LIKE ?', [$keyword])
+                    ->orWhereRaw('LOWER(tajuk_utama) LIKE ?', [$keyword])
+                    ->orWhereRaw('LOWER(isi_konten) LIKE ?', [$keyword]);
+            });
+        }
+
         if ($request->filled('merek_id')) {
             $query->where('merek_id', $request->integer('merek_id'));
         }
 
-        if ($request->filled('status_kepatuhan')) {
-            $query->where('status_kepatuhan', $request->input('status_kepatuhan'));
+        $statusInput = $request->input('status_kepatuhan') ?? $request->input('status');
+        if (!empty($statusInput)) {
+            $mapped = match($statusInput) {
+                'passed', 'disetujui', 'lolos' => 'passed',
+                'flagged', 'perlu_revisi', 'pelanggaran' => 'flagged',
+                'exception_granted', 'pengecualian_disetujui', 'dispensasi' => 'exception_granted',
+                'pending', 'perlu_peninjauan', 'belum_diperiksa' => 'pending',
+                default => $statusInput,
+            };
+            $query->where('status_kepatuhan', $mapped);
         }
 
         $templates = $query->latest()->paginate(12)->withQueryString();
         $brands = $user->accessibleBrands()->get();
 
-        return view('desainer_konten.kepatuhan_konten.index', compact('templates', 'brands'));
+        $auditStatusMap = [];
+        foreach ($templates as $t) {
+            $auditStatusMap[$t->id] = $this->kepatuhanService->apakahAuditValid($t);
+        }
+
+        return view('desainer_konten.kepatuhan_konten.index', compact('templates', 'brands', 'auditStatusMap'));
     }
 
     /** Menampilkan hasil audit kepatuhan, temuan klaim, dan riwayat peninjauan. */
-    public function show(MarketingTemplate $template): View
+    public function show(Request $request, MarketingTemplate $template): View
     {
         $this->authorize('view', $template);
 
-        $hasilPemeriksaan = $this->kepatuhanService->periksa($template);
+        $paksaUlang = $request->boolean('recheck', false);
+        $hasilPemeriksaan = $this->kepatuhanService->periksa($template, $paksaUlang);
         $template->load(['brand', 'creator', 'complianceReviews.reviewer']);
 
         return view('desainer_konten.kepatuhan_konten.show', compact('template', 'hasilPemeriksaan'));
@@ -61,7 +85,7 @@ class KepatuhanKontenController extends Controller
     {
         $this->authorize('view', $template);
 
-        $hasil = $this->kepatuhanService->periksa($template);
+        $hasil = $this->kepatuhanService->periksa($template, true);
 
         $pesan = $hasil['apakah_lolos']
             ? 'Pemindaian selesai: Konten dinyatakan LOLOS aturan klaim.'
@@ -112,6 +136,8 @@ class KepatuhanKontenController extends Controller
 
         $user = $request->user();
         $tindakan = $validated['tindakan'];
+
+        Cache::forget($this->kepatuhanService->getCacheKey($template));
 
         if ($tindakan === 'grant_exception') {
             $this->authorize('grantException', $template);

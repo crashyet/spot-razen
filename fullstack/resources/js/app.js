@@ -11,6 +11,7 @@ import './manajer_pemasaran/kampanye-form.js';
 import './super_admin/tipe-produk-form.js';
 import './staf_cs_sales/proposal-form.js';
 import './staf_cs_sales/komunikasi.js';
+import './staf_cs_sales/inbox.js';
 import './desainer_konten/aset-merek.js';
 import './desainer_konten/kepatuhan-konten.js';
 import './desainer_konten/template-pemasaran.js';

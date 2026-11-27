@@ -149,7 +149,7 @@ class AdPolicyScanner
                 $penafianHilang[] = [
                     'bagian' => 'Legalitas Penyelenggara Umroh (Footer)',
                     'penafian' => 'Nomor Izin PPIU Kemenag RI',
-                    'sumber_aturan' => 'Regulasi Penyelenggaraan Umroh Kemenag RI (LP-08)',
+                    'sumber_aturan' => 'Regulasi Penyelenggaraan Umroh Kemenag RI',
                     'suggested_fix' => 'Cantumkan nomor SK izin operasional PPIU resmi Kemenag RI pada bagian penutup/footer.',
                 ];
                 $izinValid = false;

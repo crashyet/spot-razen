@@ -80,7 +80,7 @@
                             </td>
                             <td class="px-4 py-3">
                                 @if($t->status_kepatuhan === 'passed')
-                                    <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold bg-emerald-50 text-emerald-700">
+                                    <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
                                         Lolos Aturan
                                     </span>
                                 @elseif($t->status_kepatuhan === 'exception_granted')
@@ -88,11 +88,11 @@
                                         Dispensasi Sah
                                     </span>
                                 @elseif($t->status_kepatuhan === 'flagged')
-                                    <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold bg-red-50 text-red-700">
+                                    <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold bg-rose-50 text-rose-700 border border-rose-200">
                                         Klaim Bermasalah
                                     </span>
                                 @else
-                                    <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold bg-slate-100 text-slate-500">
+                                    <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold bg-slate-100 text-slate-500 border border-slate-200">
                                         Belum Diperiksa
                                     </span>
                                 @endif
@@ -107,7 +107,7 @@
                                     </a>
                                     <a
                                         href="{{ route('desainer_konten.template_pemasaran.preview', $t) }}"
-                                        class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition-colors"
+                                        class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-[#0F172A] bg-slate-100 hover:bg-slate-200 transition-colors"
                                         title="Pratinjau Desktop/Ponsel"
                                     >
                                         Pratinjau
@@ -115,7 +115,7 @@
                                     <button
                                         type="button"
                                         data-modal-open="modal-ubah-template-pemasaran-{{ $t->id }}"
-                                        class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition-colors cursor-pointer"
+                                        class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-[#0F172A] bg-slate-100 hover:bg-slate-200 transition-colors cursor-pointer"
                                     >
                                         Ubah
                                     </button>

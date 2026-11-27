@@ -21,6 +21,14 @@ class BalasanCepatController extends Controller
         $user = $request->user();
         $query = BalasanCepat::with(['brand', 'creator'])->accessibleBy($user)->latest();
 
+        if ($request->filled('search')) {
+            $search = trim($request->search);
+            $query->where(function ($q) use ($search) {
+                $q->where('judul', 'like', "%{$search}%")
+                  ->orWhere('isi_pesan', 'like', "%{$search}%");
+            });
+        }
+
         if ($request->filled('kategori')) {
             $query->where('kategori', $request->kategori);
         }

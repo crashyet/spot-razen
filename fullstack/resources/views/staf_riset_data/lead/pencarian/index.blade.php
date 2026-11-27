@@ -23,7 +23,7 @@
         </div>
         <a
             href="{{ route('staf_riset_data.lead.index') }}"
-            class="px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-[#EAF0FF] text-[#1D2F8C] hover:bg-[#d5e2ff] transition-colors self-start sm:self-auto"
+            class="inline-flex items-center justify-center h-9 px-4 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors shadow-xs whitespace-nowrap self-start sm:self-auto"
         >
             {{ __('leads.back') }}
         </a>

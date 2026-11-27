@@ -6,6 +6,7 @@ use App\Models\BrandAsset;
 use App\Models\MarketingTemplate;
 use App\Models\Product;
 use App\Services\Compliance\AdPolicyScanner;
+use Illuminate\Support\Facades\Cache;
 
 class KepatuhanKontenService
 {
@@ -17,9 +18,31 @@ class KepatuhanKontenService
         $this->scanner = $scanner ?: app(AdPolicyScanner::class);
     }
 
-    /** Menjalankan pemeriksaan kepatuhan konten pemasaran berdasarkan aturan MP-08, LP-08 & U09. */
-    public function periksa(MarketingTemplate $template): array
+    /** Mendapatkan kunci cache unik untuk laporan audit kepatuhan template. */
+    public function getCacheKey(MarketingTemplate $template): string
     {
+        return "kepatuhan_audit_{$template->id}_v{$template->versi}_" . $template->hitungHashKonten();
+    }
+
+    /** Memeriksa apakah template telah memiliki hasil audit kepatuhan yang tersimpan dan valid. */
+    public function apakahAuditValid(MarketingTemplate $template): bool
+    {
+        return Cache::has($this->getCacheKey($template));
+    }
+
+    /** Menjalankan pemeriksaan kepatuhan konten pemasaran berdasarkan aturan MP-08, LP-08 & U09. */
+    public function periksa(MarketingTemplate $template, bool $paksaUlang = false): array
+    {
+        $cacheKey = $this->getCacheKey($template);
+
+        if (! $paksaUlang && Cache::has($cacheKey)) {
+            $cached = Cache::get($cacheKey);
+            if (is_array($cached)) {
+                $cached['tervalidasi_dari_cache'] = true;
+                return $cached;
+            }
+        }
+
         $product = $template->product ?? ($template->produk_id ? Product::find($template->produk_id) : null);
         $tipeProdukId = $product?->tipe_produk_id;
 
@@ -140,7 +163,7 @@ class KepatuhanKontenService
             ]);
         }
 
-        return [
+        $hasil = [
             'apakah_lolos' => $apakahLolos,
             'status' => $apakahLolos ? 'PASSED' : 'FLAGGED',
             'frasa_terlarang_ditemukan' => $frasaTerlarangDitemukan,
@@ -153,7 +176,12 @@ class KepatuhanKontenService
             'isu_ai' => $aiIssues,
             'saran_revisi_ai' => $saranRevisiAi,
             'bagian_konten' => $bagianKonten,
+            'tervalidasi_dari_cache' => false,
         ];
+
+        Cache::put($cacheKey, $hasil, now()->addDays(7));
+
+        return $hasil;
     }
 
     /** Menjalankan audit kepatuhan teks secara instan (digunakan oleh form AJAX / editor draf) (MP-08, LP-08). */

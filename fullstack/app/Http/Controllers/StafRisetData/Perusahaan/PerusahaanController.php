@@ -27,8 +27,28 @@ class PerusahaanController extends Controller
             ->withCount('leads')
             ->whereIn('merek_id', $brandIds);
 
-        if ($request->filled('brand_id') && in_array((int) $request->brand_id, $brandIds->toArray())) {
+        if ($request->filled('brand_id') && in_array((int) $request->brand_id, $brandIds->toArray(), true)) {
             $query->where('merek_id', (int) $request->brand_id);
+        }
+
+        if ($request->filled('category')) {
+            $query->where('kategori_industri', trim((string) $request->category));
+        }
+
+        if ($request->filled('scale')) {
+            $scaleVal = trim((string) $request->scale);
+            $matchScales = match ($scaleVal) {
+                'micro' => ['micro', 'mikro'],
+                'small' => ['small', 'kecil'],
+                'medium' => ['medium', 'menengah'],
+                'enterprise' => ['enterprise', 'besar', 'large'],
+                default => [$scaleVal],
+            };
+            $query->whereIn('skala', $matchScales);
+        }
+
+        if ($request->filled('city')) {
+            $query->where('kota', trim((string) $request->city));
         }
 
         if ($request->filled('search')) {
@@ -43,7 +63,28 @@ class PerusahaanController extends Controller
         $businesses = $query->latest()->paginate(10)->withQueryString();
         $brands = Brand::whereIn('id', $brandIds)->orderBy('nama')->get();
 
-        return view('staf_riset_data.perusahaan.index', compact('businesses', 'brands'));
+        $categories = LeadBusiness::whereIn('merek_id', $brandIds)
+            ->whereNotNull('kategori_industri')
+            ->where('kategori_industri', '!=', '')
+            ->distinct()
+            ->orderBy('kategori_industri')
+            ->pluck('kategori_industri');
+
+        $cities = LeadBusiness::whereIn('merek_id', $brandIds)
+            ->whereNotNull('kota')
+            ->where('kota', '!=', '')
+            ->distinct()
+            ->orderBy('kota')
+            ->pluck('kota');
+
+        $scales = [
+            'micro' => 'Mikro',
+            'small' => 'Kecil',
+            'medium' => 'Menengah',
+            'enterprise' => 'Besar / Korporasi',
+        ];
+
+        return view('staf_riset_data.perusahaan.index', compact('businesses', 'brands', 'categories', 'cities', 'scales'));
     }
 
     /** Menampilkan form tambah perusahaan (dialihkan ke modal pada indeks). */

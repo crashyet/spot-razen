@@ -14,14 +14,14 @@
 
         {{-- Pemilihan Lead Prospek --}}
         <div>
-            <label for="lead_id" class="block text-xs font-semibold text-[#0F172A] mb-1">
+            <label for="lead_id" class="block text-xs font-semibold text-[#0F172A] mb-1.5">
                 Pilih Prospek Lead <span class="text-rose-500">*</span>
             </label>
             @if (isset($selectedLead) && $selectedLead)
-                <div class="p-3 bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl flex items-center justify-between">
+                <div class="p-3 bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl flex items-center justify-between">
                     <div>
                         <div class="font-bold text-xs sm:text-sm text-[#0F172A]">{{ $selectedLead->name }}</div>
-                        <div class="text-xs text-[#64748B]">Brand: {{ $selectedLead->brand->name ?? '—' }} | {{ $selectedLead->business ? $selectedLead->business->name : 'Individu' }}</div>
+                        <div class="text-xs text-[#64748B] mt-0.5">Brand: {{ $selectedLead->brand->name ?? '—' }} | {{ $selectedLead->business ? $selectedLead->business->name : 'Individu' }}</div>
                     </div>
                     <input type="hidden" name="lead_id" value="{{ $selectedLead->id }}">
                 </div>
@@ -30,7 +30,7 @@
                     id="lead_id"
                     name="lead_id"
                     required
-                    class="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl text-[#0F172A] focus:outline-hidden focus:border-[#1D2F8C] focus:bg-white transition-colors"
+                    class="w-full h-10 px-3.5 text-xs sm:text-sm bg-white border border-[#CBD5E1] rounded-xl text-[#0F172A] focus:outline-none focus:border-[#1D2F8C] focus:ring-1 focus:ring-[#1D2F8C] transition-colors cursor-pointer"
                 >
                     <option value="">-- Pilih Prospek Lead --</option>
                     @foreach ($leads ?? [] as $l)
@@ -44,14 +44,14 @@
 
         {{-- Pemilihan Template Riset --}}
         <div>
-            <label for="template_id" class="block text-xs font-semibold text-[#0F172A] mb-1">
+            <label for="template_id" class="block text-xs font-semibold text-[#0F172A] mb-1.5">
                 Template Kuesioner Riset <span class="text-rose-500">*</span>
             </label>
             <select
                 id="template_id"
                 name="template_id"
                 required
-                class="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl text-[#0F172A] focus:outline-hidden focus:border-[#1D2F8C] focus:bg-white transition-colors"
+                class="w-full h-10 px-3.5 text-xs sm:text-sm bg-white border border-[#CBD5E1] rounded-xl text-[#0F172A] focus:outline-none focus:border-[#1D2F8C] focus:ring-1 focus:ring-[#1D2F8C] transition-colors cursor-pointer"
             >
                 <option value="">-- Pilih Template Riset --</option>
                 @foreach ($templates ?? [] as $tpl)
@@ -64,7 +64,7 @@
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-                <label for="title" class="block text-xs font-semibold text-[#0F172A] mb-1">
+                <label for="title" class="block text-xs font-semibold text-[#0F172A] mb-1.5">
                     Judul Dokumen Riset <span class="text-rose-500">*</span>
                 </label>
                 <input
@@ -74,11 +74,11 @@
                     value="{{ old('title') }}"
                     required
                     placeholder="Contoh: Analisis Kebutuhan Solusi PT Alpha"
-                    class="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl text-[#0F172A] focus:outline-hidden focus:border-[#1D2F8C] focus:bg-white transition-colors"
+                    class="w-full h-10 px-3.5 text-xs sm:text-sm bg-white border border-[#CBD5E1] rounded-xl text-[#0F172A] placeholder:text-[#94A3B8] focus:outline-none focus:border-[#1D2F8C] focus:ring-1 focus:ring-[#1D2F8C] transition-colors"
                 >
             </div>
             <div>
-                <label for="research_date" class="block text-xs font-semibold text-[#0F172A] mb-1">
+                <label for="research_date" class="block text-xs font-semibold text-[#0F172A] mb-1.5">
                     Tanggal Riset <span class="text-rose-500">*</span>
                 </label>
                 <input
@@ -87,13 +87,13 @@
                     name="research_date"
                     value="{{ old('research_date', date('Y-m-d')) }}"
                     required
-                    class="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl text-[#0F172A] focus:outline-hidden focus:border-[#1D2F8C] focus:bg-white transition-colors"
+                    class="w-full h-10 px-3.5 text-xs sm:text-sm bg-white border border-[#CBD5E1] rounded-xl text-[#0F172A] focus:outline-none focus:border-[#1D2F8C] focus:ring-1 focus:ring-[#1D2F8C] transition-colors"
                 >
             </div>
         </div>
 
         <div>
-            <label for="executive_summary" class="block text-xs font-semibold text-[#0F172A] mb-1">
+            <label for="executive_summary" class="block text-xs font-semibold text-[#0F172A] mb-1.5">
                 Ringkasan Eksekutif Awal (Opsional)
             </label>
             <textarea
@@ -101,23 +101,36 @@
                 name="executive_summary"
                 rows="2"
                 placeholder="Gambaran umum profil dan latar belakang riset..."
-                class="w-full px-3.5 py-2 text-xs sm:text-sm bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl text-[#0F172A] focus:outline-hidden focus:border-[#1D2F8C] focus:bg-white transition-colors"
+                class="w-full p-3 text-xs sm:text-sm bg-white border border-[#CBD5E1] rounded-xl text-[#0F172A] placeholder:text-[#94A3B8] focus:outline-none focus:border-[#1D2F8C] focus:ring-1 focus:ring-[#1D2F8C] transition-colors"
             >{{ old('executive_summary') }}</textarea>
         </div>
 
-        <div class="flex items-center justify-end gap-3 pt-3 border-t border-[#E2E8F0]">
+        <div>
+            <label for="notes" class="block text-xs font-semibold text-[#0F172A] mb-1.5">
+                Catatan Internal (Opsional)
+            </label>
+            <textarea
+                id="notes"
+                name="notes"
+                rows="2"
+                placeholder="Catatan tambahan untuk tim analisis..."
+                class="w-full p-3 text-xs sm:text-sm bg-white border border-[#CBD5E1] rounded-xl text-[#0F172A] placeholder:text-[#94A3B8] focus:outline-none focus:border-[#1D2F8C] focus:ring-1 focus:ring-[#1D2F8C] transition-colors"
+            >{{ old('notes') }}</textarea>
+        </div>
+
+        <div class="flex items-center justify-end gap-2.5 pt-4 border-t border-[#E2E8F0] mt-4">
             <button
                 type="button"
                 data-modal-close="modal-tambah-riset"
-                class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-[#1D2F8C] bg-[#EAF0FF] hover:bg-[#D6E4FF] transition-colors cursor-pointer"
+                class="h-9 px-4 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 transition-colors shadow-xs cursor-pointer"
             >
                 {{ __('dashboard.cancel') }}
             </button>
             <button
                 type="submit"
-                class="px-5 py-2 bg-[#1D2F8C] hover:bg-[#17266F] text-white text-xs sm:text-sm font-semibold rounded-xl shadow-xs transition-colors cursor-pointer"
+                class="h-9 px-5 bg-[#1D2F8C] hover:bg-[#17266F] text-white text-xs sm:text-sm font-semibold rounded-xl shadow-xs transition-colors cursor-pointer inline-flex items-center gap-1.5"
             >
-                {{ __('dashboard.save') }}
+                <span>{{ __('dashboard.save') }}</span>
             </button>
         </div>
     </form>

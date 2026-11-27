@@ -14,9 +14,28 @@
                 <span class="text-base font-bold text-[#1D2F8C]">{{ $template->brand->nama ?? 'Razen Smart Service' }}</span>
             @endif
         </div>
-        <a href="{{ route('landing') }}" class="text-xs text-slate-500 hover:text-slate-900 font-medium transition-colors">
-            Kembali ke Beranda
-        </a>
+
+        @php
+            $isAuthorizedStaff = auth()->check() && (
+                auth()->user()->hasRole('desainer_konten') ||
+                auth()->user()->hasRole('super_admin') ||
+                (method_exists(auth()->user(), 'can') && auth()->user()->can('view', $template))
+            );
+            $fromDetail = request('from') === 'detail';
+        @endphp
+
+        @if ($isAuthorizedStaff && $fromDetail)
+            <a
+                href="{{ route('desainer_konten.template_pemasaran.show', $template) }}"
+                class="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1D2F8C] hover:text-[#152369] transition-colors"
+            >
+                Kembali ke Detail Template
+            </a>
+        @else
+            <a href="{{ route('landing') }}" class="text-xs text-slate-500 hover:text-slate-900 font-medium transition-colors">
+                Kembali ke Beranda
+            </a>
+        @endif
     </header>
 
     {{-- Hero Section Template --}}

@@ -1,4 +1,4 @@
-{{-- Modal Generator Draf Landing Page Otomatis AI (LP-01) --}}
+{{-- Modal Generator Draf Landing Page Otomatis AI --}}
 @php
     $brandOptions = $brands->pluck('nama', 'id')->all();
     $presetOptions = [];
@@ -9,7 +9,7 @@
 
 <x-modal
     id="modal-buat-template-ai"
-    title="Buat Draf Landing Page Otomatis dengan AI (LP-01)"
+    title="Buat Draf Landing Page Otomatis dengan AI"
     description="Pilih merek, produk, dan preset tipe produk. AI akan menyusun draf judul, manfaat, FAQ, ajakan bertindak, serta susunan blok resmi tanpa coding."
     size="2xl"
     :autoOpen="request('action') === 'ai_create' || ($errors->any() && old('_action') === 'ai_draft')"
@@ -135,7 +135,7 @@
             <button
                 type="submit"
                 id="btn-submit-ai-generator"
-                class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 transition-colors shadow-xs cursor-pointer"
+                class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-white bg-[#1D2F8C] hover:bg-[#152369] transition-colors shadow-xs cursor-pointer"
             >
                 <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>

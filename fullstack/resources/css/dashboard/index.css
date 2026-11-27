@@ -1,3 +1,35 @@
+/* ==========================================================================
+   OPTIMASI SCROLLING NATIVE & OVERSCROLL DASHBOARD RAZENFLOW
+   1. Mempertahankan momentum scrolling native hardware trackpad MacBook (100% mulus).
+   2. Menghilangkan scroll stutter/jumping dengan tidak membatasi overscroll vertikal pada tabel horizontal.
+   3. Mengunci overscroll hanya pada root viewport (html) untuk mencegah efek rubber-band berlebihan.
+   ========================================================================== */
+
+/* Viewport Root Dashboard: Kembalikan momentum scrolling native hardware trackpad MacBook.
+   Biarkan overscroll bernilai auto agar kurva deselerasi momentum inersia alami tidak terputus
+   atau tersentak saat mencapai batas atas/bawah halaman */
+html:has(#dashboard-sidebar),
+body:has(#dashboard-sidebar) {
+    overscroll-behavior-y: auto;
+    overscroll-behavior-x: auto;
+}
+
+/* Tabel dengan scroll horizontal: HANYA batasi axis-X agar geser tabel tidak memicu back-navigation browser,
+   tetapi biarkan axis-Y bebas agar scroll halaman ke atas/bawah tidak tersendat saat mouse berada di atas tabel */
+.overflow-x-auto {
+    overscroll-behavior-x: contain;
+}
+
+/* Container independen dengan scrolling vertikal internal (Sidebar navigation, Modal dialog, Dropdown listbox):
+   Gunakan contain pada axis-Y agar scrolling di dalam modal/sidebar tidak merambat menggerakkan halaman utama */
+#dashboard-sidebar .sidebar-scroll-container,
+.app-modal .overflow-y-auto,
+[role="dialog"] .overflow-y-auto,
+.custom-select-dropdown {
+    overscroll-behavior-y: contain;
+    -webkit-overflow-scrolling: touch;
+}
+
 :root {
     --sidebar-width-expanded: 256px;
     --sidebar-width-collapsed: 70px;
@@ -11,7 +43,7 @@
         max-width: var(--sidebar-width-expanded) !important;
         transition: width 0.25s cubic-bezier(0.4, 0, 0.2, 1), min-width 0.25s cubic-bezier(0.4, 0, 0.2, 1);
         will-change: width;
-        overflow-x: hidden !important;
+        overflow: clip !important;
     }
 
     /* Dimensi ketat mode collapsed tanpa memicu scroll horizontal (68-72px) */
@@ -19,7 +51,7 @@
         width: var(--sidebar-width-collapsed) !important;
         min-width: var(--sidebar-width-collapsed) !important;
         max-width: var(--sidebar-width-collapsed) !important;
-        overflow-x: hidden !important;
+        overflow: clip !important;
     }
 
     /* Container gulir vertikal bebas dari horizontal overflow */

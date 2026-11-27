@@ -25,7 +25,7 @@
 {{-- Komponen modal dialog terpadu dengan latar belakang blur --}}
 <div
     id="{{ $id }}"
-    class="app-modal fixed inset-0 z-50 {{ $shouldAutoOpen ? 'flex' : 'hidden' }} items-center justify-center p-3 sm:p-4 md:p-6 bg-slate-900/40 backdrop-blur-xs text-left"
+    class="app-modal fixed inset-0 z-50 {{ $shouldAutoOpen ? 'flex' : 'hidden' }} items-center justify-center p-3 sm:p-4 md:p-6 bg-slate-900/40 backdrop-blur-xs text-left overflow-y-auto"
     role="dialog"
     aria-modal="true"
     aria-labelledby="{{ $id }}-title"
@@ -34,13 +34,13 @@
     @if ($shouldAutoOpen) data-auto-open="true" @endif
 >
     {{-- Kartu dialog modal di tengah layar --}}
-    <div class="relative w-full {{ $sizeClasses }} bg-white rounded-2xl border border-[#E2E8F0] shadow-xl flex flex-col max-h-[90dvh] overflow-hidden my-auto transform transition-all duration-200">
+    <div class="relative w-full {{ $sizeClasses }} bg-white rounded-2xl border border-[#E2E8F0] shadow-xl flex flex-col max-h-[85vh] sm:max-h-[90vh] overflow-hidden my-auto transform transition-all duration-200">
         
         {{-- Header modal tetap di atas --}}
         <div class="flex items-start justify-between gap-3 px-5 py-4 border-b border-[#E2E8F0] bg-white shrink-0">
             <div>
                 <h3 id="{{ $id }}-title" class="text-base sm:text-lg font-bold text-[#0F172A] tracking-tight">
-                    {{ $title }}
+                    {{ html_entity_decode($title, ENT_QUOTES, 'UTF-8') }}
                 </h3>
                 @if ($description)
                     <p class="text-xs text-[#64748B] mt-0.5 leading-relaxed">
@@ -68,7 +68,7 @@
 
         {{-- Footer aksi modal opsional --}}
         @if (isset($footer))
-            <div class="flex items-center justify-end gap-2.5 px-5 py-3.5 border-t border-[#E2E8F0] bg-[#F8FAFC] shrink-0">
+            <div class="flex items-center justify-end gap-2.5 px-5 py-3.5 border-t border-[#E2E8F0] bg-white shrink-0">
                 {{ $footer }}
             </div>
         @endif

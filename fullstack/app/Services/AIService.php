@@ -85,9 +85,9 @@ class AIService
     }
 
     /** Menjalankan audit kepatuhan konten & klaim terlarang via FastAPI Compliance Engine (MP-08, LP-08). */
-    public function auditCompliance(array $payload): array
+    public function auditCompliance(array $payload, int $timeout = 4): array
     {
-        return $this->postApi('api/v1/ai/compliance/audit', $payload, 15);
+        return $this->postApi('api/v1/ai/compliance/audit', $payload, $timeout);
     }
 
     /** Mengambil status pemakaian dan kuota anggaran harian LLM (RS-07, DB-06). */

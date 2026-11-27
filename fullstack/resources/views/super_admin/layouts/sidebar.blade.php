@@ -1,7 +1,7 @@
 {{-- Sidebar Khusus Super Admin dengan Accordion Bertingkat --}}
 <aside
     id="dashboard-sidebar"
-    class="sidebar fixed inset-y-0 left-0 z-40 w-64 bg-white border-r border-[#E2E8F0] flex flex-col transition-all duration-200 ease-in-out -translate-x-full lg:translate-x-0 lg:static lg:inset-auto lg:h-screen lg:sticky lg:top-0 lg:z-10 overflow-x-hidden"
+    class="sidebar fixed inset-y-0 left-0 z-40 w-64 bg-white border-r border-[#E2E8F0] flex flex-col transition-all duration-200 ease-in-out -translate-x-full lg:translate-x-0 lg:static lg:inset-auto lg:h-screen lg:sticky lg:top-0 lg:z-10 overflow-clip"
     aria-label="{{ __('dashboard.role.super_admin') }}"
 >
     {{-- Header Sidebar: Identitas & Tombol Toggle Desktop / Tutup Mobile --}}

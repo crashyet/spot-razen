@@ -158,3 +158,15 @@
         </form>
     </x-modal>
 @endif
+
+{{-- Modal Impor Berkas Prospek --}}
+@if (isset($brands))
+    <x-modal
+        id="modal-impor-berkas"
+        title="{{ __('leads.import_title') }}"
+        description="{{ __('leads.import_subtitle') }}"
+        size="2xl"
+    >
+        @include('staf_riset_data.lead.partials.import-modal-content')
+    </x-modal>
+@endif

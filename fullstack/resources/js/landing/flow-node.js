@@ -1,10 +1,9 @@
 // RazenFlow Connected Flow Node — Motion Path Zigzag & Scroll-Synced Engine
 export function initFlowNode() {
-    const mainContainer = document.getElementById('landing-main');
-    const heroSection = document.getElementById('hero'), trackContainer = document.getElementById('flow-node-track-container');
-    const path = document.getElementById('flow-node-path'), activePath = document.getElementById('flow-node-active-path');
-    const activeMask = document.getElementById('flow-node-active-mask'), nodeElement = document.getElementById('flow-node-element');
-    const propeller = document.getElementById('flow-node-propeller');
+    const mainContainer = document.getElementById('landing-main'), heroSection = document.getElementById('hero');
+    const trackContainer = document.getElementById('flow-node-track-container'), path = document.getElementById('flow-node-path');
+    const activePath = document.getElementById('flow-node-active-path'), activeMask = document.getElementById('flow-node-active-mask');
+    const nodeElement = document.getElementById('flow-node-element'), propeller = document.getElementById('flow-node-propeller');
     const dotsGroup = document.getElementById('flow-node-dots-group'), markersGroup = document.getElementById('flow-node-turn-markers');
 
     if (!mainContainer || !heroSection || !trackContainer || !path || !nodeElement) return;
@@ -22,6 +21,8 @@ export function initFlowNode() {
     let flowOffset = 0, flowVelocity = 40, baseFlowVelocity = 40, baseDegreesPerSecond = 300;
     let currentAngle = 0, currentSpeedMultiplier = 1.0, lastTime = null;
     let lastScrollY = window.pageYOffset || document.documentElement.scrollTop, currentS = 0;
+    let cachedHeroHeight = 600, cachedMainWidth = 1200, cachedDocScroll = 5000;
+    let cachedFooterHeight = 380, cachedFooterCenterY = 5200, cachedFooterTransStart = 4800;
 
     function setupDots(count) {
         if (!dotsGroup) return;
@@ -91,8 +92,7 @@ export function initFlowNode() {
             circle.setAttribute('r', isEnd ? '4' : '3'); circle.setAttribute('fill', '#cbd5e1');
             circle.setAttribute('stroke', '#ffffff'); circle.setAttribute('stroke-width', isEnd ? '1.5' : '1');
             circle.setAttribute('class', 'transition-colors duration-200');
-            markersGroup.appendChild(circle);
-            turnMarkers.push({ el: circle, dist: getLengthAtY(pt.y), isEnd });
+            markersGroup.appendChild(circle); turnMarkers.push({ el: circle, dist: getLengthAtY(pt.y), isEnd });
         });
     }
 
@@ -124,7 +124,6 @@ export function initFlowNode() {
             let tentangCardsBottom = 0, produkContentBottom = 0, faqContentBottom = 0;
             document.querySelectorAll('#tentang .skyshi-card').forEach(c => { tentangCardsBottom = Math.max(tentangCardsBottom, c.getBoundingClientRect().bottom + window.scrollY - trackTop); });
             const produkH = document.querySelector('#produk > div:first-child'), produkHeaderTop = produkH ? Math.round(produkH.getBoundingClientRect().top + window.scrollY - trackTop) : 730;
-
             document.querySelectorAll('#produk .sticky-step-card').forEach(c => { produkContentBottom = Math.max(produkContentBottom, c.getBoundingClientRect().bottom + window.scrollY - trackTop); });
             const produkBtn = document.querySelector('#produk a[href*="semua-produk"]') || document.querySelector('#produk .justify-center a');
             if (produkBtn) produkContentBottom = Math.max(produkContentBottom, produkBtn.getBoundingClientRect().bottom + window.scrollY - trackTop);
@@ -152,11 +151,9 @@ export function initFlowNode() {
                 { fromX: leftX, toX: rightX, startY: Math.round(mitraContentBottom > 0 ? mitraContentBottom + 36 : 4410), endY: Math.round(faqHeaderTop - 36), scrollSpan: 180 },
                 { fromX: rightX, toX: leftX, startY: Math.round(faqContentBottom > 0 ? faqContentBottom + 10 : 5167), endY: Math.round(ctaTop - 75), scrollSpan: 220 }
             ];
-
             d = `M ${leftX} ${yStart} `; markerPoints.push({ x: leftX, y: yStart });
             activeTransitions.forEach(tr => {
-                const dy = tr.endY - tr.startY;
-                const cp1Y = Math.round(tr.startY + dy * 0.35), cp2Y = Math.round(tr.endY - dy * 0.35);
+                const dy = tr.endY - tr.startY, cp1Y = Math.round(tr.startY + dy * 0.35), cp2Y = Math.round(tr.endY - dy * 0.35);
                 d += `L ${tr.fromX} ${tr.startY} C ${tr.fromX} ${cp1Y}, ${tr.toX} ${cp2Y}, ${tr.toX} ${tr.endY} `;
                 markerPoints.push({ x: tr.fromX, y: tr.startY }, { x: tr.toX, y: tr.endY });
             });
@@ -177,6 +174,17 @@ export function initFlowNode() {
         buildLookupTable();
         setupDots(Math.max(16, Math.ceil(pathLength / dotSpacing) + 2));
         setupMarkers(markerPoints);
+
+        // Cache layout dimensions untuk renderFrame agar terbebas dari forced synchronous reflow
+        cachedHeroHeight = heroSection.offsetHeight || 600;
+        cachedMainWidth = mainContainer.offsetWidth || window.innerWidth;
+        cachedDocScroll = Math.max(1, (document.documentElement.scrollHeight || document.body.scrollHeight) - (window.innerHeight || 800));
+        const footerEl = document.getElementById('footer');
+        if (footerEl) {
+            cachedFooterHeight = footerEl.offsetHeight || 380;
+            cachedFooterCenterY = trackTop + footerEl.offsetTop + Math.min(cachedFooterHeight * 0.45, 170);
+            cachedFooterTransStart = cachedDocScroll - Math.min(cachedFooterHeight * 0.75, 260);
+        }
     }
 
     function renderFrame(now) {
@@ -199,8 +207,8 @@ export function initFlowNode() {
         currentAngle = (currentAngle + baseDegreesPerSecond * currentSpeedMultiplier * dt) % 360;
         if (propeller) propeller.setAttribute('transform', `rotate(${currentAngle.toFixed(2)} 18 18)`);
 
-        const heroHeight = heroSection.offsetHeight || 600, mainWidth = mainContainer.offsetWidth || window.innerWidth;
-        const viewportHeight = window.innerHeight, maxDocScroll = Math.max(1, (document.documentElement.scrollHeight || document.body.scrollHeight) - viewportHeight);
+        const heroHeight = cachedHeroHeight, mainWidth = cachedMainWidth;
+        const viewportHeight = window.innerHeight, maxDocScroll = cachedDocScroll;
         const isMobile = mainWidth < 810, t = now * 0.001;
 
         const heroCenterX = mainWidth * 0.5, heroCenterY = heroHeight * 0.48;
@@ -231,21 +239,16 @@ export function initFlowNode() {
             const pathOrHeroX = (1 - heroBlend) * heroFlightX + heroBlend * pathWorldX;
             const pathOrHeroY = (1 - heroBlend) * heroFlightY + heroBlend * pathWorldY;
 
-            const footer = document.getElementById('footer');
-            if (footer) {
-                const footerHeight = footer.offsetHeight || 380;
-                const footerCenterY = trackTop + footer.offsetTop + Math.min(footerHeight * 0.45, 170);
-                const rxF = isMobile ? mainWidth * 0.32 : Math.min(mainWidth * 0.38, 480), ryF = Math.min(footerHeight * 0.20, 55);
+            if (cachedFooterCenterY) {
+                const rxF = isMobile ? mainWidth * 0.32 : Math.min(mainWidth * 0.38, 480), ryF = Math.min(cachedFooterHeight * 0.20, 55);
                 const footerFlightX = heroCenterX + Math.sin(t * 0.55) * rxF + Math.sin(t * 1.35) * (rxF * 0.16);
-                const footerFlightY = footerCenterY + Math.cos(t * 0.45) * ryF + Math.cos(t * 1.15) * (ryF * 0.20);
-                const footerTransStart = maxDocScroll - Math.min(footerHeight * 0.75, 260);
-                const rawFooterBlend = Math.max(0, Math.min(1, (scrollY - footerTransStart) / (maxDocScroll - footerTransStart)));
+                const footerFlightY = cachedFooterCenterY + Math.cos(t * 0.45) * ryF + Math.cos(t * 1.15) * (ryF * 0.20);
+                const rawFooterBlend = Math.max(0, Math.min(1, (scrollY - cachedFooterTransStart) / (maxDocScroll - cachedFooterTransStart)));
                 footerBlend = rawFooterBlend * rawFooterBlend * (3 - 2 * rawFooterBlend);
                 targetX = (1 - footerBlend) * pathOrHeroX + footerBlend * footerFlightX;
                 targetY = (1 - footerBlend) * pathOrHeroY + footerBlend * footerFlightY;
             } else {
-                targetX = pathOrHeroX;
-                targetY = pathOrHeroY;
+                targetX = pathOrHeroX; targetY = pathOrHeroY;
             }
 
             if (activeMask) activeMask.style.strokeDashoffset = `${Math.max(0, pathLength - ((footerBlend > 0.01) ? pathLength : (heroBlend > 0.05 ? currentS : 0)))}`;
@@ -287,7 +290,6 @@ export function initFlowNode() {
 
     updatePathDimensions();
     window.requestAnimationFrame(renderFrame);
-
     if (typeof ResizeObserver !== 'undefined') {
         const ro = new ResizeObserver(() => updatePathDimensions());
         ro.observe(trackContainer);

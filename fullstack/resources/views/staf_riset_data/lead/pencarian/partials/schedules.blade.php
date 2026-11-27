@@ -1,6 +1,6 @@
 {{-- Manajemen Pencarian Terjadwal --}}
 <div class="bg-white rounded-xl border border-[#E2E8F0] p-5 sm:p-6 shadow-xs">
-    <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
         <div>
             <h3 class="text-sm sm:text-base font-bold text-[#0F172A] flex items-center gap-2">
                 <svg class="h-4 w-4 sm:h-5 sm:w-5 text-[#1D2F8C]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -16,9 +16,9 @@
         <button
             type="button"
             data-modal-open="modal-tambah-jadwal"
-            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#EAF0FF] text-[#1D2F8C] text-xs font-semibold hover:bg-[#d5e2ff] transition-colors border border-[#CBD5E1]/60 shadow-xs cursor-pointer"
+            class="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-xl bg-[#EAF0FF] text-[#1D2F8C] text-xs font-semibold hover:bg-[#d5e2ff] transition-colors border border-blue-200 shadow-2xs cursor-pointer whitespace-nowrap self-start sm:self-auto"
         >
-            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
             </svg>
             <span>{{ __('leads.btn_add_schedule') }}</span>
@@ -100,8 +100,8 @@
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="7" class="p-4 text-center text-xs text-[#64748B]">
-                            Belum ada jadwal pencarian berulang. Klik tombol <b>+ Tambah Jadwal</b> di atas untuk menambahkan jadwal.
+                        <td colspan="7" class="py-5 px-4 text-center text-xs text-[#64748B]">
+                            Belum ada jadwal pencarian berulang. Klik tombol <b>Tambah Jadwal</b> di atas untuk membuat jadwal baru.
                         </td>
                     </tr>
                 @endforelse

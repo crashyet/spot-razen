@@ -27,7 +27,7 @@
             <button
                 type="button"
                 data-modal-open="modal-ubah-lead-detail"
-                class="px-3 py-1.5 rounded-lg bg-white border border-[#CBD5E1] text-[#0F172A] text-xs font-semibold hover:bg-slate-50 transition-colors shadow-xs cursor-pointer flex items-center gap-1.5"
+                class="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors shadow-xs cursor-pointer"
             >
                 <svg class="w-3.5 h-3.5 text-[#64748B]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
@@ -37,14 +37,17 @@
             <button
                 type="button"
                 data-modal-open="modal-catat-izin"
-                class="px-3 py-1.5 rounded-lg bg-[#1D2F8C] text-white text-xs font-semibold hover:bg-[#17266F] transition-colors shadow-xs cursor-pointer flex items-center gap-1.5"
+                class="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-xl bg-[#1D2F8C] text-white text-xs font-semibold hover:bg-[#17266F] transition-colors shadow-xs cursor-pointer"
             >
                 <svg class="w-3.5 h-3.5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
                 </svg>
                 <span>{{ __('leads.record_consent_status') }}</span>
             </button>
-            <a href="{{ route('staf_riset_data.lead.index') }}" class="px-3 py-1.5 rounded-lg bg-[#EAF0FF] text-xs font-semibold text-[#1D2F8C] hover:bg-[#d5e2ff] transition-colors">
+            <a
+                href="{{ route('staf_riset_data.lead.index') }}"
+                class="inline-flex items-center justify-center h-9 px-4 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors shadow-xs whitespace-nowrap"
+            >
                 {{ __('leads.back') }}
             </a>
         </div>
