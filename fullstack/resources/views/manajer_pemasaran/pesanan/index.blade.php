@@ -161,7 +161,7 @@
                 <tbody class="divide-y divide-slate-100">
                     @forelse($pesananList as $order)
                         <tr class="hover:bg-slate-50/60 transition-colors">
-                            <td class="py-3 px-4 font-mono font-bold text-[#1D2F8C]">
+                            <td class="py-3 px-4 font-mono font-bold text-[#1D2F8C] whitespace-nowrap">
                                 <a href="{{ route('manajer_pemasaran.pesanan.show', $order) }}" class="hover:underline">
                                     {{ $order->nomor_pesanan }}
                                 </a>
@@ -171,7 +171,7 @@
                                 {{ $order->lead?->nama ?? ($order->metadata['pemesan_snapshot']['nama'] ?? '-') }}
                                 <span class="text-[11px] text-slate-500 block">{{ $order->lead?->telepon ?? '-' }}</span>
                             </td>
-                            <td class="py-3 px-4 text-slate-700">
+                            <td class="py-3 px-4 text-slate-700 min-w-[220px]">
                                 <div class="font-semibold text-slate-900">{{ $order->product?->nama ?? 'Produk Dihapus' }}</div>
                                 <span class="text-[11px] text-slate-500">{{ $order->variant?->nama ? "Varian: {$order->variant->nama}" : '' }} (x{{ $order->jumlah }})</span>
                             </td>

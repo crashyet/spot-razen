@@ -263,3 +263,8 @@ select option:not([value=""]) {
     width: 100cqw;
     padding-inline: 1rem;
 }
+
+/* Judul kolom tabel geser tetap satu baris agar rapi di layar sempit */
+.overflow-x-auto th {
+    white-space: nowrap;
+}
