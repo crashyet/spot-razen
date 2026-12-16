@@ -4,6 +4,7 @@ namespace App\Observers;
 
 use App\Jobs\KirimKonversiIklanJob;
 use App\Models\Lead;
+use App\Services\PipelineService;
 
 class LeadObserver
 {
@@ -26,6 +27,8 @@ class LeadObserver
         if (!empty($lead->gclid)) {
             KirimKonversiIklanJob::dispatch($lead, 'Lead', 0.0);
         }
+
+        app(PipelineService::class)->pastikanKartuProspek($lead); // Kartu pipeline dibuat saat prospek tertaut produk
     }
 
     /**
@@ -34,6 +37,10 @@ class LeadObserver
      */
     public function updated(Lead $lead): void
     {
+        if ($lead->wasChanged('produk_id')) {
+            app(PipelineService::class)->pastikanKartuProspek($lead);
+        }
+
         if ($lead->wasChanged('status') && !empty($lead->gclid)) {
             $newStatus = strtolower($lead->status);
 

@@ -92,7 +92,7 @@ class WhatsAppWebhookController extends Controller
         }
 
         // Auto-Stop Drip Sequence saat ada interaksi pesan masuk dari pelanggan (BC-05)
-        $isOptOut = in_array(strtoupper(trim($text)), ['STOP', 'BERHENTI', 'UNSUBSCRIBE', 'BLOKIR']);
+        $isOptOut = app(\App\Services\OptOutService::class)->adalahPermintaanBerhenti($text);
         app(\App\Services\DripService::class)->hentikanDrip($lead, $isOptOut ? 'stopped_opt_out' : 'stopped_replied');
 
         // Pelacakan Respon Uji A/B Broadcast (BC-10)
@@ -189,6 +189,13 @@ class WhatsAppWebhookController extends Controller
             'sentimen_prospek' => 'neutral',
             'apakah_selesai' => true,
         ]);
+
+        // Permintaan berhenti: cabut izin, blokir, konfirmasi, tanpa balasan bot (BC-07)
+        if ($isOptOut) {
+            app(\App\Services\OptOutService::class)->prosesBerhentiWhatsApp($lead, $text, $instance);
+
+            return response()->json(['status' => 'opted_out']);
+        }
 
         // Cek apakah pesan mengarah ke pembelian atau pembuatan pembayaran
         $wantsToBuy = preg_match('/(beli|pesan|order|bayar|checkout|invoice|booking|pembayaran|tagihan|ambil|buatkan|proses)/i', $text);

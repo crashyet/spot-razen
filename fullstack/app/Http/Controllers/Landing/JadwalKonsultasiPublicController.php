@@ -9,6 +9,7 @@ use App\Models\Product;
 use App\Models\ProspectInteraction;
 use App\Models\User;
 use App\Services\OutboundGateway;
+use App\Services\PersetujuanPublikService;
 use App\Support\ContactNormalizer;
 use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
@@ -23,7 +24,7 @@ class JadwalKonsultasiPublicController extends Controller
     {
         $validated = $request->validate([
             'nama' => ['required', 'string', 'max:100'],
-            'telepon' => ['required', 'string', 'max:25'],
+            'telepon' => ['required', 'string', 'max:25', new \App\Rules\NomorWhatsappIndonesia()],
             'email' => ['nullable', 'email', 'max:100'],
             'tipe_layanan' => ['required', 'in:konsultasi,demo,survei,test_drive'],
             'tanggal_jadwal' => ['required', 'date', 'after_or_equal:today'],
@@ -81,6 +82,9 @@ class JadwalKonsultasiPublicController extends Controller
                 'sumber' => 'landing_page_schedule',
             ]);
         }
+
+        // AK-03: Catat bukti persetujuan PDP yang dicentang pemesan jadwal
+        app(PersetujuanPublikService::class)->catat($lead, $request->fullUrl(), "booking jadwal {$product->nama}");
 
         // Tentukan staf penanggung jawab (round-robin / pertama tersedia)
         $stafCS = User::whereHas('brands', fn ($q) => $q->where('merek.id', $merekId))

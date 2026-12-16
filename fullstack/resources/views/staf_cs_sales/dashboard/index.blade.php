@@ -1,6 +1,6 @@
 @extends('layouts.dashboard')
 
-@section('title', 'Dashboard Staf CS & Sales - Smart Service')
+@section('title', 'Dashboard Staf CS & Sales - RazenFlow')
 @section('header-title', 'Dashboard Staf CS & Sales')
 
 @section('content')
@@ -183,7 +183,7 @@
                             </div>
                             <div class="text-[11px] text-slate-500 mt-0.5 truncate">
                                 Prospek: <span class="font-medium text-slate-800">{{ $prop->lead?->nama ?? '—' }}</span>
-                                • Nilai: <span class="font-semibold text-slate-900">Rp {{ number_format($prop->total_anggaran ?? $prop->total_amount ?? 0, 0, ',', '.') }}</span>
+                                • Nilai: <span class="font-semibold text-slate-900">Rp {{ number_format((float) $prop->final_offered_value, 0, ',', '.') }}</span>
                             </div>
                             <div class="mt-1">
                                 <span class="inline-flex items-center px-1.5 py-0.2 rounded text-[10px] font-medium bg-blue-50 text-[#1D2F8C] border border-blue-200">
@@ -192,7 +192,7 @@
                             </div>
                         </div>
                         <a
-                            href="{{ route('staf_cs_sales.proposal.show', $prop->id) }}"
+                            href="{{ route('staf_cs_sales.proposal.show', $prop) }}"
                             class="px-2.5 py-1 text-xs font-medium rounded-lg bg-[#EAF0FF] text-[#1D2F8C] hover:bg-[#d5e2ff] transition-colors shrink-0"
                         >
                             Detail

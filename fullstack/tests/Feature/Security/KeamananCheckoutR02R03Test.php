@@ -75,6 +75,7 @@ class KeamananCheckoutR02R03Test extends TestCase
             'nama' => 'Pelanggan Sah',
             'telepon' => '081211112222',
             'email' => 'sah@example.com',
+            'persetujuan_pdp' => '1',
             'varian_produk_id' => $env['variantA1']->id,
         ]);
 
@@ -102,6 +103,7 @@ class KeamananCheckoutR02R03Test extends TestCase
             'nama' => 'Pelanggan Cross',
             'telepon' => '081299998888',
             'email' => 'cross@example.com',
+            'persetujuan_pdp' => '1',
             'varian_produk_id' => $env['variantA1']->id,
         ]);
 
@@ -117,6 +119,7 @@ class KeamananCheckoutR02R03Test extends TestCase
             'nama' => 'Penyerang Brand',
             'telepon' => '081200001111',
             'email' => 'attacker@example.com',
+            'persetujuan_pdp' => '1',
             'varian_produk_id' => $env['variantB1']->id,
         ]);
 
@@ -134,6 +137,7 @@ class KeamananCheckoutR02R03Test extends TestCase
             'nama' => 'Coba Pesan Nonaktif',
             'telepon' => '081277778888',
             'email' => 'paused@example.com',
+            'persetujuan_pdp' => '1',
             'varian_produk_id' => $env['variantA1']->id,
         ]);
 
@@ -151,6 +155,7 @@ class KeamananCheckoutR02R03Test extends TestCase
             'nama' => 'Coba Kuota Nol',
             'telepon' => '081255556666',
             'email' => 'habis@example.com',
+            'persetujuan_pdp' => '1',
             'varian_produk_id' => $env['variantA1']->id,
         ]);
 
@@ -165,6 +170,7 @@ class KeamananCheckoutR02R03Test extends TestCase
             'nama' => 'Manipulator Harga',
             'telepon' => '081244443333',
             'email' => 'harga@example.com',
+            'persetujuan_pdp' => '1',
             'varian_produk_id' => $env['variantA1']->id,
             'total_harga' => 1000,
             'harga' => 0,
@@ -186,6 +192,7 @@ class KeamananCheckoutR02R03Test extends TestCase
             'nama' => 'Pembeli Pertama',
             'telepon' => '081211110001',
             'email' => 'p1@example.com',
+            'persetujuan_pdp' => '1',
             'varian_produk_id' => $var->id,
         ]);
         $res1->assertRedirect();
@@ -195,6 +202,7 @@ class KeamananCheckoutR02R03Test extends TestCase
             'nama' => 'Pembeli Kedua',
             'telepon' => '081211110002',
             'email' => 'p2@example.com',
+            'persetujuan_pdp' => '1',
             'varian_produk_id' => $var->id,
         ]);
         $res2->assertSessionHasErrors('varian_produk_id');
@@ -217,6 +225,7 @@ class KeamananCheckoutR02R03Test extends TestCase
             'nama' => 'Hacker Coba Ubah',
             'telepon' => '081299990000',
             'email' => 'palsu@example.com',
+            'persetujuan_pdp' => '1',
             'varian_produk_id' => $env['variantA1']->id,
         ]);
 
@@ -245,6 +254,7 @@ class KeamananCheckoutR02R03Test extends TestCase
             'nama' => 'Pelanggan Beta',
             'telepon' => '081233334444',
             'email' => 'beta@example.com',
+            'persetujuan_pdp' => '1',
             'varian_produk_id' => $env['variantB1']->id,
         ]);
 

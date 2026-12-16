@@ -1,6 +1,6 @@
 @extends('layouts.dashboard')
 
-@section('title', 'Laporan Kinerja Staf CS & Sales - Smart Service')
+@section('title', 'Laporan Kinerja Staf CS & Sales - RazenFlow')
 @section('header-title', 'Laporan Kinerja CS & Sales')
 
 @section('content')

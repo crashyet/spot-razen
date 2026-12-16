@@ -57,7 +57,7 @@ class SegmenController extends Controller
     /** Menampilkan form tambah segmen (dialihkan ke modal pada indeks). */
     public function create(Request $request): RedirectResponse
     {
-        return redirect()->route('staf_riset_data.segmen.index', ['action' => 'create']);
+        return redirect()->route($this->indexRoute($request), ['action' => 'create']);
     }
 
     /** Menyimpan konfigurasi segmen baru. */
@@ -143,7 +143,7 @@ class SegmenController extends Controller
     {
         $this->authorize('update', $segmen);
 
-        return redirect()->route('staf_riset_data.segmen.index', ['action' => 'edit', 'edit_id' => $segmen->id]);
+        return redirect()->route($this->indexRoute($request), ['action' => 'edit', 'edit_id' => $segmen->id]);
     }
 
     /** Memperbarui konfigurasi segmen prospek. */
@@ -281,5 +281,13 @@ class SegmenController extends Controller
             'Content-Type' => 'text/csv; charset=UTF-8',
             'Content-Disposition' => "attachment; filename=\"{$fileName}\"",
         ]);
+    }
+
+    /** Rute indeks segmen sesuai peran agar manajer tidak terlempar ke 403. */
+    private function indexRoute(Request $request): string
+    {
+        return $request->user()->role === 'manajer_pemasaran'
+            ? 'manajer_pemasaran.segmen.index'
+            : 'staf_riset_data.segmen.index';
     }
 }

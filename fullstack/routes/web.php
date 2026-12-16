@@ -26,6 +26,9 @@ Route::post('/produk/{product:slug}/pesan', [CheckoutController::class, 'store']
 Route::post('/produk/{product:slug}/jadwalkan', [\App\Http\Controllers\Landing\JadwalKonsultasiPublicController::class, 'store'])
     ->middleware('throttle:30,1')
     ->name('landing.produk.jadwal.store');
+Route::post('/chat-web/kirim', [\App\Http\Controllers\Landing\ChatWebController::class, 'kirim'])
+    ->middleware('throttle:20,1')
+    ->name('landing.chat_web.kirim');
 Route::get('/jadwal/{tiket}', [\App\Http\Controllers\Landing\JadwalKonsultasiPublicController::class, 'show'])->name('landing.jadwal.show');
 Route::post('/jadwal/{tiket}/batal', [\App\Http\Controllers\Landing\JadwalKonsultasiPublicController::class, 'cancel'])->name('landing.jadwal.cancel');
 Route::get('/hubungi-kami', [LandingController::class, 'contact'])->name('landing.kontak');

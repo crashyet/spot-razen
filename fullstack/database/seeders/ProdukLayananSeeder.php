@@ -52,7 +52,7 @@ class ProdukLayananSeeder extends Seeder
             [
                 'tipe_produk_id' => $tipeIbadah->id,
                 'nama' => 'Layanan Umroh & Haji',
-                'deskripsi' => 'Dukungan pemasaran dan pengelolaan terpadu paket perjalanan ibadah Umroh dan Haji khusus dengan hotel bintang 5 dekat pelataran masjid.',
+                'deskripsi' => 'Dukungan pemasaran dan pengelolaan terpadu paket perjalanan ibadah Umroh dan Haji khusus dengan pilihan hotel bintang 4 hingga bintang 5 dekat pelataran masjid.',
                 'target_pasar' => 'Calon jamaah keluarga, korporasi, dan kelompok komunitas muslim di seluruh Indonesia.',
                 'wilayah_layanan' => 'Nasional (Keberangkatan Jakarta, Surabaya, Solo).',
                 'status' => 'active',
@@ -231,22 +231,30 @@ class ProdukLayananSeeder extends Seeder
                 'kategori' => 'landing_page',
                 'judul' => 'Landing Page Umroh & Haji VIP Razen 2026',
                 'tajuk_utama' => 'Ibadah Nyaman & Khusyuk Bersama Razen Umroh VIP',
-                'isi_konten' => 'Dapatkan pengalaman beribadah terbaik di Tanah Suci dengan akomodasi bintang 5 dan bimbingan ibadah terpercaya.',
+                'isi_konten' => 'Dapatkan pengalaman beribadah terbaik di Tanah Suci dengan pilihan akomodasi bintang 4 hingga 5 dan bimbingan ibadah terpercaya.',
                 'ajakan_bertindak' => 'Daftar Sekarang & Amankan Kuota Anda',
                 'item_faq' => [
                     ['pertanyaan' => 'Apakah sudah termasuk visa?', 'jawaban' => 'Ya, seluruh paket sudah termasuk visa umroh resmi.'],
                     ['pertanyaan' => 'Bagaimana sistem pembayarannya?', 'jawaban' => 'Pembayaran dapat melalui DP dan pelunasan bertahap via QRIS/VA Duitku.'],
                 ],
                 'susunan_blok' => [
-                    ['type' => 'hero', 'heading' => 'Ibadah Nyaman & Khusyuk', 'subheading' => 'Paket Umroh Bintang 5 Dekat Pelataran'],
-                    ['type' => 'benefits', 'items' => ['Hotel Bintang 5', 'Kereta Cepat Haramain', 'Muthawif Berpengalaman']],
-                    ['type' => 'pricing', 'product_id' => $p1->id],
-                    ['type' => 'faq', 'items' => ['Visa Resmi', 'Pembayaran Fleksibel']],
-                    ['type' => 'cta', 'button_text' => 'Pesan Sekarang'],
+                    ['tipe' => 'hero', 'judul' => 'Ibadah Nyaman & Khusyuk', 'konten' => 'Paket umroh dengan hotel dekat pelataran dan pembimbing berpengalaman.', 'teks_tombol' => 'Lihat Paket', 'tautan_tombol' => '#pesan'],
+                    ['tipe' => 'manfaat', 'judul' => 'Fasilitas Utama', 'items' => [
+                        ['judul' => 'Hotel Dekat Pelataran', 'deskripsi' => 'Kelas hotel mengikuti paket yang dipilih.'],
+                        ['judul' => 'Kereta Cepat Haramain', 'deskripsi' => 'Perjalanan Makkah–Madinah lebih singkat.'],
+                        ['judul' => 'Muthawif Berpengalaman', 'deskripsi' => 'Bimbingan ibadah sejak keberangkatan.'],
+                    ]],
+                    ['tipe' => 'harga', 'judul' => 'Pilihan Paket', 'mode_harga' => 'otomatis'],
+                    ['tipe' => 'faq', 'judul' => 'Pertanyaan Umum', 'items' => [
+                        ['pertanyaan' => 'Apakah sudah termasuk visa?', 'jawaban' => 'Ya, seluruh paket sudah termasuk visa umroh resmi.'],
+                        ['pertanyaan' => 'Bagaimana sistem pembayarannya?', 'jawaban' => 'DP dan pelunasan bertahap via QRIS/VA.'],
+                    ]],
+                    ['tipe' => 'cta', 'judul' => 'Amankan Kuota Keberangkatan', 'teks_tombol' => 'Pesan Sekarang', 'tautan_tombol' => '#pesan'],
                 ],
                 'versi' => 1,
-                'status' => 'published',
-                'status_kepatuhan' => 'approved',
+                // MP-08: Draf menunggu nomor izin PPIU sebelum boleh terbit
+                'status' => 'draft',
+                'status_kepatuhan' => 'pending',
                 'dibuat_oleh_id' => $desainer?->id,
             ]
         );

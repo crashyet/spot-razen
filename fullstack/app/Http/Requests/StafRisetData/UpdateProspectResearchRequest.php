@@ -18,6 +18,23 @@ class UpdateProspectResearchRequest extends FormRequest
         return $research && $this->user() && $this->user()->can('update', $research);
     }
 
+    /** Membuang baris temuan kosong dan mengisi prioritas bawaan sebelum validasi. */
+    protected function prepareForValidation(): void
+    {
+        $saring = fn (string $key, string $wajib) => array_values(array_filter(
+            (array) $this->input($key, []),
+            fn ($row) => is_array($row) && (filled($row[$wajib] ?? null) || filled($row['id'] ?? null))
+        ));
+
+        $needs = array_map(fn ($row) => $row + ['priority_level' => 'medium'], $saring('needs', 'need_statement'));
+
+        $this->merge([
+            'needs' => $needs,
+            'sources' => $saring('sources', 'title'),
+            'recommendations' => $saring('recommendations', 'product_id'),
+        ]);
+    }
+
     /** Aturan validasi pembaruan draf riset prospek. */
     public function rules(): array
     {

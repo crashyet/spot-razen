@@ -27,7 +27,7 @@ class RisetController extends Controller
     public function index(Request $request): View
     {
         $user = $request->user();
-        $query = ProspectResearch::with(['lead.business', 'brand', 'template', 'analyst'])
+        $query = ProspectResearch::with(['lead.business', 'brand', 'template', 'analyst', 'answers.question', 'needs.sources', 'productRecommendations.product'])
             ->latest('tanggal_riset');
 
         if (!$user->isSuperAdmin()) {
@@ -68,14 +68,14 @@ class RisetController extends Controller
         }
         $leads = $leadsQuery->latest()->limit(50)->get();
 
-        $selectedLead = $request->filled('lead_id') ? Lead::with(['brand', 'business'])->find($request->lead_id) : null;
+        $selectedLead = $request->filled('lead_id') ? Lead::whereIn('merek_id', $accessibleBrandIds)->with(['brand', 'business'])->find($request->lead_id) : null;
         $availableProducts = Product::whereIn('merek_id', $accessibleBrandIds)->where('status', 'active')->orderBy('nama')->get();
 
         $targetEditResearch = null;
         if ($request->query('action') === 'edit' && $request->filled('edit_id')) {
             $targetEditResearch = ProspectResearch::with([
                 'lead.business', 'brand', 'template.questions', 'answers.question', 'needs.sources', 'sources', 'productRecommendations.product'
-            ])->find($request->query('edit_id'));
+            ])->whereIn('merek_id', $accessibleBrandIds)->find($request->query('edit_id'));
         }
 
         return view('staf_riset_data.riset.index', compact('researches', 'brands', 'templates', 'leads', 'selectedLead', 'availableProducts', 'targetEditResearch'));

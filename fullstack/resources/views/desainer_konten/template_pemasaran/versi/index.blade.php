@@ -1,6 +1,6 @@
 @extends('layouts.dashboard')
 
-@section('title', 'Riwayat Versi — ' . $template->judul . ' - Smart Service')
+@section('title', 'Riwayat Versi — ' . $template->judul . ' - RazenFlow')
 @section('header-title', 'Riwayat Versi Template')
 
 @section('content')

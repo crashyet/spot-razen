@@ -1,6 +1,6 @@
 @extends('layouts.dashboard')
 
-@section('title', __('marketing_campaigns.ads_integration_title') . ' - SPOT')
+@section('title', __('marketing_campaigns.ads_integration_title') . ' - RazenFlow')
 @section('header-title', __('marketing_campaigns.ads_integration_title'))
 
 @section('content')

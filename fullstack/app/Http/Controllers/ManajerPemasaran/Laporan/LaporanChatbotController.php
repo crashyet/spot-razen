@@ -40,7 +40,7 @@ class LaporanChatbotController extends Controller
             ['Total Serah-Terima ke CS Manusia', $laporan['total_serah_terima']],
             ['Tingkat Serah-Terima (Handover Rate)', $laporan['tingkat_serah_terima_persen'] . '%'],
             ['Topik Butuh Penyesuaian Pengetahuan', $laporan['topik_tak_terjawab_count']],
-            ['Indeks Kepuasan Pengguna (Skala 5)', $laporan['rata_kepuasan']],
+            ['Indeks Kepuasan Pengguna (Skala 5)', $laporan['rata_kepuasan'] ?? 'Belum ada data'],
         ];
 
         return CsvReportExporter::export('laporan-kinerja-chatbot-' . date('Ymd-His') . '.csv', $headers, $rows, 'laporan kinerja chatbot');

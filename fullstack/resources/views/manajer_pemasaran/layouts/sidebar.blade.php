@@ -17,7 +17,7 @@
             <nav class="space-y-1" aria-label="{{ __('dashboard.main_menu') }}">
                 {{-- Tautan Langsung: Dashboard (Tetap aktif saat membuka Atribusi Multi-Touch) --}}
                 @php
-                    $isDashboardActive = request()->routeIs(['manajer_pemasaran.dashboard', 'manajer_pemasaran.laporan.atribusi.*', 'manajer_pemasaran.laporan.atribusi']) || request()->is('manajer-pemasaran/laporan/atribusi*');
+                    $isDashboardActive = request()->routeIs('manajer_pemasaran.dashboard');
                 @endphp
                 <a
                     href="{{ route('manajer_pemasaran.dashboard') }}"
@@ -95,6 +95,7 @@
                         ['label' => __('dashboard.running_campaigns'), 'url' => route('manajer_pemasaran.kampanye.index', ['status' => 'active']), 'isActive' => $isCampaignRunningActive],
                         ['label' => __('dashboard.broadcast_wa'), 'route' => 'manajer_pemasaran.broadcast.index', 'isActive' => $isBroadcastActive],
                         ['label' => __('dashboard.ad_integration'), 'route' => 'manajer_pemasaran.iklan.index', 'isActive' => $isIklanActive],
+                        ['label' => __('dashboard.community_invites'), 'route' => 'manajer_pemasaran.undangan_komunitas.index', 'activePatterns' => ['manajer_pemasaran.undangan_komunitas.*']],
                     ]"
                 >
                     <svg class="h-4.5 w-4.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
@@ -123,7 +124,11 @@
                     :items="[
                         ['label' => __('dashboard.prospect_segmentation'), 'route' => 'manajer_pemasaran.segmen.index', 'activePatterns' => ['manajer_pemasaran.segmen.*']],
                         ['label' => __('dashboard.sales_pipeline'), 'route' => 'manajer_pemasaran.tahapan_penjualan.index', 'activePatterns' => ['manajer_pemasaran.tahapan_penjualan.*', 'manajer_pemasaran.pipeline.*']],
+                        ['label' => __('dashboard.orders'), 'route' => 'manajer_pemasaran.pesanan.index', 'activePatterns' => ['manajer_pemasaran.pesanan.*']],
                         ['label' => __('dashboard.cs_performance'), 'route' => 'manajer_pemasaran.laporan.kinerja_cs.index', 'activePatterns' => ['manajer_pemasaran.laporan.kinerja_cs.*']],
+                        ['label' => __('dashboard.cs_evaluation'), 'route' => 'manajer_pemasaran.evaluasi_cs.index', 'activePatterns' => ['manajer_pemasaran.evaluasi_cs.*']],
+                        ['label' => __('dashboard.chatbot_report'), 'route' => 'manajer_pemasaran.laporan.chatbot.index', 'activePatterns' => ['manajer_pemasaran.laporan.chatbot.*']],
+                        ['label' => __('dashboard.attribution_report'), 'route' => 'manajer_pemasaran.laporan.atribusi.index', 'activePatterns' => ['manajer_pemasaran.laporan.atribusi.*']],
                     ]"
                 >
                     <svg class="h-4.5 w-4.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">

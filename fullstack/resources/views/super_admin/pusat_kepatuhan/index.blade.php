@@ -1,6 +1,6 @@
 @extends('layouts.dashboard')
 
-@section('title', 'Pusat Kepatuhan dan Retensi Data - Smart Service')
+@section('title', 'Pusat Kepatuhan dan Retensi Data - RazenFlow')
 @section('header-title', 'Pusat Kepatuhan Data')
 
 @section('content')

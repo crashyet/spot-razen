@@ -1,6 +1,6 @@
 @extends('layouts.dashboard')
 
-@section('title', 'Log Aktivitas Audit - Smart Service')
+@section('title', 'Log Aktivitas Audit - RazenFlow')
 @section('header-title', 'Log Audit Aktivitas')
 
 @section('content')

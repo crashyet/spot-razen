@@ -1,6 +1,6 @@
 @extends('layouts.dashboard')
 
-@section('title', 'Manajemen Brand - Smart Service')
+@section('title', 'Manajemen Brand - RazenFlow')
 @section('header-title', 'Manajemen Brand')
 
 @section('content')

@@ -1,6 +1,6 @@
 @extends('layouts.dashboard')
 
-@section('title', 'Manajemen Aset Merek - Smart Service')
+@section('title', 'Manajemen Aset Merek - RazenFlow')
 @section('header-title', 'Manajemen Aset Merek')
 
 @section('content')

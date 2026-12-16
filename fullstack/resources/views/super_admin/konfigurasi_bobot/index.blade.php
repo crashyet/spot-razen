@@ -1,6 +1,6 @@
 @extends('layouts.dashboard')
 
-@section('title', 'Konfigurasi Bobot Skor Riset - Smart Service')
+@section('title', 'Konfigurasi Bobot Skor Riset - RazenFlow')
 
 @section('content')
 <div class="space-y-6">

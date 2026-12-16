@@ -227,7 +227,7 @@ class AnalitikBiayaDanAtribusiService
         })->count();
 
         $mandiriCount = max(0, $totalPercakapan - $serahTerimaCount);
-        $persenMandiri = $totalPercakapan > 0 ? round(($mandiriCount / $totalPercakapan) * 100, 1) : 100.0;
+        $persenMandiri = $totalPercakapan > 0 ? round(($mandiriCount / $totalPercakapan) * 100, 1) : 0.0;
         $persenSerahTerima = $totalPercakapan > 0 ? round(($serahTerimaCount / $totalPercakapan) * 100, 1) : 0.0;
 
         // Identifikasi sampel topik tak terjawab / butuh klarifikasi
@@ -254,7 +254,7 @@ class AnalitikBiayaDanAtribusiService
             'tingkat_serah_terima_persen' => $persenSerahTerima,
             'topik_tak_terjawab_count' => $topikTakTerjawab->count(),
             'sampel_topik_tak_terjawab' => $topikTakTerjawab->take(10)->toArray(),
-            'rata_kepuasan' => 4.6, // Skala 1-5
+            'rata_kepuasan' => null, // Belum ada survei kepuasan, jangan tampilkan angka rekaan
             'rentang' => $rentang,
         ];
     }

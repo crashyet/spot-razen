@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', $template->judul . ' - ' . ($template->brand->nama ?? 'Smart Service'))
+@section('title', $template->judul . ' - ' . ($template->brand->nama ?? 'RazenFlow'))
 @section('meta_description', $template->tajuk_utama ?? 'Kampanye Pemasaran Resmi')
 
 @section('content')

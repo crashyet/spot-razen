@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Tiket Jadwal Temu - Smart Service')
+@section('title', 'Tiket Jadwal Temu - RazenFlow')
 
 @section('content')
 <div class="max-w-xl mx-auto py-10 px-4 sm:px-6">

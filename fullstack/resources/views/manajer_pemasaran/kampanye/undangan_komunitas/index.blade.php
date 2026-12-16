@@ -1,6 +1,6 @@
 @extends('layouts.dashboard')
 
-@section('title', 'Jalur Undangan Komunitas & QR Code (LD-05) - Smart Service')
+@section('title', 'Jalur Undangan Komunitas & QR Code - RazenFlow')
 @section('header-title', 'Undangan Komunitas & QR Code')
 
 @section('content')

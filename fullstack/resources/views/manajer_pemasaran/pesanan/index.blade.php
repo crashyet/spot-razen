@@ -1,6 +1,6 @@
 @extends('layouts.dashboard')
 
-@section('title', 'Manajemen Pesanan & Pembayaran - Smart Service')
+@section('title', 'Manajemen Pesanan & Pembayaran - RazenFlow')
 @section('header-title', 'Manajemen Pesanan & Pembayaran')
 
 @section('content')

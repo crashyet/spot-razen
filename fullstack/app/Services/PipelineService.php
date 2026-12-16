@@ -23,6 +23,7 @@ class PipelineService
             $stages = $product->ensureDefaultPipelineStages();
         }
 
+
         $itemsQuery = ProductPipelineItem::with(['lead.business', 'handler', 'stage'])
             ->where('produk_id', $product->id);
 
@@ -185,32 +186,21 @@ class PipelineService
         }
     }
 
-    /** Memastikan prospek terhubung otomatis masuk ke tahap pertama jika belum memiliki kartu. */
-    private function sinkronisasiProspekProduk(Product $product): void
+    /** Memasukkan prospek ber-produk ke tahap pertama pipeline bila belum punya kartu. */
+    public function pastikanKartuProspek(Lead $lead): void
     {
-        $firstStage = $product->pipelineStages()->orderBy('urutan')->first();
-        if (! $firstStage) {
+        $product = $lead->produk_id ? Product::find($lead->produk_id) : null;
+        if (! $product || $lead->apakah_digabung || (int) $product->merek_id !== (int) $lead->merek_id) {
             return;
         }
 
-        $existingProspekIds = ProductPipelineItem::where('produk_id', $product->id)
-            ->pluck('prospek_id')
-            ->all();
+        $firstStage = $product->pipelineStages()->orderBy('urutan')->first()
+            ?? $product->ensureDefaultPipelineStages()->first();
 
-        $unassignedLeads = Lead::where('produk_id', $product->id)
-            ->whereNotIn('id', $existingProspekIds)
-            ->limit(50)
-            ->get();
-
-        foreach ($unassignedLeads as $lead) {
-            ProductPipelineItem::create([
-                'prospek_id' => $lead->id,
-                'produk_id' => $product->id,
-                'tahapan_id' => $firstStage->id,
-                'nilai_estimasi' => null,
-                'waktu_pindah_tahap' => now(),
-            ]);
-        }
+        ProductPipelineItem::firstOrCreate(
+            ['prospek_id' => $lead->id, 'produk_id' => $product->id],
+            ['tahapan_id' => $firstStage->id, 'waktu_pindah_tahap' => now()]
+        );
     }
 
     /** Sinkronisasi status ringkas pada model Lead secara aman tanpa merusak status produk lain. */

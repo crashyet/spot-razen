@@ -1,6 +1,6 @@
-@extends('layouts.app')
+@extends('layouts.dashboard')
 
-@section('title', 'Penilaian Kualitas Percakapan - Smart Service')
+@section('title', 'Penilaian Kualitas Percakapan - RazenFlow')
 
 @section('content')
 <div class="space-y-6">

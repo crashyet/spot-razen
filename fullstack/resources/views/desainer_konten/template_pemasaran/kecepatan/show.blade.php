@@ -1,6 +1,6 @@
 @extends('layouts.dashboard')
 
-@section('title', 'Laporan Kecepatan Mobile — ' . $template->judul . ' - Smart Service')
+@section('title', 'Laporan Kecepatan Mobile — ' . $template->judul . ' - RazenFlow')
 @section('header-title', 'Laporan Kecepatan Mobile')
 
 @section('content')

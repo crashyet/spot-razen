@@ -297,7 +297,7 @@ class OutboundGateway
                 'merek_id' => $lead->merek_id,
                 'prospek_id' => $lead->id,
                 'tipe_interaksi' => $channel,
-                'nama_kontak' => $options['sender_name'] ?? 'Sistem SPOT',
+                'nama_kontak' => $options['sender_name'] ?? 'Sistem RazenFlow',
                 'waktu_interaksi' => now(),
                 'ringkasan' => "Pengiriman Ditolak [{$validasi['code']}]: {$validasi['reason']}",
                 'sentimen_prospek' => 'neutral',

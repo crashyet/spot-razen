@@ -1,6 +1,6 @@
 @extends('layouts.dashboard')
 
-@section('title', 'Detail Pesanan ' . $pesanan->nomor_pesanan . ' - Smart Service')
+@section('title', 'Detail Pesanan ' . $pesanan->nomor_pesanan . ' - RazenFlow')
 @section('header-title', 'Detail Pesanan & Finansial')
 
 @section('content')

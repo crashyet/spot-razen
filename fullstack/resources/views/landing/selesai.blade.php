@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Status Transaksi - Smart Service')
+@section('title', 'Status Transaksi - RazenFlow')
 @section('meta_description', 'Konfirmasi dan status transaksi pemesanan layanan Smart Service.')
 
 @section('content')

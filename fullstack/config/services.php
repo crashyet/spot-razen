@@ -45,7 +45,7 @@ return [
 
     'wa_service' => [
         'driver' => env('WHATSAPP_DRIVER', env('META_WA_ACCESS_TOKEN') ? 'meta_cloud' : 'baileys'),
-        'url' => env('WA_SERVICE_URL', 'http://localhost:8080'),
+        'url' => env('WA_SERVICE_URL', 'http://localhost:8002'),
         'api_key' => env('WA_SERVICE_API_KEY', '429683C4C977415CAAFCCE10F7D57E11'),
         'default_instance' => env('WA_SERVICE_INSTANCE', 'razen_main'),
         'meta_cloud' => [

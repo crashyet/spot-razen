@@ -1,6 +1,6 @@
-@extends('layouts.app')
+@extends('layouts.dashboard')
 
-@section('title', 'Laporan Kinerja Chatbot AI - Smart Service')
+@section('title', 'Laporan Kinerja Chatbot AI - RazenFlow')
 
 @section('content')
 <div class="space-y-6">
@@ -66,8 +66,13 @@
         </div>
         <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs">
             <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Indeks Kepuasan Rata-rata</p>
-            <p class="text-2xl font-bold text-slate-900 mt-2">{{ $laporan['rata_kepuasan'] }}<span class="text-sm font-normal text-slate-400">/5.0</span></p>
-            <p class="text-xs text-slate-500 mt-1">Penilaian responsif calon pelanggan</p>
+            @if ($laporan['rata_kepuasan'] !== null)
+                <p class="text-2xl font-bold text-slate-900 mt-2">{{ $laporan['rata_kepuasan'] }}<span class="text-sm font-normal text-slate-400">/5.0</span></p>
+                <p class="text-xs text-slate-500 mt-1">Penilaian responsif calon pelanggan</p>
+            @else
+                <p class="text-2xl font-bold text-slate-400 mt-2">&ndash;</p>
+                <p class="text-xs text-slate-500 mt-1">Belum ada data survei kepuasan</p>
+            @endif
         </div>
     </div>
 

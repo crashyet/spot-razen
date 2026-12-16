@@ -1,6 +1,6 @@
 @extends('layouts.dashboard')
 
-@section('title', 'Template Riset Prospek - Smart Service')
+@section('title', 'Template Riset Prospek - RazenFlow')
 
 @section('content')
 <div class="max-w-7xl mx-auto">

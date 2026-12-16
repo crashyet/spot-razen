@@ -89,7 +89,7 @@ class ResearchSource extends Model
 
     public function getPublicationDateAttribute()
     {
-        return $this->attributes['tanggal_publikasi'] ?? null;
+        return $this->tanggal_publikasi;
     }
 
     /** Mutator dwibahasa untuk retrieval_date dan tanggal_diambil. */
@@ -100,7 +100,7 @@ class ResearchSource extends Model
 
     public function getRetrievalDateAttribute()
     {
-        return $this->attributes['tanggal_diambil'] ?? null;
+        return $this->tanggal_diambil;
     }
 
     /** Mutator dwibahasa untuk extracted_data_snippet dan cuplikan_data_ekstraksi. */

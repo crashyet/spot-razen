@@ -93,8 +93,25 @@
         </div>
 
         {{-- Area Input Pesan --}}
-        <div class="p-3 bg-white border-t border-slate-200 shrink-0">
-            <form id="form-chatbot" class="flex items-center gap-2">
+        <div class="p-3 bg-white border-t border-slate-200 shrink-0 space-y-2">
+            {{-- Identitas & persetujuan PDP, disembunyikan setelah pesan pertama berhasil --}}
+            <div id="identitas-chatbot" class="grid grid-cols-2 gap-2">
+                <input type="text" id="input-nama-chatbot" maxlength="100" placeholder="{{ __('landing.chatbot.identity_name') }}" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#1D2F8C]" autocomplete="name">
+                <input type="tel" id="input-telepon-chatbot" maxlength="25" placeholder="{{ __('landing.chatbot.identity_phone') }}" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#1D2F8C]" autocomplete="tel">
+                <label class="col-span-2 flex items-start gap-2 text-[11px] text-slate-600 leading-snug">
+                    <input type="checkbox" id="input-pdp-chatbot" class="mt-0.5 rounded text-[#1D2F8C] focus:ring-[#1D2F8C]">
+                    <span>{{ __('landing.chatbot.identity_consent') }}</span>
+                </label>
+            </div>
+            <p id="galat-chatbot" class="hidden text-[11px] text-red-600"></p>
+            <form
+                id="form-chatbot"
+                class="flex items-center gap-2"
+                data-endpoint="{{ route('landing.chat_web.kirim') }}"
+                data-produk="{{ request()->route('product')?->slug }}"
+                data-galat="{{ __('landing.chatbot.error_generic') }}"
+            >
+                @csrf
                 <input
                     type="text"
                     id="input-pesan-chatbot"

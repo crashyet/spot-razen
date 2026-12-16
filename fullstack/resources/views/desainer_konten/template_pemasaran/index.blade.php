@@ -1,6 +1,6 @@
 @extends('layouts.dashboard')
 
-@section('title', 'Manajemen Template Pemasaran - Smart Service')
+@section('title', 'Manajemen Template Pemasaran - RazenFlow')
 @section('header-title', 'Manajemen Template Pemasaran')
 
 @section('content')

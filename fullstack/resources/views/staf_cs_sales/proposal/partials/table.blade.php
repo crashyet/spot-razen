@@ -69,7 +69,7 @@
                                 >
                                     Rincian
                                 </a>
-                                @if ($p->isDraft())
+                                @if ($p->status === 'draft')
                                     <button
                                         type="button"
                                         data-modal-open="modal-ubah-proposal-{{ $p->id }}"

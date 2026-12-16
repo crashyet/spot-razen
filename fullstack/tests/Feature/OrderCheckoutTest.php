@@ -51,6 +51,7 @@ class OrderCheckoutTest extends TestCase
             'email' => 'budi@example.com',
             'varian_produk_id' => $variant->id,
             'catatan' => 'Mohon unit siap pakai hari Senin.',
+            'persetujuan_pdp' => '1',
         ]);
 
         $this->assertDatabaseHas('prospek', [

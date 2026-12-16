@@ -94,7 +94,9 @@ document.addEventListener('DOMContentLoaded', () => {
             const brandName = btnWhatsapp.getAttribute('data-brand-name');
             if (waBase && prodName) {
                 const varianSuffix = varianNama ? ` (Paket: ${varianNama})` : '';
-                const msg = `Halo ${brandName || 'PT. Razen Smart Service'}, saya tertarik dengan layanan: ${prodName}${varianSuffix}`;
+                const kode = btnWhatsapp.getAttribute('data-campaign-code');
+                const kodeSuffix = kode ? ` [Kode: ${kode}]` : '';
+                const msg = `Halo ${brandName || 'PT. Razen Smart Service'}, saya tertarik dengan layanan: ${prodName}${varianSuffix}${kodeSuffix}`;
                 btnWhatsapp.href = `${waBase}?text=${encodeURIComponent(msg)}`;
             }
         }

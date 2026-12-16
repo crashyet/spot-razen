@@ -1,6 +1,6 @@
 @extends('layouts.dashboard')
 
-@section('title', 'Database Prospek & Lead - Smart Service')
+@section('title', 'Database Prospek & Lead - RazenFlow')
 @section('header-title', 'Database Lead')
 
 @section('content')

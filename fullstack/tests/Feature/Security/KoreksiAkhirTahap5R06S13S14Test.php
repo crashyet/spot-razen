@@ -80,6 +80,7 @@ class KoreksiAkhirTahap5R06S13S14Test extends TestCase
         $res1 = $this->post(route('landing.produk.checkout', $this->product->slug), [
             'nama' => 'Siti Nurhaliza',
             'email' => 'siti@domain-resmi.id',
+            'persetujuan_pdp' => '1',
             'telepon' => '081234567891',
             'varian_produk_id' => $this->variant1->id,
             'idempotency_key' => $idempotencyKey,
@@ -91,6 +92,7 @@ class KoreksiAkhirTahap5R06S13S14Test extends TestCase
         $resHijack = $this->post(route('landing.produk.checkout', $this->product->slug), [
             'nama' => 'Pihak Lain',
             'email' => 'lain@peretas.org',
+            'persetujuan_pdp' => '1',
             'telepon' => '081999111222',
             'varian_produk_id' => $this->variant1->id,
             'idempotency_key' => $idempotencyKey,
@@ -108,6 +110,7 @@ class KoreksiAkhirTahap5R06S13S14Test extends TestCase
         $this->post(route('landing.produk.checkout', $this->product->slug), [
             'nama' => 'Budi Santoso',
             'email' => 'budi@domain.id',
+            'persetujuan_pdp' => '1',
             'telepon' => '081333444555',
             'varian_produk_id' => $this->variant1->id,
             'idempotency_key' => $idempotencyKey,
@@ -117,6 +120,7 @@ class KoreksiAkhirTahap5R06S13S14Test extends TestCase
         $resDiff = $this->post(route('landing.produk.checkout', $this->product->slug), [
             'nama' => 'Budi Santoso',
             'email' => 'budi@domain.id',
+            'persetujuan_pdp' => '1',
             'telepon' => '081333444555',
             'varian_produk_id' => $this->variant2->id,
             'idempotency_key' => $idempotencyKey,

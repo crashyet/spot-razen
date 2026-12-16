@@ -3,9 +3,10 @@
     $firstAvailableVariant = $product->variants->first(fn($v) => $v->isAvailable());
     $isProductAvailable = $product->isActive() && ($product->variants->isEmpty() || $firstAvailableVariant !== null);
     $initialPrice = $firstAvailableVariant ? $firstAvailableVariant->harga : $product->base_price;
-    $waNumber = preg_replace('/[^0-9]/', '', $product->brand?->nomor_whatsapp ?? '6281225888805');
+    $waNumber = \App\Support\ContactNormalizer::normalizePhone($product->brand?->nomor_whatsapp) ?: '6281225888805';
+    $kodeKampanye = request('kampanye') ?? request('utm_campaign');
     $initialVariantName = $firstAvailableVariant?->nama ?? '';
-    $initialWaMsg = 'Halo ' . ($product->brand?->nama ?? 'PT. Razen Smart Service') . ', saya tertarik dengan layanan: ' . $product->name . ($initialVariantName ? ' (Paket: ' . $initialVariantName . ')' : '');
+    $initialWaMsg = 'Halo ' . ($product->brand?->nama ?? 'PT. Razen Smart Service') . ', saya tertarik dengan layanan: ' . $product->name . ($initialVariantName ? ' (Paket: ' . $initialVariantName . ')' : '') . ($kodeKampanye ? ' [Kode: ' . $kodeKampanye . ']' : '');
 @endphp
 
 <div class="space-y-5">
@@ -152,6 +153,7 @@
                 rel="noopener noreferrer"
                 data-wa-base="https://wa.me/{{ $waNumber }}"
                 data-product-name="{{ $product->name }}"
+                data-campaign-code="{{ $kodeKampanye }}"
                 data-brand-name="{{ $product->brand?->nama ?? 'PT. Razen Smart Service' }}"
                 class="h-11 w-11 sm:h-12 sm:w-12 inline-flex items-center justify-center rounded-full bg-[#25D366] hover:bg-[#20BD5A] text-white shadow-2xs hover:shadow-xs transition-all duration-200 cursor-pointer shrink-0 focus:outline-none focus:ring-2 focus:ring-[#25D366]/40"
                 title="Chat melalui WhatsApp"

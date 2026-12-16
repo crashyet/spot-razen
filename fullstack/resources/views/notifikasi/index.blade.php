@@ -1,6 +1,6 @@
 @extends('layouts.dashboard')
 
-@section('title', __('modules.notifications.title') . ' - Smart Service')
+@section('title', __('modules.notifications.title') . ' - RazenFlow')
 @section('header-title', __('modules.notifications.title'))
 
 @section('content')

@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Pembayaran Pesanan ' . $order->nomor_pesanan . ' - Smart Service')
+@section('title', 'Pembayaran Pesanan ' . $order->nomor_pesanan . ' - RazenFlow')
 @section('meta_description', 'Portal instruksi dan penyelesaian pembayaran pesanan layanan Smart Service.')
 
 @section('content')

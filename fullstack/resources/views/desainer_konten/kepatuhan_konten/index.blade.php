@@ -1,6 +1,6 @@
 @extends('layouts.dashboard')
 
-@section('title', 'Peninjauan Kepatuhan Konten - Smart Service')
+@section('title', 'Peninjauan Kepatuhan Konten - RazenFlow')
 @section('header-title', 'Peninjauan Kepatuhan Konten')
 
 @section('content')

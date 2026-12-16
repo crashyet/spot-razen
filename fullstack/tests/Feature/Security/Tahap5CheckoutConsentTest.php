@@ -67,6 +67,7 @@ class Tahap5CheckoutConsentTest extends TestCase
         $payload = [
             'nama' => 'Dewi Sartika',
             'email' => 'dewi@perusahaan.id',
+            'persetujuan_pdp' => '1',
             'telepon' => '081377889900',
             'varian_produk_id' => $this->variant->id,
             'metode_pembayaran' => 'BC',
@@ -108,6 +109,7 @@ class Tahap5CheckoutConsentTest extends TestCase
             ->post(route('landing.produk.checkout', $this->product->slug), [
                 'nama' => '', // Gagal validasi required
                 'email' => 'email-salah-format', // Gagal validasi email
+                'persetujuan_pdp' => '1',
                 'telepon' => '081234567890',
                 'catatan' => 'Kebutuhan mendesak',
             ]);
@@ -121,6 +123,7 @@ class Tahap5CheckoutConsentTest extends TestCase
             ->post(route('landing.produk.checkout', $this->product->slug), [
                 'nama' => '',
                 'email' => 'email-salah-format',
+                'persetujuan_pdp' => '1',
                 'telepon' => '081234567890',
                 'catatan' => 'Kebutuhan mendesak',
             ]);

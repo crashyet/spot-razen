@@ -1,6 +1,6 @@
 @extends('layouts.dashboard')
 
-@section('title', 'Tinjau Riset: ' . $research->title . ' - Smart Service')
+@section('title', 'Tinjau Riset: ' . $research->title . ' - RazenFlow')
 
 @section('content')
 <div class="max-w-5xl mx-auto pb-12">

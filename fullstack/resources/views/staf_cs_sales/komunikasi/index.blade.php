@@ -1,6 +1,6 @@
 @extends('layouts.dashboard')
 
-@section('title', 'Riwayat Komunikasi Prospek - Smart Service')
+@section('title', 'Riwayat Komunikasi Prospek - RazenFlow')
 
 @section('content')
     {{-- Notifikasi Status Operasi --}}

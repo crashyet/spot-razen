@@ -1,6 +1,6 @@
 @extends('layouts.dashboard')
 
-@section('title', 'Peninjauan Kepatuhan — ' . $template->judul . ' - Smart Service')
+@section('title', 'Peninjauan Kepatuhan — ' . $template->judul . ' - RazenFlow')
 @section('header-title', 'Audit Kepatuhan Konten')
 
 @section('content')

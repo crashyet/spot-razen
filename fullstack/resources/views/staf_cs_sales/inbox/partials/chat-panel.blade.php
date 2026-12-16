@@ -99,7 +99,7 @@
                 $isEscalation = str_contains(strtolower((string)$msg->nama_kontak), 'eskalasi');
 
                 // Bersihkan prefix ringkasan agar tampil rapi layaknya chat
-                $cleanText = preg_replace('/^(Pesan Masuk:\s*|Pesan Keluar \(WA\):\s*|Balasan Bot:\s*)/i', '', (string)$text);
+                $cleanText = preg_replace('/^(Pesan Masuk(?: \(Chat Web\))?:\s*|Pesan Keluar \(WA\):\s*|Balasan Bot:\s*)/i', '', (string)$text);
             @endphp
 
             @if($isIncoming)
@@ -158,12 +158,19 @@
                             <span class="text-indigo-200 font-normal">{{ $msg->waktu_interaksi ? $msg->waktu_interaksi->format('H:i') : '' }}</span>
                         </div>
                         <p class="leading-relaxed whitespace-pre-wrap">{!! nl2br(e($cleanText)) !!}</p>
-                        <div class="text-right text-[10px] text-indigo-200 flex items-center justify-end gap-1">
-                            <span>Terkirim</span>
-                            <svg class="w-3.5 h-3.5 text-indigo-300 inline" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
-                            </svg>
-                        </div>
+                        @if (str_starts_with((string) $msg->ringkasan, 'Pengiriman Ditolak'))
+                            {{-- Pesan yang ditolak gateway tidak boleh tampil sebagai terkirim --}}
+                            <div class="text-right text-[10px] font-semibold flex items-center justify-end gap-1">
+                                <span class="px-1.5 py-0.5 rounded-md bg-red-500/90 text-white">Gagal terkirim</span>
+                            </div>
+                        @else
+                            <div class="text-right text-[10px] text-indigo-200 flex items-center justify-end gap-1">
+                                <span>Terkirim</span>
+                                <svg class="w-3.5 h-3.5 text-indigo-300 inline" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                                </svg>
+                            </div>
+                        @endif
                     </div>
                     <div class="w-8 h-8 rounded-full bg-[#1D2F8C] text-white flex items-center justify-center font-bold text-[11px] shrink-0 mt-0.5">
                         CS

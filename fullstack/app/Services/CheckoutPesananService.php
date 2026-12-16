@@ -19,13 +19,14 @@ class CheckoutPesananService
     {
         $validated = $request->validate([
             'nama' => ['required', 'string', 'max:100'],
-            'telepon' => ['required', 'string', 'max:25'],
+            'telepon' => ['required', 'string', 'max:25', new \App\Rules\NomorWhatsappIndonesia()],
             'email' => ['required', 'email', 'max:100'],
+            'persetujuan_pdp' => ['required', 'accepted'],
             'varian_produk_id' => ['nullable', 'integer'],
             'catatan' => ['nullable', 'string', 'max:500'],
             'metode_pembayaran' => ['nullable', 'string', 'max:10'],
             'idempotency_key' => ['nullable', 'string', 'max:100'],
-        ]);
+        ], ['persetujuan_pdp.accepted' => 'Persetujuan kebijakan privasi wajib dicentang.']);
 
         // R02: Validasi status produk dan merek pemilik
         if (!$product->isActive()) {
@@ -164,6 +165,7 @@ class CheckoutPesananService
                         'merek_id' => $brandId,
                         'lead_id' => $lead->id,
                         'source_type' => 'website',
+                        'legal_basis' => 'opt_in',
                         'reference_name' => "Checkout Katalog: {$product->nama}",
                         'notes' => 'Diakuisisi melalui checkout pesanan mandiri',
                         'acquired_at' => now(),
@@ -198,6 +200,9 @@ class CheckoutPesananService
                         ],
                     ],
                 ]);
+
+                // AK-03: Catat bukti persetujuan PDP yang dicentang pemesan
+                app(PersetujuanPublikService::class)->catat($lead, request()->fullUrl(), "checkout produk {$product->nama}");
 
                 return [
                     'order' => $order,

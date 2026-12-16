@@ -61,7 +61,7 @@ class DashboardController extends Controller
 
         // Proposal yang perlu ditindaklanjuti
         $proposalTindakLanjutQuery = SolutionProposal::whereIn('merek_id', $brandIds)
-            ->with(['lead', 'product', 'brand'])
+            ->with(['lead', 'brand'])
             ->whereNotIn('status', ['won', 'lost', 'rejected']);
         if (!$user->isSuperAdmin()) {
             $proposalTindakLanjutQuery->where(function ($q) use ($user) {

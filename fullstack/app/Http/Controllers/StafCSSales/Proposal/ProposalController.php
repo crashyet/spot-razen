@@ -68,11 +68,13 @@ class ProposalController extends Controller
         $availableSales = User::where('is_active', true)->whereHas('brands', fn ($q) => $q->whereIn('merek.id', $accessibleBrandIds))->get();
         $proposalTemplates = \App\Models\MarketingTemplate::whereIn('merek_id', $accessibleBrandIds)->whereIn('kategori', ['seksi_proposal', 'landing_page'])->whereIn('status', ['approved', 'aktif'])->get(['id', 'judul', 'kategori', 'isi_konten', 'tajuk_utama', 'merek_id']);
 
-        $selectedLead = $request->filled('lead_id') ? Lead::with(['brand', 'business'])->find($request->lead_id) : null;
+        $selectedLead = $request->filled('lead_id') ? Lead::whereIn('merek_id', $accessibleBrandIds)->with(['brand', 'business'])->find($request->lead_id) : null;
         $researchKey = $request->query('research', $request->query('research_id'));
         $selectedResearch = null;
         if ($researchKey) {
-            $selectedResearch = ProspectResearch::where('research_number', $researchKey)->when(is_numeric($researchKey), fn ($q) => $q->orWhere('id', $researchKey))->with(['productRecommendations.product', 'needs', 'lead.business'])->first();
+            $selectedResearch = ProspectResearch::whereIn('merek_id', $accessibleBrandIds)
+                ->where(fn ($q) => $q->where('nomor_riset', $researchKey)->when(is_numeric($researchKey), fn ($q) => $q->orWhere('id', $researchKey)))
+                ->with(['productRecommendations.product', 'needs', 'lead.business'])->first();
             if ($selectedResearch) $selectedLead = $selectedResearch->lead;
         }
 

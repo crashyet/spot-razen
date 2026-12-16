@@ -1,6 +1,6 @@
 @extends('layouts.dashboard')
 
-@section('title', 'Deteksi & Peninjauan Duplikat - Smart Service')
+@section('title', 'Deteksi & Peninjauan Duplikat - RazenFlow')
 @section('header-title', 'Deteksi Duplikat')
 
 @section('content')

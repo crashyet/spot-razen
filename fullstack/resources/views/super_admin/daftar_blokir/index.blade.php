@@ -1,6 +1,6 @@
 @extends('layouts.dashboard')
 
-@section('title', 'Daftar Pemblokiran Global - Smart Service')
+@section('title', 'Daftar Pemblokiran Global - RazenFlow')
 @section('header-title', 'Daftar Blokir Global')
 
 @section('content')

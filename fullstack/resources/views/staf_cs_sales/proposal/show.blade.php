@@ -51,7 +51,7 @@
 
         {{-- Aksi Kontekstual Berdasarkan Status --}}
         <div class="flex flex-wrap items-center gap-2">
-            @if ($proposal->isDraft())
+            @if ($proposal->status === 'draft')
                 <a
                     href="{{ route('staf_cs_sales.proposal.index', ['action' => 'edit', 'edit_id' => $proposal->id]) }}"
                     class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-[#0F172A] text-xs sm:text-sm font-semibold transition-colors"

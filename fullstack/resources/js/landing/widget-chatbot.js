@@ -62,61 +62,81 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
-    // Menangani pengiriman pesan di form chatbot secara jujur tanpa AI fiktif
+    // Menambahkan gelembung pesan ke area percakapan dengan textContent agar aman dari XSS
+    const tambahGelembung = (teks, dariPengunjung) => {
+        const baris = document.createElement('div');
+        baris.className = dariPengunjung ? 'flex items-start justify-end gap-2 text-right' : 'flex items-start gap-2.5';
+        if (!dariPengunjung) {
+            const avatar = document.createElement('div');
+            avatar.className = 'w-7 h-7 rounded-full bg-[#1D2F8C]/10 flex items-center justify-center shrink-0 text-[#1D2F8C] font-bold text-xs mt-0.5';
+            avatar.textContent = 'RF';
+            baris.appendChild(avatar);
+        }
+        const isi = document.createElement('div');
+        isi.className = dariPengunjung
+            ? 'bg-[#1D2F8C] text-white rounded-2xl rounded-tr-none p-3 shadow-2xs max-w-[85%] text-xs leading-relaxed whitespace-pre-wrap text-left'
+            : 'bg-white border border-slate-200 rounded-2xl rounded-tl-none p-3.5 shadow-2xs max-w-[85%] text-xs text-slate-800 leading-relaxed whitespace-pre-wrap';
+        isi.textContent = teks;
+        baris.appendChild(isi);
+        areaPesan.appendChild(baris);
+        areaPesan.scrollTop = areaPesan.scrollHeight;
+    };
+
+    // Mengirim pesan ke server agar tercatat di inbox CS dan dijawab bot AI (CB-01)
     if (form && input && areaPesan) {
-        form.addEventListener('submit', (e) => {
+        const identitas = document.getElementById('identitas-chatbot');
+        const inputNama = document.getElementById('input-nama-chatbot');
+        const inputTelepon = document.getElementById('input-telepon-chatbot');
+        const inputPdp = document.getElementById('input-pdp-chatbot');
+        const galat = document.getElementById('galat-chatbot');
+        const tombol = document.getElementById('btn-kirim-chatbot');
+
+        const tampilkanGalat = (pesan) => {
+            if (!galat) return;
+            galat.textContent = pesan;
+            galat.classList.toggle('hidden', !pesan);
+        };
+
+        form.addEventListener('submit', async (e) => {
             e.preventDefault();
             const teks = input.value.trim();
             if (!teks) return;
 
-            // Render pesan pengunjung
-            const userMsg = document.createElement('div');
-            userMsg.className = 'flex items-start justify-end gap-2 text-right';
-            userMsg.innerHTML = `
-                <div class="bg-[#1D2F8C] text-white rounded-2xl rounded-tr-none p-3 shadow-2xs max-w-[85%] text-xs leading-relaxed">
-                    <p class="user-msg-text"></p>
-                </div>
-            `;
-            const textEl = userMsg.querySelector('.user-msg-text');
-            if (textEl) {
-                textEl.textContent = teks;
-            }
-            areaPesan.appendChild(userMsg);
+            const payload = new FormData();
+            payload.append('_token', form.querySelector('input[name="_token"]')?.value || '');
+            payload.append('nama', inputNama?.value.trim() || '');
+            payload.append('telepon', inputTelepon?.value.trim() || '');
+            payload.append('pesan', teks);
+            payload.append('produk', form.dataset.produk || '');
+            payload.append('halaman', window.location.href);
+            if (inputPdp?.checked) payload.append('persetujuan_pdp', '1');
 
-            input.value = '';
-            areaPesan.scrollTop = areaPesan.scrollHeight;
+            tampilkanGalat('');
+            if (tombol) tombol.disabled = true;
 
-            // Respon jujur dari asisten
-            setTimeout(() => {
-                const botMsg = document.createElement('div');
-                botMsg.className = 'flex items-start gap-2.5';
-                botMsg.innerHTML = `
-                    <div class="w-7 h-7 rounded-full bg-[#1D2F8C]/10 flex items-center justify-center shrink-0 text-[#1D2F8C] font-bold text-xs mt-0.5">
-                        RF
-                    </div>
-                    <div class="bg-white border border-slate-200 rounded-2xl rounded-tl-none p-3.5 shadow-2xs max-w-[85%] space-y-2 text-xs">
-                        <p class="text-slate-800 leading-relaxed">
-                            Terima kasih telah menghubungi kami. Pesan Anda telah kami catat:
-                        </p>
-                        <p class="text-slate-600 bg-slate-50 p-2 rounded border border-slate-100 font-mono text-[11px] quote-msg"></p>
-                        <p class="text-slate-600 text-[11px] leading-relaxed">
-                            Integrasi bot AI otomatis sedang dalam proses. Agar pertanyaan ini segera direspons oleh konsultan kami, silakan lanjutkan melalui:
-                        </p>
-                        <a href="https://wa.me/6281225888805?text=${encodeURIComponent('Halo PT. Razen Smart Service, saya ingin menanyakan: ' + teks)}" 
-                           target="_blank" 
-                           rel="noopener noreferrer" 
-                           class="inline-flex items-center px-3.5 py-2 rounded-lg bg-emerald-600 text-white font-semibold text-xs hover:bg-emerald-700 transition-colors">
-                            Lanjut via WhatsApp
-                        </a>
-                    </div>
-                `;
-                const quoteEl = botMsg.querySelector('.quote-msg');
-                if (quoteEl) {
-                    quoteEl.textContent = `"${teks}"`;
+            try {
+                const res = await fetch(form.dataset.endpoint, {
+                    method: 'POST',
+                    headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+                    body: payload,
+                });
+                const data = await res.json().catch(() => ({}));
+
+                if (!res.ok) {
+                    const pesanGalat = data.errors ? Object.values(data.errors).flat()[0] : null;
+                    tampilkanGalat(pesanGalat || form.dataset.galat);
+                    return;
                 }
-                areaPesan.appendChild(botMsg);
-                areaPesan.scrollTop = areaPesan.scrollHeight;
-            }, 500);
+
+                tambahGelembung(teks, true);
+                input.value = '';
+                if (identitas) identitas.classList.add('hidden');
+                tambahGelembung(data.balasan || '', false);
+            } catch (err) {
+                tampilkanGalat(form.dataset.galat);
+            } finally {
+                if (tombol) tombol.disabled = false;
+            }
         });
     }
 });

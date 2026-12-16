@@ -221,7 +221,7 @@ class ChatInboxController extends Controller
         $oldStatus = $lead->status;
         $lead->update([
             'status' => $validated['status'],
-            'catatan' => $validated['catatan'] ? trim(($lead->catatan ? $lead->catatan . "\n" : '') . $validated['catatan']) : $lead->catatan,
+            'catatan' => ! empty($validated['catatan']) ? trim(($lead->catatan ? $lead->catatan . "\n" : '') . $validated['catatan']) : $lead->catatan,
         ]);
 
         AuditLog::record(

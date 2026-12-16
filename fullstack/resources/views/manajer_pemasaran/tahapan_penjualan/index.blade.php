@@ -1,6 +1,6 @@
 @extends('layouts.dashboard')
 
-@section('title', 'Tahapan Penjualan - Smart Service')
+@section('title', 'Tahapan Penjualan - RazenFlow')
 @section('header-title', __('marketing_pipeline.pipeline_title'))
 
 @section('content')

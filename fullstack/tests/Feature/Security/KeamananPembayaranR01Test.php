@@ -151,6 +151,7 @@ class KeamananPembayaranR01Test extends TestCase
             'nama' => 'Penyerang Status',
             'telepon' => '08999888777',
             'email' => 'attacker@example.com',
+            'persetujuan_pdp' => '1',
             'status' => 'dibayar',
             'status_pembayaran' => 'sukses',
             'payment_status' => 'paid',
