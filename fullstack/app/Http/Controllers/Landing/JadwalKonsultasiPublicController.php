@@ -37,6 +37,7 @@ class JadwalKonsultasiPublicController extends Controller
             'tanggal_jadwal.required' => 'Pilih tanggal jadwal yang diinginkan.',
             'tanggal_jadwal.after_or_equal' => 'Tanggal jadwal tidak boleh di masa lampau.',
             'waktu_jadwal.required' => 'Pilih slot jam pertemuan.',
+            'persetujuan_pdp.required' => 'Persetujuan kebijakan privasi wajib dicentang.',
             'persetujuan_pdp.accepted' => 'Persetujuan kebijakan privasi wajib dicentang.',
         ]);
 

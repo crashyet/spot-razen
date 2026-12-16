@@ -34,6 +34,7 @@ class KirimChatWebRequest extends FormRequest
             'nama.required' => 'Nama wajib diisi.',
             'telepon.required' => 'Nomor WhatsApp wajib diisi.',
             'pesan.required' => 'Pesan tidak boleh kosong.',
+            'persetujuan_pdp.required' => 'Persetujuan kebijakan privasi wajib dicentang.',
             'persetujuan_pdp.accepted' => 'Persetujuan kebijakan privasi wajib dicentang.',
         ];
     }

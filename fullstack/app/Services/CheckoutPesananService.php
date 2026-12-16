@@ -26,7 +26,10 @@ class CheckoutPesananService
             'catatan' => ['nullable', 'string', 'max:500'],
             'metode_pembayaran' => ['nullable', 'string', 'max:10'],
             'idempotency_key' => ['nullable', 'string', 'max:100'],
-        ], ['persetujuan_pdp.accepted' => 'Persetujuan kebijakan privasi wajib dicentang.']);
+        ], [
+            'persetujuan_pdp.required' => 'Persetujuan kebijakan privasi wajib dicentang.',
+            'persetujuan_pdp.accepted' => 'Persetujuan kebijakan privasi wajib dicentang.',
+        ]);
 
         // R02: Validasi status produk dan merek pemilik
         if (!$product->isActive()) {

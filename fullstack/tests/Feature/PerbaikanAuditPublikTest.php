@@ -49,7 +49,7 @@ class PerbaikanAuditPublikTest extends TestCase
     {
         $this->post(route('landing.produk.checkout', $this->product->slug), [
             'nama' => 'Uji', 'telepon' => '081234567890', 'email' => 'uji@example.com',
-        ])->assertSessionHasErrors('persetujuan_pdp');
+        ])->assertSessionHasErrors(['persetujuan_pdp' => 'Persetujuan kebijakan privasi wajib dicentang.']);
 
         $this->post(route('landing.produk.checkout', $this->product->slug), [
             'nama' => 'Uji', 'telepon' => '081234567890', 'email' => 'uji@example.com', 'persetujuan_pdp' => '1',
