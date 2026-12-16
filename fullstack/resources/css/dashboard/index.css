@@ -245,3 +245,21 @@ select option[value=""] {
 select option:not([value=""]) {
     color: #0F172A !important;
 }
+
+/* Wadah tabel geser menjadi acuan lebar pesan data kosong */
+.overflow-x-auto:has(.tabel-kosong-tetap) {
+    container-type: inline-size;
+}
+
+/* Pesan data kosong menempel di area terlihat selebar wadah tabel */
+.overflow-x-auto td[colspan]:has(> .tabel-kosong-tetap) {
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+}
+.tabel-kosong-tetap {
+    position: sticky;
+    left: 0;
+    box-sizing: border-box;
+    width: 100cqw;
+    padding-inline: 1rem;
+}

@@ -252,7 +252,7 @@ return [
         'notice_title' => 'Informasi Layanan Chat:',
         'notice_desc' => 'Pertanyaan Anda dijawab asisten AI berdasarkan data harga resmi. Bila perlu, percakapan diteruskan ke konsultan kami dan dibalas melalui WhatsApp.',
         'identity_name' => 'Nama Anda',
-        'identity_phone' => 'Nomor WhatsApp (08xx)',
+        'identity_phone' => 'WhatsApp (08xx)',
         'identity_consent' => 'Saya setuju data saya diproses untuk menjawab pertanyaan ini sesuai kebijakan privasi.',
         'error_generic' => 'Pesan gagal terkirim. Silakan coba lagi atau hubungi kami via WhatsApp.',
         'quick_catalog' => 'Lihat Seluruh Katalog Produk',

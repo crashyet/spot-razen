@@ -23,13 +23,13 @@
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
                 </svg>
             </a>
-            <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-[#1D2F8C] text-white flex items-center justify-center font-bold text-xs shrink-0">
+            <div class="hidden sm:flex w-10 h-10 rounded-full bg-[#1D2F8C] text-white items-center justify-center font-bold text-xs shrink-0">
                 {{ strtoupper(substr($activeLead->nama, 0, 2)) }}
             </div>
             <div class="min-w-0 flex-1">
                 <div class="flex items-center gap-1.5 sm:gap-2">
                     <h2 class="text-xs sm:text-sm font-bold text-[#0F172A] truncate">{{ $activeLead->nama }}</h2>
-                    <span class="px-1.5 sm:px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-bold border shrink-0 {{ $statusBadgeClass }}">
+                    <span class="hidden sm:inline-flex px-2 py-0.5 rounded-full text-[10px] font-bold border shrink-0 {{ $statusBadgeClass }}">
                         {{ strtoupper(str_replace('_', ' ', $activeLead->status)) }}
                     </span>
                 </div>
@@ -38,8 +38,8 @@
                         <svg class="w-3 h-3 text-emerald-600" fill="currentColor" viewBox="0 0 24 24"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.711 2.598 2.664-.699c.96.541 1.961.828 2.796.828 3.182 0 5.768-2.587 5.768-5.766.001-3.182-2.585-5.814-5.768-5.814zm0 10.377c-.77 0-1.637-.253-2.327-.662l-.167-.099-1.58.415.422-1.541-.109-.174c-.456-.729-.698-1.516-.697-2.316.001-2.427 1.975-4.401 4.404-4.401 2.427 0 4.402 1.974 4.403 4.401-.001 2.427-1.976 4.377-4.456 4.377z"/></svg>
                         {{ $activeLead->telepon }}
                     </span>
-                    <span>&bull;</span>
-                    <span class="text-[10px] sm:text-[11px] truncate">PIC: {{ $activeLead->assignedTo ? $activeLead->assignedTo->name : 'Belum Ditugaskan' }}</span>
+                    <span class="hidden sm:inline">&bull;</span>
+                    <span class="hidden sm:inline text-[11px] truncate">PIC: {{ $activeLead->assignedTo ? $activeLead->assignedTo->name : 'Belum Ditugaskan' }}</span>
                 </div>
             </div>
         </div>
@@ -52,7 +52,7 @@
                 <select
                     name="status"
                     onchange="this.form.submit()"
-                    class="text-xs bg-[#F8FAFC] border border-[#CBD5E1] rounded-lg px-2 sm:px-2.5 py-1.5 text-[#0F172A] font-semibold focus:outline-none focus:border-[#1D2F8C] max-w-[95px] sm:max-w-[145px] truncate"
+                    class="text-xs bg-[#F8FAFC] border border-[#CBD5E1] rounded-lg px-2 sm:px-2.5 py-1.5 text-[#0F172A] font-semibold focus:outline-none focus:border-[#1D2F8C] max-w-[112px] sm:max-w-[145px] truncate"
                     title="Perbarui Status Prospek Langsung"
                 >
                     <option value="new" {{ $activeLead->status === 'new' ? 'selected' : '' }}>Baru</option>
@@ -188,8 +188,8 @@
     {{-- Baris Input Kirim Balasan (Composer Footer) --}}
     <div class="p-3.5 bg-white border-t border-[#E2E8F0] space-y-2.5 shrink-0">
         {{-- Toolbar Balasan Cepat & Mode AI --}}
-        <div class="flex items-center justify-between gap-2 overflow-x-auto pb-0.5 text-xs">
-            <div class="flex items-center gap-1.5 overflow-x-auto">
+        <div class="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-2 pb-0.5 text-xs">
+            <div class="flex items-center gap-1.5 overflow-x-auto min-w-0">
                 <span class="text-[11px] text-[#94A3B8] font-semibold flex items-center gap-1 shrink-0">
                     <span>Balasan:</span>
                 </span>
@@ -248,7 +248,7 @@
                     id="chat-message-input"
                     name="message"
                     rows="2"
-                    placeholder="Ketik pesan balasan WhatsApp... (Tekan Enter untuk kirim, Shift+Enter untuk baris baru)"
+                    placeholder="Ketik balasan WhatsApp… (Enter kirim, Shift+Enter baris baru)"
                     class="block w-full bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl px-3.5 py-2 text-xs text-[#0F172A] focus:outline-none focus:border-[#1D2F8C] focus:bg-white resize-none transition-colors"
                     required
                 ></textarea>
@@ -257,7 +257,7 @@
             <button
                 type="submit"
                 id="btn-send-message"
-                class="inline-flex items-center justify-center gap-1.5 px-4.5 py-2.5 rounded-xl bg-[#1D2F8C] hover:bg-[#152369] text-white font-semibold text-xs transition-colors shadow-xs shrink-0 h-[42px] cursor-pointer"
+                class="inline-flex items-center justify-center gap-1.5 px-3 sm:px-4.5 py-2.5 rounded-xl bg-[#1D2F8C] hover:bg-[#152369] text-white font-semibold text-xs transition-colors shadow-xs shrink-0 h-[42px] cursor-pointer"
             >
                 <span>Kirim</span>
                 <svg class="w-3.5 h-3.5 rotate-90 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -267,7 +267,7 @@
         </form>
 
         {{-- Status Kepatuhan & OutboundGateway Protection Info --}}
-        <div class="flex items-center justify-between text-[10px] text-[#94A3B8]">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-0.5 text-[10px] text-[#94A3B8]">
             <span class="flex items-center gap-1 text-emerald-700 font-medium">
                 <svg class="w-3 h-3 text-emerald-600 inline" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />

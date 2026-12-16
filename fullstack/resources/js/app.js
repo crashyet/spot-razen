@@ -6,6 +6,7 @@ import './auth/reset-password.js';
 import './dashboard/index.js';
 import './common/confirm.js';
 import './common/select.js';
+import './common/tabel-kosong.js';
 import './manajer_pemasaran/produk-form.js';
 import './manajer_pemasaran/kampanye-form.js';
 import './super_admin/tipe-produk-form.js';

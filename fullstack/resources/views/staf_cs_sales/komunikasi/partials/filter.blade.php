@@ -86,8 +86,8 @@
             </button>
             <x-button-reset
                 :href="route('staf_cs_sales.komunikasi.index')"
-                title="{{ __('dashboard.reset_filter')"
-                label="{{ __('dashboard.reset_filter')"
+                :title="__('dashboard.reset_filter')"
+                :label="__('dashboard.reset_filter')"
             />
         </div>
     </form>

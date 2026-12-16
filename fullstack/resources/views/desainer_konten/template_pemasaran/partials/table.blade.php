@@ -26,7 +26,7 @@
             <table class="w-full text-left text-xs sm:text-sm">
                 <thead class="bg-slate-50 border-b border-[#E2E8F0] text-[11px] font-semibold text-[#64748B] uppercase tracking-wider">
                     <tr>
-                        <th class="px-4 py-3">Template & Merek</th>
+                        <th class="px-4 py-3 min-w-[220px]">Template & Merek</th>
                         <th class="px-4 py-3">Kategori</th>
                         <th class="px-4 py-3">Versi</th>
                         <th class="px-4 py-3">Status Konten</th>
@@ -38,11 +38,11 @@
                     @foreach($templates as $t)
                         <tr class="hover:bg-slate-50/80 transition-colors">
                             <td class="px-4 py-3">
-                                <div class="font-bold text-[#0F172A] line-clamp-1 mb-0.5">
+                                <div class="font-bold text-[#0F172A] line-clamp-2 mb-0.5">
                                     {{ $t->judul }}
                                 </div>
-                                <div class="flex items-center gap-1.5 text-xs text-[#64748B]">
-                                    <span class="inline-block w-2 h-2 rounded-full" style="background-color: {{ $t->brand->warna_utama ?? '#1D2F8C' }};"></span>
+                                <div class="flex flex-wrap items-center gap-x-1.5 text-xs text-[#64748B]">
+                                    <span class="inline-block w-2 h-2 rounded-full shrink-0" style="background-color: {{ $t->brand->warna_utama ?? '#1D2F8C' }};"></span>
                                     <span>{{ $t->brand->nama }}</span>
                                     @if($t->product)
                                         <span>• {{ $t->product->nama }}</span>

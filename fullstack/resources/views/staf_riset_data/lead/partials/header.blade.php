@@ -1,5 +1,5 @@
 {{-- Header judul halaman dan tombol tindakan modul lead --}}
-<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+<div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
     <div>
         <h2 class="text-lg sm:text-xl font-bold text-[#0F172A] tracking-tight">
             {{ __('modules.research.lead_header') }}
@@ -8,7 +8,7 @@
             {{ __('modules.research.lead_header_sub') }}
         </p>
     </div>
-    <div class="shrink-0 flex items-center gap-2">
+    <div class="flex flex-wrap items-center gap-2 lg:shrink-0">
         <a
             href="{{ route('staf_riset_data.lead.pencarian.index') }}"
             class="w-fit inline-flex items-center justify-center px-3.5 py-2 rounded-xl bg-indigo-50 text-indigo-700 text-xs sm:text-sm font-semibold hover:bg-indigo-100 transition-colors shadow-2xs whitespace-nowrap"

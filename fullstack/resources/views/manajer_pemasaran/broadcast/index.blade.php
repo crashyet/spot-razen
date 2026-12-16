@@ -107,15 +107,15 @@
             <h3 class="font-bold text-[#0F172A] text-sm">{{ __('marketing_campaigns.broadcast_list') }}</h3>
             
             {{-- Filter Brand & Status --}}
-            <form method="GET" class="flex items-center gap-2">
-                <select name="brand_id" onchange="this.form.submit()" class="text-xs border border-[#CBD5E1] rounded-lg px-2.5 py-1.5 focus:ring-1 focus:ring-[#1D2F8C] bg-white text-[#0F172A]">
+            <form method="GET" class="grid grid-cols-1 sm:flex sm:items-center gap-2">
+                <select name="brand_id" onchange="this.form.submit()" class="w-full sm:w-auto min-w-0 text-xs border border-[#CBD5E1] rounded-lg px-2.5 py-1.5 focus:ring-1 focus:ring-[#1D2F8C] bg-white text-[#0F172A]">
                     <option value="">{{ __('marketing_campaigns.all_brands') }}</option>
                     @foreach($brands as $b)
                         <option value="{{ $b->id }}" {{ request('brand_id') == $b->id ? 'selected' : '' }}>{{ $b->nama }}</option>
                     @endforeach
                 </select>
 
-                <select name="status" onchange="this.form.submit()" class="text-xs border border-[#CBD5E1] rounded-lg px-2.5 py-1.5 focus:ring-1 focus:ring-[#1D2F8C] bg-white text-[#0F172A]">
+                <select name="status" onchange="this.form.submit()" class="w-full sm:w-auto min-w-0 text-xs border border-[#CBD5E1] rounded-lg px-2.5 py-1.5 focus:ring-1 focus:ring-[#1D2F8C] bg-white text-[#0F172A]">
                     <option value="">{{ __('marketing_campaigns.all_status') }}</option>
                     <option value="draf" {{ request('status') == 'draf' ? 'selected' : '' }}>{{ __('marketing_campaigns.status_broadcast_draft') }}</option>
                     <option value="terjadwal" {{ request('status') == 'terjadwal' ? 'selected' : '' }}>{{ __('marketing_campaigns.status_broadcast_scheduled') }}</option>

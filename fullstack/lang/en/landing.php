@@ -252,7 +252,7 @@ return [
         'notice_title' => 'Chat Service Information:',
         'notice_desc' => 'Your questions are answered by an AI assistant using official price data. When needed, the conversation is forwarded to our consultants and answered via WhatsApp.',
         'identity_name' => 'Your name',
-        'identity_phone' => 'WhatsApp number (08xx)',
+        'identity_phone' => 'WhatsApp (08xx)',
         'identity_consent' => 'I agree my data is processed to answer this question in line with the privacy policy.',
         'error_generic' => 'Message failed to send. Please try again or contact us via WhatsApp.',
         'quick_catalog' => 'View Full Product Catalog',
