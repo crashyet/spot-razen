@@ -52,22 +52,10 @@ class LeadPolicy
         return false;
     }
 
-    /** Menentukan apakah pengguna dapat menghapus lead. */
+    /** Hapus langsung hanya untuk Super Admin; staf memakai alur permintaan penghapusan (SG-09). */
     public function delete(User $user, Lead $lead): bool
     {
-        if (! $user->isActive()) {
-            return false;
-        }
-
-        if ($user->isSuperAdmin()) {
-            return true;
-        }
-
-        if ($user->hasRole(Role::STAF_RISET_DATA)) {
-            return $user->canAccessBrand($lead->brand_id);
-        }
-
-        return false;
+        return $user->isActive() && $user->isSuperAdmin();
     }
 
     /** Menentukan apakah pengguna berhak menugaskan prospek (S01, S15). */

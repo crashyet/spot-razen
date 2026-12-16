@@ -19,8 +19,7 @@ class HapusLeadTerkaitRisetTest extends TestCase
     public function test_hapus_lead_dengan_riset_ditolak_dengan_pesan(): void
     {
         $brand = Brand::create(['nama' => 'Brand Alpha', 'slug' => 'brand-alpha', 'is_active' => true]);
-        $staf = User::factory()->create(['role' => Role::STAF_RISET_DATA->value, 'is_active' => true]);
-        $staf->brands()->attach($brand->id);
+        $staf = User::factory()->create(['role' => Role::SUPER_ADMIN->value, 'is_active' => true]);
 
         $lead = Lead::create(['merek_id' => $brand->id, 'name' => 'Prospek Riset', 'phone' => '081200000001']);
         $template = ResearchTemplate::create([

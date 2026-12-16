@@ -224,8 +224,8 @@ class LeadManagementTest extends TestCase
         $this->assertEquals('Yogyakarta', $lead->city);
     }
 
-    /** Hapus lead untuk data yang keliru. */
-    public function test_staf_riset_can_delete_lead(): void
+    /** Hapus langsung hanya untuk Super Admin; Staf Riset ditolak (SG-09). */
+    public function test_hanya_super_admin_dapat_menghapus_lead_langsung(): void
     {
         $lead = Lead::create([
             'merek_id' => $this->brandA->id,
@@ -233,10 +233,14 @@ class LeadManagementTest extends TestCase
             'phone' => '081200000000',
         ]);
 
-        $response = $this->actingAs($this->stafRiset)
-            ->delete(route('staf_riset_data.lead.destroy', $lead));
+        $this->actingAs($this->stafRiset)
+            ->delete(route('staf_riset_data.lead.destroy', $lead))
+            ->assertForbidden();
+        $this->assertDatabaseHas('prospek', ['id' => $lead->id]);
 
-        $response->assertRedirect(route('staf_riset_data.lead.index'));
+        $this->actingAs($this->superAdmin)
+            ->delete(route('staf_riset_data.lead.destroy', $lead))
+            ->assertRedirect(route('staf_riset_data.lead.index'));
         $this->assertDatabaseMissing('prospek', ['id' => $lead->id]);
     }
 
