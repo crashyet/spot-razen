@@ -226,6 +226,10 @@ class LeadController extends Controller
     {
         $this->authorize('delete', $lead);
 
+        if ($lead->researches()->exists() || $lead->solutionProposals()->exists()) {
+            return back()->with('error', "Prospek '{$lead->name}' tidak dapat dihapus karena masih memiliki dokumen riset atau proposal.");
+        }
+
         $name = $lead->name;
         $before = $lead->only(['name', 'phone', 'email', 'brand_id']);
         $lead->delete();
