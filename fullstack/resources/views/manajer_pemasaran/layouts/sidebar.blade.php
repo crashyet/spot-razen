@@ -103,13 +103,15 @@
                     </svg>
                 </x-dashboard.sidebar-accordion-item>
 
-                {{-- Menu Accordion: Peninjauan Riset --}}
+                {{-- Menu Accordion: Peninjauan Riset, Proposal & Konten --}}
                 <x-dashboard.sidebar-accordion-item
                     id="peninjauan-riset"
                     :label="__('dashboard.research_review')"
                     :items="[
                         ['label' => __('dashboard.research_list'), 'route' => 'manajer_pemasaran.peninjauan-riset.index', 'activePatterns' => ['manajer_pemasaran.peninjauan-riset.*']],
                         ['label' => __('dashboard.proposal_review'), 'route' => 'manajer_pemasaran.peninjauan_proposal.index', 'activePatterns' => ['manajer_pemasaran.peninjauan_proposal.*']],
+                        ['label' => 'Kepatuhan Konten', 'route' => 'desainer_konten.kepatuhan_konten.index', 'activePatterns' => ['desainer_konten.kepatuhan_konten.*']],
+                        ['label' => 'Template & Landing Page', 'route' => 'desainer_konten.template_pemasaran.index', 'activePatterns' => ['desainer_konten.template_pemasaran.*']],
                     ]"
                 >
                     <svg class="h-4.5 w-4.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">

@@ -153,7 +153,6 @@
                 </a>
                 <form method="POST" action="{{ route('desainer_konten.aset_merek.toggle-status', $asset) }}">
                     @csrf
-                    @method('PATCH')
                     <button
                         type="submit"
                         class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition-colors cursor-pointer"

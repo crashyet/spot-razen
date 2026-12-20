@@ -1,4 +1,11 @@
-{{-- Form Keputusan Peninjauan Resmi & Dispensasi Klaim --}}
+{{-- Form Keputusan Peninjauan Resmi & Dispensasi Klaim (Pemisahan Peran SRS: Hanya Manajer Pemasaran / Super Admin) --}}
+@php
+    $canReview = auth()->user()?->can('review', $template) ?? false;
+    $canApprove = auth()->user()?->can('approve', $template) ?? false;
+    $canGrantException = auth()->user()?->can('grantException', $template) ?? false;
+@endphp
+
+@if($canReview || $canApprove || $canGrantException)
 <div class="bg-white border border-[#E2E8F0] rounded-xl p-5 sm:p-6 shadow-xs">
     <h2 class="text-xs sm:text-sm font-bold text-[#0F172A] mb-4 pb-2 border-b border-[#E2E8F0]">
         Catat Keputusan Peninjauan Resmi
@@ -13,47 +20,51 @@
             </label>
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                 {{-- 1. Minta Revisi --}}
-                <label class="flex items-start gap-3 p-3.5 rounded-xl border border-[#CBD5E1] bg-white cursor-pointer hover:bg-slate-50 transition-colors">
-                    <input
-                        type="radio"
-                        name="tindakan"
-                        value="request_revision"
-                        checked
-                        class="mt-0.5 text-[#1D2F8C] focus:ring-[#1D2F8C] shrink-0"
-                    >
-                    <div class="space-y-0.5">
-                        <span class="block text-xs font-bold text-[#0F172A]">Minta Revisi</span>
-                        <span class="block text-[11px] text-[#64748B] leading-snug">
-                            Kembalikan materi ke desainer dengan catatan perbaikan
-                        </span>
-                    </div>
-                </label>
+                @if($canReview)
+                    <label class="flex items-start gap-3 p-3.5 rounded-xl border border-[#CBD5E1] bg-white cursor-pointer hover:bg-slate-50 transition-colors">
+                        <input
+                            type="radio"
+                            name="tindakan"
+                            value="request_revision"
+                            checked
+                            class="mt-0.5 text-[#1D2F8C] focus:ring-[#1D2F8C] shrink-0"
+                        >
+                        <div class="space-y-0.5">
+                            <span class="block text-xs font-bold text-[#0F172A]">Minta Revisi</span>
+                            <span class="block text-[11px] text-[#64748B] leading-snug">
+                                Kembalikan materi ke desainer dengan catatan perbaikan
+                            </span>
+                        </div>
+                    </label>
+                @endif
 
                 {{-- 2. Setujui Publikasi --}}
-                <label class="flex items-start gap-3 p-3.5 rounded-xl border {{ $template->status_kepatuhan === 'flagged' ? 'border-slate-200 bg-slate-50 opacity-60 cursor-not-allowed' : 'border-[#CBD5E1] bg-white cursor-pointer hover:bg-slate-50' }} transition-colors">
-                    <input
-                        type="radio"
-                        name="tindakan"
-                        value="approve"
-                        {{ $template->status_kepatuhan === 'flagged' ? 'disabled' : '' }}
-                        class="mt-0.5 text-[#1D2F8C] focus:ring-[#1D2F8C] shrink-0"
-                    >
-                    <div class="space-y-0.5">
-                        <span class="block text-xs font-bold {{ $template->status_kepatuhan === 'flagged' ? 'text-slate-500' : 'text-[#0F172A]' }}">
-                            Setujui Publikasi
-                        </span>
-                        <span class="block text-[11px] {{ $template->status_kepatuhan === 'flagged' ? 'text-rose-600 font-medium' : 'text-[#64748B]' }} leading-snug">
-                            @if($template->status_kepatuhan === 'flagged')
-                                Terkunci: terdapat pelanggaran klaim atau penafian belum lengkap
-                            @else
-                                Materi lolos dan siap untuk dipublikasikan
-                            @endif
-                        </span>
-                    </div>
-                </label>
+                @if($canApprove)
+                    <label class="flex items-start gap-3 p-3.5 rounded-xl border {{ $template->status_kepatuhan === 'flagged' ? 'border-slate-200 bg-slate-50 opacity-60 cursor-not-allowed' : 'border-[#CBD5E1] bg-white cursor-pointer hover:bg-slate-50' }} transition-colors">
+                        <input
+                            type="radio"
+                            name="tindakan"
+                            value="approve"
+                            {{ $template->status_kepatuhan === 'flagged' ? 'disabled' : '' }}
+                            class="mt-0.5 text-[#1D2F8C] focus:ring-[#1D2F8C] shrink-0"
+                        >
+                        <div class="space-y-0.5">
+                            <span class="block text-xs font-bold {{ $template->status_kepatuhan === 'flagged' ? 'text-slate-500' : 'text-[#0F172A]' }}">
+                                Setujui Publikasi
+                            </span>
+                            <span class="block text-[11px] {{ $template->status_kepatuhan === 'flagged' ? 'text-rose-600 font-medium' : 'text-[#64748B]' }} leading-snug">
+                                @if($template->status_kepatuhan === 'flagged')
+                                    Terkunci: terdapat pelanggaran klaim atau penafian belum lengkap
+                                @else
+                                    Materi lolos dan siap untuk dipublikasikan
+                                @endif
+                            </span>
+                        </div>
+                    </label>
+                @endif
 
                 {{-- 3. Beri Dispensasi Sah (Jika Memiliki Hak) --}}
-                @can('grantException', $template)
+                @if($canGrantException)
                     <label class="flex items-start gap-3 p-3.5 rounded-xl border border-purple-200 bg-purple-50/40 cursor-pointer hover:bg-purple-50 transition-colors">
                         <input
                             type="radio"
@@ -68,7 +79,7 @@
                             </span>
                         </div>
                     </label>
-                @endcan
+                @endif
             </div>
         </div>
 
@@ -118,3 +129,14 @@
         </div>
     </form>
 </div>
+@else
+<div class="bg-slate-50 border border-[#E2E8F0] rounded-xl p-4 sm:p-5 text-xs text-[#475569] flex items-start gap-3">
+    <svg class="w-5 h-5 text-[#1D2F8C] shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+    </svg>
+    <div>
+        <p class="font-bold text-[#0F172A]">Persetujuan Publikasi Memerlukan Peninjauan Manajer Pemasaran</p>
+        <p class="mt-0.5 leading-relaxed">Sesuai kebijakan pemisahan peran (SRS), penyusun materi tidak dapat menyetujui publikasi materinya sendiri. Ajukan materi yang telah lolos pemeriksaan agar ditinjau dan disetujui oleh Manajer Pemasaran.</p>
+    </div>
+</div>
+@endif

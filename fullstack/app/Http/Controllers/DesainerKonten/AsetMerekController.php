@@ -94,7 +94,7 @@ class AsetMerekController extends Controller
             'jalur_berkas' => $jalurBerkas,
             'kode_warna_hex' => $validated['kode_warna_hex'] ?? null,
             'muatan_aturan' => $muatanAturan,
-            'apakah_aktif' => $request->boolean('apakah_aktif', true),
+            'apakah_aktif' => $request->boolean('apakah_aktif'),
             'dibuat_oleh_id' => $request->user()->id,
         ]);
 
@@ -132,7 +132,7 @@ class AsetMerekController extends Controller
             'tipe_produk_id' => $validated['tipe_produk_id'] ?? null,
             'produk_id' => $validated['produk_id'] ?? null,
             'kode_warna_hex' => $validated['kode_warna_hex'] ?? $asset->kode_warna_hex,
-            'apakah_aktif' => $request->boolean('apakah_aktif', $asset->apakah_aktif),
+            'apakah_aktif' => $request->boolean('apakah_aktif'),
         ];
 
         if ($request->hasFile('berkas')) {

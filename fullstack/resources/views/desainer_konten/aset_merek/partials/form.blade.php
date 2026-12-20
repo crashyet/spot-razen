@@ -210,16 +210,34 @@
 
     {{-- Status Aktif --}}
     <div class="flex items-center gap-2 pt-2">
+        <input type="hidden" name="apakah_aktif" value="0">
         <input
             type="checkbox"
-            id="apakah_aktif"
+            id="apakah_aktif_{{ $asset?->id ?? 'create' }}"
             name="apakah_aktif"
             value="1"
             {{ old('apakah_aktif', $asset->apakah_aktif ?? true) ? 'checked' : '' }}
             class="h-4 w-4 rounded border-[#E2E8F0] text-[#1D2F8C] focus:ring-[#1D2F8C]"
         >
-        <label for="apakah_aktif" class="text-xs sm:text-sm font-medium text-[#0F172A]">
+        <label for="apakah_aktif_{{ $asset?->id ?? 'create' }}" class="text-xs sm:text-sm font-medium text-[#0F172A]">
             Aset Aktif dan Siap Digunakan dalam Konten Pemasaran
         </label>
+    </div>
+
+    {{-- Tombol Aksi Simpan & Batal (MP-08) --}}
+    <div class="flex items-center justify-end gap-2.5 pt-4 mt-4 border-t border-[#E2E8F0]">
+        <button
+            type="button"
+            data-modal-close
+            class="h-10 px-4 inline-flex items-center justify-center rounded-xl text-xs sm:text-sm font-semibold text-[#64748B] bg-slate-100 hover:bg-slate-200 transition-colors cursor-pointer"
+        >
+            Batal
+        </button>
+        <button
+            type="submit"
+            class="h-10 px-5 inline-flex items-center justify-center rounded-xl text-xs sm:text-sm font-semibold text-white bg-[#1D2F8C] hover:bg-[#152369] transition-colors shadow-xs cursor-pointer"
+        >
+            {{ $asset ? 'Simpan Perubahan Aset' : 'Simpan Aset Merek' }}
+        </button>
     </div>
 </div>

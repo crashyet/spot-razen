@@ -132,6 +132,10 @@ class KepatuhanKontenService
 
         $apakahLolos = empty($frasaTerlarangDitemukan) && empty($penafianHilang) && $izinValid && $amanAi;
 
+        // Pastikan skor risiko mencerminkan temuan lokal walaupun layanan AI tidak mengembalikan skor > 0 (LP-08)
+        $skorRisikoLokal = min(100, (count($frasaTerlarangDitemukan) * 45) + (count($penafianHilang) * 20));
+        $skorRisikoAkhir = max($skorRisikoAi, $skorRisikoLokal);
+
         // Validasi dispensasi (U07): wajib terikat versi aktif dan hash konten
         $dispensasiMasihBerlaku = false;
         if ($template->status_kepatuhan === 'exception_granted') {
@@ -157,10 +161,17 @@ class KepatuhanKontenService
                 ? 'Lolos pemeriksaan kepatuhan kebijakan periklanan.'
                 : 'Ditemukan ' . count($frasaTerlarangDitemukan) . ' klaim terlarang dan ' . count($penafianHilang) . ' penafian wajib.';
 
-            $template->update([
+            $updateData = [
                 'status_kepatuhan' => $statusKepatuhan,
                 'catatan_kepatuhan' => $catatanRingkas,
-            ]);
+            ];
+
+            // LP-08: Halaman yang gagal kepatuhan tidak boleh tetap berstatus Dipublikasikan
+            if (! $apakahLolos && $template->status === 'published') {
+                $updateData['status'] = 'draft';
+            }
+
+            $template->update($updateData);
         }
 
         $hasil = [
@@ -171,8 +182,8 @@ class KepatuhanKontenService
             'nomor_izin_tercantum' => $izinValid,
             'total_aturan_diperiksa' => $aturanAset->count() + 6,
             'waktu_pemeriksaan' => now()->toIso8601String(),
-            'skor_risiko_ai' => $skorRisikoAi,
-            'aman_diterbitkan_ai' => $amanAi,
+            'skor_risiko_ai' => $skorRisikoAkhir,
+            'aman_diterbitkan_ai' => $apakahLolos,
             'isu_ai' => $aiIssues,
             'saran_revisi_ai' => $saranRevisiAi,
             'bagian_konten' => $bagianKonten,
@@ -211,19 +222,34 @@ class KepatuhanKontenService
             }
         }
 
-        $aiResult = $this->aiService->auditCompliance([
-            'channel' => $channel,
-            'content_text' => $text,
-            'product_category' => $productCategory,
-        ]);
+        // Jalankan pemindai kebijakan iklan lokal (AdPolicyScanner) agar pelanggaran selalu terdeteksi walau AI offline
+        $temuanKebijakan = $this->scanner->pindaiTeksMentah($text, $productCategory);
+        foreach ($temuanKebijakan as $temuan) {
+            $frasaTerlarang[] = $temuan;
+        }
 
-        $aiData = $aiResult['data'] ?? [];
+        $aiData = [];
+        try {
+            $aiResult = $this->aiService->auditCompliance([
+                'channel' => $channel,
+                'content_text' => $text,
+                'product_category' => $productCategory,
+            ]);
+            if ($aiResult['success'] ?? false) {
+                $aiData = $aiResult['data'] ?? [];
+            }
+        } catch (\Throwable $e) {
+            // Fallback ke hasil pemindaian lokal
+        }
+
         $aiIssues = $aiData['issues_found'] ?? [];
-        $isSafe = ($aiData['is_safe_to_publish'] ?? true) && empty($frasaTerlarang);
+        $localRiskScore = min(100, count($frasaTerlarang) * 45);
+        $riskScore = max((int) ($aiData['risk_score'] ?? 0), $localRiskScore);
+        $isSafe = ($aiData['is_safe_to_publish'] ?? true) && empty($frasaTerlarang) && $riskScore < 40;
 
         return [
             'is_safe' => $isSafe,
-            'risk_score' => $aiData['risk_score'] ?? 0,
+            'risk_score' => $riskScore,
             'local_violations' => $frasaTerlarang,
             'ai_issues' => $aiIssues,
             'suggested_revised_text' => $aiData['suggested_revised_text'] ?? null,

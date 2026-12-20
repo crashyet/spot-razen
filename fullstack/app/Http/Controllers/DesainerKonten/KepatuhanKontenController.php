@@ -168,7 +168,7 @@ class KepatuhanKontenController extends Controller
         }
 
         if ($tindakan === 'approve') {
-            $this->authorize('update', $template);
+            $this->authorize('approve', $template);
 
             if ($template->status_kepatuhan === 'flagged') {
                 return back()->with('pesan_error', 'Konten bermasalah tidak dapat disetujui tanpa perbaikan atau pengecualian sah.');
@@ -192,7 +192,7 @@ class KepatuhanKontenController extends Controller
         }
 
         if ($tindakan === 'request_revision') {
-            $this->authorize('update', $template);
+            $this->authorize('review', $template);
 
             $template->update([
                 'status' => 'revision_requested',

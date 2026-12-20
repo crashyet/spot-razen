@@ -4,22 +4,55 @@ namespace App\Services;
 
 use App\Models\LandingPageSpeedReport;
 use App\Models\MarketingTemplate;
+use Illuminate\Support\Facades\URL;
 
 class LandingPageSpeedService
 {
     /** Batas ambang maksimal LCP pada jaringan seluler sesuai SRS LP-10 (detik). */
     public const AMBANG_BATAS_LCP = 2.50;
 
-    /** Menjalankan pengukuran performa nyata menggunakan Chrome Headless (LP-10). */
+    /** Menjalankan pengukuran performa nyata menggunakan Chrome Headless / fallback HTTP (LP-10). */
     public function ukurKecepatanNyata(MarketingTemplate $template, ?string $targetUrl = null, array $overrideMetrics = []): LandingPageSpeedReport
     {
-        $targetUrl = $targetUrl ?: route('kampanye.publik', $template->slug ?: 'template-' . $template->id);
+        $isPublishedAndCompliant = $template->status === 'published'
+            && in_array($template->status_kepatuhan, ['passed', 'exception_granted'], true);
+
+        if (!$targetUrl) {
+            if ($isPublishedAndCompliant) {
+                $targetUrl = route('kampanye.publik', $template->slug ?: 'template-' . $template->id);
+            } else {
+                $relativeSignedPath = URL::temporarySignedRoute(
+                    'kampanye.publik.speed_preview',
+                    now()->addMinutes(10),
+                    ['template' => $template->id],
+                    false
+                );
+                $baseHost = !app()->runningInConsole() ? request()->getSchemeAndHttpHost() : rtrim((string) config('app.url'), '/');
+                $targetUrl = $baseHost . $relativeSignedPath;
+            }
+        }
+
+        // Pada lingkungan lokal dengan APP_URL domain publik, gunakan host request lokal saat mengukur dari server yang sama
+        $measurementUrl = $targetUrl;
+        if (!app()->runningInConsole() && in_array(request()->getHost(), ['127.0.0.1', 'localhost'], true)) {
+            $parsed = parse_url($targetUrl);
+            $path = ($parsed['path'] ?? '/') . (!empty($parsed['query']) ? '?' . $parsed['query'] : '');
+            $measurementUrl = request()->getSchemeAndHttpHost() . $path;
+        }
 
         if (! empty($overrideMetrics)) {
             return $this->simpanLaporanHasil($template, $targetUrl, $overrideMetrics);
         }
 
-        $res = $this->jalankanRunnerBrowser($targetUrl);
+        $res = $this->jalankanRunnerBrowser($measurementUrl);
+
+        // Fallback pengukuran HTTP langsung bila runner Python gagal atau tidak dapat menjangkau browser
+        if (empty($res['success'])) {
+            $httpFallback = $this->ukurFallbackHttp($template, $measurementUrl);
+            if (!empty($httpFallback['success'])) {
+                $res = $httpFallback;
+            }
+        }
 
         if (empty($res['success'])) {
             return $template->speedReports()->create([
@@ -49,11 +82,41 @@ class LandingPageSpeedService
             'waktu_fcp' => round(($res['fcp_ms'] ?? 0) / 1000, 2),
             'waktu_ttfb' => round($res['ttfb_ms'] ?? 0, 2),
             'total_ukuran_kb' => round(($res['total_bytes'] ?? 0) / 1024, 2),
-            'metode_pengukuran' => 'Chrome Headless CDP (Mobile 4G / 375x667)',
+            'metode_pengukuran' => $res['method'] ?? 'Chrome Headless CDP (Mobile 4G / 375x667)',
             'raw_cdp' => $res,
         ];
 
         return $this->simpanLaporanHasil($template, $targetUrl, $metrics);
+    }
+
+    /** Fallback pengukuran kecepatan berbasis render HTML & ukuran payload pada simulasi Mobile 4G (LP-10). */
+    protected function ukurFallbackHttp(MarketingTemplate $template, string $url): array
+    {
+        try {
+            $start = microtime(true);
+            $template->loadMissing(['brand', 'product']);
+            $html = view('landing.kampanye_publik', compact('template'))->render();
+            $renderMs = (microtime(true) - $start) * 1000;
+            $bytes = strlen($html);
+
+            // Simulasi transfer Mobile 4G (150ms RTT + bandwidth 1.6 Mbps = 204.8 KB/s) + estimasi parse/paint
+            $ttfbMs = round(150 + $renderMs, 1);
+            $downloadMs = round(($bytes / 204800) * 1000, 1);
+            $fcpMs = round($ttfbMs + $downloadMs + 220, 1);
+            $lcpMs = round($fcpMs + 280 + min(600, ($bytes / 1024) * 1.5), 1);
+
+            return [
+                'success' => true,
+                'url' => $url,
+                'lcp_ms' => $lcpMs,
+                'fcp_ms' => $fcpMs,
+                'ttfb_ms' => $ttfbMs,
+                'total_bytes' => $bytes,
+                'method' => 'Server Render & Simulasi Jaringan Mobile 4G (Fallback)',
+            ];
+        } catch (\Throwable $e) {
+            return ['success' => false, 'error' => $e->getMessage()];
+        }
     }
 
     /** Mengukur kecepatan landing page (mendukung override untuk pengujian instan). */
