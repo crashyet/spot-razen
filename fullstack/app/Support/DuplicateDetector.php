@@ -154,6 +154,19 @@ class DuplicateDetector
             }
             if (! empty($movedConsentIds)) {
                 LeadConsent::whereIn('id', $movedConsentIds)->update(['prospek_id' => $primary->id]);
+
+                // AK-03: Sinkronkan kolom snapshot izin pada prospek primer setelah penggabungan riwayat izin
+                foreach (['whatsapp' => 'status_persetujuan_whatsapp', 'email' => 'status_persetujuan_email'] as $channel => $column) {
+                    $latestConsent = LeadConsent::where('prospek_id', $primary->id)
+                        ->where('kanal', $channel)
+                        ->latest('diperoleh_pada')
+                        ->latest('id')
+                        ->first();
+                    if ($latestConsent) {
+                        $primary->{$column} = $latestConsent->status_persetujuan;
+                    }
+                }
+                $primary->save();
             }
             if (! empty($movedInteractionIds)) {
                 ProspectInteraction::whereIn('id', $movedInteractionIds)->update(['prospek_id' => $primary->id]);
@@ -271,5 +284,67 @@ class DuplicateDetector
                 );
             }
         });
+    }
+
+    /** Menghitung skor kemiripan persentase (0-100) secara deterministik antara dua kandidat prospek duplikat (LD-08). */
+    public static function computeSimilarityScore(?Lead $leadA, ?Lead $leadB, ?string $reason = null): int
+    {
+        if (! $leadA || ! $leadB) {
+            return match ($reason) {
+                'same_whatsapp', 'whatsapp_sama', 'telepon_sama' => 95,
+                'same_email', 'email_sama' => 90,
+                'same_name_company', 'nama_perusahaan_sama' => 85,
+                default => 75,
+            };
+        }
+
+        $score = 0;
+
+        $phoneA = $leadA->telepon_ternormalisasi ?? $leadA->normalized_phone;
+        $phoneB = $leadB->telepon_ternormalisasi ?? $leadB->normalized_phone;
+        $phoneMatch = ! empty($phoneA) && $phoneA === $phoneB;
+
+        $emailA = strtolower(trim((string) ($leadA->email ?? '')));
+        $emailB = strtolower(trim((string) ($leadB->email ?? '')));
+        $emailMatch = $emailA !== '' && $emailA === $emailB;
+
+        $bizA = $leadA->perusahaan_prospek_id ?? $leadA->business_id;
+        $bizB = $leadB->perusahaan_prospek_id ?? $leadB->business_id;
+        $bizMatch = ! empty($bizA) && (int) $bizA === (int) $bizB;
+
+        $nameA = strtolower(trim((string) ($leadA->nama ?? $leadA->name ?? '')));
+        $nameB = strtolower(trim((string) ($leadB->nama ?? $leadB->name ?? '')));
+        $namePct = 0.0;
+        if ($nameA !== '' && $nameB !== '') {
+            similar_text($nameA, $nameB, $namePct);
+        }
+
+        $cityA = strtolower(trim((string) ($leadA->kota ?? $leadA->city ?? '')));
+        $cityB = strtolower(trim((string) ($leadB->kota ?? $leadB->city ?? '')));
+        $cityMatch = $cityA !== '' && $cityA === $cityB;
+
+        if ($phoneMatch) {
+            $score += 55;
+        }
+        if ($emailMatch) {
+            $score += 45;
+        }
+        if ($bizMatch) {
+            $score += 20;
+        }
+        $score += (int) round(($namePct / 100) * 30);
+        if ($cityMatch) {
+            $score += 10;
+        }
+
+        if ($phoneMatch && $score < 92) {
+            $score = 92 + (int) round(($namePct / 100) * 8);
+        } elseif ($emailMatch && $score < 88) {
+            $score = 88 + (int) round(($namePct / 100) * 10);
+        } elseif ($bizMatch && $namePct >= 80 && $score < 82) {
+            $score = 85;
+        }
+
+        return min(100, max(50, $score));
     }
 }

@@ -73,6 +73,7 @@ class UndanganKomunitasPublicController extends Controller
                     }
                 })->first();
 
+            $hasEmail = !empty($validated['email']);
             if ($lead) {
                 $lead->update([
                     'nama' => $validated['nama'],
@@ -80,7 +81,7 @@ class UndanganKomunitasPublicController extends Controller
                     'email' => $validated['email'] ?? $lead->email,
                     'catatan' => $validated['catatan'] ?? $lead->catatan,
                     'status_persetujuan_whatsapp' => 'granted',
-                    'status_persetujuan_email' => 'granted',
+                    'status_persetujuan_email' => $hasEmail ? 'granted' : ($lead->status_persetujuan_email ?: 'unverified'),
                     'dasar_hukum' => 'opt_in',
                     'produk_id' => $invite->produk_id ?: $lead->produk_id,
                 ]);
@@ -92,38 +93,44 @@ class UndanganKomunitasPublicController extends Controller
                     'phone' => $validated['telepon'],
                     'email' => $validated['email'] ?? null,
                     'notes' => $validated['catatan'] ?? null,
-                    'sumber' => 'community_invite',
                     'dasar_hukum' => 'opt_in',
                     'status_persetujuan_whatsapp' => 'granted',
-                    'status_persetujuan_email' => 'granted',
+                    'status_persetujuan_email' => $hasEmail ? 'granted' : 'unverified',
                     'status' => 'new',
                 ]);
             }
 
-            // 2. Catat Bukti Izin Eksplisit (UU PDP) pada LeadConsent
+            // 2. Catat Bukti Izin Eksplisit (UU PDP) pada LeadConsent sesuai skema persetujuan_prospek
             LeadConsent::create([
                 'merek_id' => $invite->merek_id,
                 'prospek_id' => $lead->id,
                 'kanal' => 'whatsapp',
                 'status_persetujuan' => 'granted',
-                'teks_persetujuan' => "Pendaftar memberikan izin opt-in untuk dihubungi via WhatsApp melalui tautan undangan komunitas [{$invite->nama_komunitas}] (Kode: {$code}).",
-                'ip_address' => $request->ip(),
-                'user_agent' => $request->userAgent(),
-                'diberikan_pada' => now(),
+                'url_sumber' => 'explicit_form',
+                'teks_persetujuan' => "Opt-in komunitas [{$invite->nama_komunitas}] (Kode: {$code}) | IP: {$request->ip()}",
+                'diperoleh_pada' => now(),
             ]);
 
-            // 3. Catat Sumber Perolehan Lead (LD-07)
+            if ($hasEmail) {
+                LeadConsent::create([
+                    'merek_id' => $invite->merek_id,
+                    'prospek_id' => $lead->id,
+                    'kanal' => 'email',
+                    'status_persetujuan' => 'granted',
+                    'url_sumber' => 'explicit_form',
+                    'teks_persetujuan' => "Opt-in email komunitas [{$invite->nama_komunitas}] (Kode: {$code}) | IP: {$request->ip()}",
+                    'diperoleh_pada' => now(),
+                ]);
+            }
+
+            // 3. Catat Sumber Perolehan Lead (LD-07) sesuai skema sumber_prospek
             LeadSource::create([
                 'merek_id' => $invite->merek_id,
                 'prospek_id' => $lead->id,
                 'source_type' => 'community_invite',
                 'legal_basis' => 'opt_in',
                 'reference_name' => "Undangan Komunitas: {$invite->nama_komunitas} ({$code})",
-                'detail_sumber' => [
-                    'community_code' => $code,
-                    'community_name' => $invite->nama_komunitas,
-                    'registered_at' => now()->toIso8601String(),
-                ],
+                'notes' => "Pendaftaran mandiri melalui tautan komunitas {$invite->nama_komunitas} ({$code}).",
                 'acquired_at' => now(),
             ]);
 

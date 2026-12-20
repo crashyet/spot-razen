@@ -16,6 +16,18 @@
         </div>
     @endif
 
+    {{-- Error Validasi Form (AK-03) --}}
+    @if ($errors->any())
+        <div class="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-xs text-red-800 space-y-1" role="alert">
+            <p class="font-bold">Gagal menyimpan perubahan. Mohon periksa isian berikut:</p>
+            <ul class="list-disc list-inside space-y-0.5">
+                @foreach ($errors->all() as $err)
+                    <li>{{ $err }}</li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
+
     {{-- Notifikasi Sukses --}}
     @if (session('status'))
         <div class="rounded-lg border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs text-emerald-800 flex items-center gap-2.5">

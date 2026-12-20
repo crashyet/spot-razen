@@ -180,7 +180,7 @@ class LeadImporter
                                     'merek_id' => $brandId, 'perusahaan_prospek_id' => $businessId, 'nama' => $name,
                                     'job_title' => $jobTitle ?: null, 'phone' => $phone ?: null,
                                     'email' => $normEmail ?: null, 'city' => $city ?: null, 'address' => $address ?: null,
-                                    'notes' => $notes ?: null, 'sumber' => $sourceType, 'dasar_hukum' => $legalBasis,
+                                    'notes' => $notes ?: null, 'dasar_hukum' => $legalBasis,
                                     'whatsapp_consent_status' => 'unverified', 'email_consent_status' => 'unverified',
                                     'created_by' => $user->id,
                                 ]);
@@ -190,8 +190,8 @@ class LeadImporter
                             LeadSource::create([
                                 'merek_id' => $brandId, 'prospek_id' => $lead->id, 'source_type' => $sourceType,
                                 'legal_basis' => $legalBasis, 'reference_name' => 'Berkas Impor Lead',
-                                'detail_sumber' => ['created_via' => 'bulk_import'], 'recorded_by' => $user->id,
-                                'acquired_at' => now(), 'created_by' => $user->id,
+                                'notes' => 'Diimpor massal dari berkas spreadsheet.',
+                                'recorded_by' => $user->id, 'acquired_at' => now(),
                             ]);
                         });
 
