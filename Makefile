@@ -11,7 +11,7 @@ CONCURRENTLY := $(shell if [ -f fullstack/node_modules/.bin/concurrently ]; then
 
 .PHONY: help install setup dev run stop \
         install-fullstack install-api install-wa \
-        dev-fullstack dev-vite dev-api dev-wa dev-services dev-all \
+        dev-fullstack dev-vite dev-api dev-wa dev-queue dev-services dev-all \
         test test-fullstack test-api migrate seed \
         tunnel tunnel-domain
 
@@ -111,6 +111,9 @@ dev-api:
 
 dev-wa:
 	cd wa-service && npm run dev
+
+dev-queue:
+	cd fullstack && php artisan queue:work --sleep=1 --tries=3
 
 # --- Database ---
 
