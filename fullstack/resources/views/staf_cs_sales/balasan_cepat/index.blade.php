@@ -202,12 +202,19 @@
                     <option value="penutup" {{ old('kategori') === 'penutup' ? 'selected' : '' }}>Ucapan Terima Kasih & Penutup</option>
                 </select>
             </div>
+            @php
+                $canManageGlobalQuickReply = auth()->user()->can('manageGlobal', \App\Models\BalasanCepat::class);
+            @endphp
             <div>
-                <label for="modal_merek_id" class="block text-xs font-semibold text-[#0F172A] mb-1">Merek Terkait</label>
-                <select name="merek_id" id="modal_merek_id" class="w-full text-xs sm:text-sm px-3 py-2 rounded-xl border border-[#CBD5E1] bg-white text-[#0F172A] focus:outline-none focus:border-[#1D2F8C]">
-                    <option value="">Semua Merek (Global)</option>
+                <label for="modal_merek_id" class="block text-xs font-semibold text-[#0F172A] mb-1">
+                    Merek Terkait @if(!$canManageGlobalQuickReply)<span class="text-rose-500">*</span>@endif
+                </label>
+                <select name="merek_id" id="modal_merek_id" @if(!$canManageGlobalQuickReply) required @endif class="w-full text-xs sm:text-sm px-3 py-2 rounded-xl border border-[#CBD5E1] bg-white text-[#0F172A] focus:outline-none focus:border-[#1D2F8C]">
+                    @if ($canManageGlobalQuickReply)
+                        <option value="">Semua Merek (Global)</option>
+                    @endif
                     @foreach ($brands as $brand)
-                        <option value="{{ $brand->id }}" {{ old('merek_id') == $brand->id ? 'selected' : '' }}>{{ $brand->nama }}</option>
+                        <option value="{{ $brand->id }}" {{ (string) old('merek_id', !$canManageGlobalQuickReply ? ($brands->first()?->id) : '') === (string) $brand->id ? 'selected' : '' }}>{{ $brand->nama }}</option>
                     @endforeach
                 </select>
             </div>

@@ -197,11 +197,11 @@
                     <button
                         type="button"
                         data-action="insert-quick-reply"
-                        data-content="{{ $qr->konten }}"
+                        data-content="{{ $qr->isi_pesan }}"
                         class="px-2 py-0.5 rounded-md bg-slate-100 hover:bg-[#EAF0FF] hover:text-[#1D2F8C] text-slate-700 text-[11px] font-medium whitespace-nowrap transition-colors border border-slate-200/60 cursor-pointer"
-                        title="{{ $qr->konten }}"
+                        title="{{ $qr->isi_pesan }}"
                     >
-                        /{{ $qr->pintasan }} ({{ $qr->judul }})
+                        {{ $qr->judul }}
                     </button>
                 @endforeach
                 <a href="{{ route('staf_cs_sales.balasan_cepat.index') }}" class="text-[11px] text-[#1D2F8C] hover:underline whitespace-nowrap ml-1 font-semibold">
