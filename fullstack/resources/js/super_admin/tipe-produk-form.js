@@ -94,6 +94,10 @@ const setupWrapper = (wrapper, container, addBtn) => {
                             <input type="checkbox" name="fields[${idx}][usage_purposes][]" value="proposal" class="rounded text-[#1D2F8C]">
                             Proposal
                         </label>
+                        <label class="inline-flex items-center gap-1.5 text-[11px] text-[#0F172A] cursor-pointer">
+                            <input type="checkbox" name="fields[${idx}][usage_purposes][]" value="kualifikasi_chatbot" class="rounded text-[#1D2F8C]">
+                            ${isEn ? 'Chatbot Qualification' : 'Kualifikasi Chatbot'}
+                        </label>
                     </div>
                 </div>
             </div>

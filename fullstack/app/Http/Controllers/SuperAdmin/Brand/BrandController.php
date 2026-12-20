@@ -72,7 +72,7 @@ class BrandController extends Controller
             $brand->nomor_whatsapp = $request->input('nomor_whatsapp') ?: $request->input('whatsapp_number');
             $brand->email_pengirim = $request->input('email_pengirim') ?: $request->input('sender_email');
             $brand->domain = $request->input('domain');
-            $brand->apakah_aktif = $request->has('apakah_aktif') ? $request->boolean('apakah_aktif') : $request->boolean('is_active', true);
+            $brand->apakah_aktif = $request->has('apakah_aktif') ? $request->boolean('apakah_aktif') : $request->boolean('is_active');
 
             // Unggah berkas logo secara aman ke penyimpanan publik
             if ($request->hasFile('logo')) {
@@ -153,7 +153,7 @@ class BrandController extends Controller
             $brand->nomor_whatsapp = $request->input('nomor_whatsapp') ?: $request->input('whatsapp_number');
             $brand->email_pengirim = $request->input('email_pengirim') ?: $request->input('sender_email');
             $brand->domain = $request->input('domain');
-            $brand->apakah_aktif = $request->has('apakah_aktif') ? $request->boolean('apakah_aktif') : $request->boolean('is_active', true);
+            $brand->apakah_aktif = $request->has('apakah_aktif') ? $request->boolean('apakah_aktif') : $request->boolean('is_active');
 
             // Pergantian berkas logo jika ada berkas baru yang diunggah
             if ($request->hasFile('logo')) {

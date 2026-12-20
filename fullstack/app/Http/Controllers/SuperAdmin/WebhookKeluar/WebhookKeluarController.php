@@ -52,7 +52,7 @@ class WebhookKeluarController extends Controller
             'merek_id' => 'nullable|exists:merek,id',
         ]);
 
-        $validated['apakah_aktif'] = $request->boolean('apakah_aktif', true);
+        $validated['apakah_aktif'] = $request->boolean('apakah_aktif');
 
         $webhook = OutgoingWebhook::create($validated);
 

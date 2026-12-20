@@ -9,8 +9,8 @@ use Illuminate\Support\Facades\File;
 
 class BackupDatabaseCommand extends Command
 {
-    /** Nama dan signature perintah konsol (AK-06). */
-    protected $signature = 'backup:database {--keep=7 : Jumlah cadangan terbaru yang disimpan}';
+    /** Nama dan signature perintah konsol (AK-06: Retensi 30 hari sesuai SRS). */
+    protected $signature = 'backup:database {--keep=30 : Jumlah hari retensi penyimpanan cadangan (SRS: 30 hari)}';
 
     /** Deskripsi perintah konsol. */
     protected $description = 'Melakukan pencadangan data basis data otomatis ke berkas terkompresi (AK-06)';
@@ -94,18 +94,18 @@ class BackupDatabaseCommand extends Command
         $sizeKb = round(filesize($gzPath) / 1024, 2);
         $this->info("✓ Pencadangan selesai: {$filename}.gz ({$sizeKb} KB)");
 
-        // Rotasi pembersihan cadangan lama
-        $keep = (int) $this->option('keep') ?: 7;
+        // Rotasi pembersihan cadangan lama berbasis umur hari sesuai SRS AK-06 (30 hari)
+        $keepDays = max(1, (int) $this->option('keep') ?: 30);
+        $cutoffTimestamp = now()->subDays($keepDays)->timestamp;
         $allBackups = collect(File::files($backupDir))
             ->filter(fn ($f) => str_ends_with($f->getFilename(), '.sql.gz'))
             ->sortByDesc(fn ($f) => $f->getMTime())
             ->values();
 
-        if ($allBackups->count() > $keep) {
-            $forDeletion = $allBackups->slice($keep);
-            foreach ($forDeletion as $oldFile) {
+        foreach ($allBackups as $oldFile) {
+            if ($oldFile->getMTime() < $cutoffTimestamp) {
                 File::delete($oldFile->getPathname());
-                $this->line("Rotasi: menghapus cadangan lama {$oldFile->getFilename()}");
+                $this->line("Rotasi ({$keepDays} hari): menghapus cadangan lama {$oldFile->getFilename()}");
             }
         }
 

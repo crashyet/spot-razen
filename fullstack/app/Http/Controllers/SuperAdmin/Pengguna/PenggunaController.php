@@ -65,7 +65,7 @@ class PenggunaController extends Controller
             $user->email = strtolower(trim((string) $request->validated('email')));
             $user->password = Hash::make($request->validated('password'));
             $user->role = $request->validated('role');
-            $user->is_active = $request->boolean('is_active', true);
+            $user->is_active = $request->boolean('is_active');
             $user->save();
 
             $brandIds = $request->validated('brand_ids', []);
@@ -119,7 +119,7 @@ class PenggunaController extends Controller
             if ($request->validated('role') !== Role::SUPER_ADMIN->value) {
                 return back()->withInput()->withErrors(['role' => 'Tidak dapat mengubah role Super Admin aktif terakhir pada sistem.']);
             }
-            if (! $request->boolean('is_active', true)) {
+            if (! $request->boolean('is_active')) {
                 return back()->withInput()->withErrors(['is_active' => 'Tidak dapat menonaktifkan Super Admin aktif terakhir pada sistem.']);
             }
         }
@@ -137,7 +137,7 @@ class PenggunaController extends Controller
             $pengguna->name = trim((string) $request->validated('name'));
             $pengguna->email = strtolower(trim((string) $request->validated('email')));
             $pengguna->role = $request->validated('role');
-            $pengguna->is_active = $request->boolean('is_active', true);
+            $pengguna->is_active = $request->boolean('is_active');
 
             if ($request->filled('password')) {
                 $pengguna->password = Hash::make($request->validated('password'));

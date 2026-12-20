@@ -34,5 +34,8 @@ Artisan::command('inspire', function () {
 // Penjadwalan mingguan laporan analitik bisnis via email setiap Senin 08:00 WIB (DB-07)
 \Illuminate\Support\Facades\Schedule::command('report:send-scheduled --periode=mingguan')->weeklyOn(1, '08:00');
 
-// Penjadwalan harian pencadangan basis data otomatis jam 03:00 WIB (AK-06)
-\Illuminate\Support\Facades\Schedule::command('backup:database')->dailyAt('03:00');
+// Penjadwalan harian sinkronisasi biaya iklan harian (AD-05)
+\Illuminate\Support\Facades\Schedule::command('ads:sync-costs')->dailyAt('01:30');
+
+// Penjadwalan harian pencadangan basis data otomatis jam 03:00 WIB dengan retensi 30 hari (AK-06)
+\Illuminate\Support\Facades\Schedule::command('backup:database --keep=30')->dailyAt('03:00');

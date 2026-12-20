@@ -175,6 +175,7 @@
 
 {{-- Status Akun --}}
 <div class="pt-1">
+    <input type="hidden" name="is_active" value="0">
     <label class="flex items-center gap-2 cursor-pointer select-none">
         <input
             type="checkbox"

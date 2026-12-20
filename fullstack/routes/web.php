@@ -34,12 +34,44 @@ Route::post('/jadwal/{tiket}/batal', [\App\Http\Controllers\Landing\JadwalKonsul
 Route::get('/hubungi-kami', [LandingController::class, 'contact'])->name('landing.kontak');
 Route::post('/hubungi-kami', [LandingController::class, 'storeContact'])->name('landing.kontak.store');
 Route::get('/kampanye-publik/{slug}', [\App\Http\Controllers\Landing\LandingCampaignController::class, 'show'])->name('kampanye.publik');
+Route::get('/kampanye-publik-ukur/{template}', [\App\Http\Controllers\Landing\LandingCampaignController::class, 'speedPreview'])
+    ->middleware('signed:relative')
+    ->name('kampanye.publik.speed_preview');
 Route::get('/pesanan/{order:nomor_pesanan}/bayar', [CheckoutController::class, 'paymentPage'])
     ->middleware('throttle:60,1')
     ->name('pesanan.bayar');
 Route::get('/pesanan/selesai', [CheckoutController::class, 'success'])
     ->middleware('throttle:60,1')
     ->name('pesanan.selesai');
+
+// Akses Produk Digital & Survei Pasca-Pembelian (OP-03, OP-08)
+Route::get('/unduh-digital/{token}', function (string $token) {
+    $order = \App\Models\Order::where('metadata->produk_digital->token_unduh', $token)
+        ->with(['product', 'brand'])
+        ->firstOrFail();
+    $digital = $order->metadata['produk_digital'] ?? [];
+    return response()->view('landing.digital_akses', compact('order', 'digital'));
+})->middleware('throttle:60,1')->name('pesanan.unduh_digital');
+
+Route::get('/survei/{order:nomor_pesanan}', function (\App\Models\Order $order) {
+    $order->load(['product', 'brand', 'lead']);
+    return response()->view('landing.survei_pelanggan', compact('order'));
+})->middleware('throttle:60,1')->name('pesanan.survei.show');
+
+Route::post('/survei/{order:nomor_pesanan}', function (\Illuminate\Http\Request $request, \App\Models\Order $order) {
+    $validated = $request->validate([
+        'rating' => ['required', 'integer', 'min:1', 'max:5'],
+        'komentar' => ['nullable', 'string', 'max:1000'],
+    ]);
+    $meta = $order->metadata ?? [];
+    $meta['survei_pelanggan'] = [
+        'rating' => (int) $validated['rating'],
+        'komentar' => $validated['komentar'] ?? null,
+        'dikirim_pada' => now()->toIso8601String(),
+    ];
+    $order->update(['metadata' => $meta]);
+    return back()->with('status', 'Terima kasih atas penilaian dan masukan Anda!');
+})->middleware('throttle:30,1')->name('pesanan.survei.store');
 
 // Simulasi Pembayaran Khusus Pengujian Otomatis (Hanya Lingkungan Testing Terdaftar & Super Admin)
 if (app()->environment('testing')) {
@@ -48,9 +80,12 @@ if (app()->environment('testing')) {
         ->name('pesanan.simulasi_lunas');
 }
 
-// Halaman Publik Dokumen Penawaran & Pembayaran DP (PR-04, PR-06, OP-04)
+// Halaman Publik Dokumen Penawaran & Pembayaran DP (PR-04, PR-05, PR-06, PR-07, OP-04)
 Route::get('/p/{token}', [\App\Http\Controllers\Landing\ProposalPublicController::class, 'show'])->name('public.proposal.show');
 Route::post('/p/{token}/accept', [\App\Http\Controllers\Landing\ProposalPublicController::class, 'accept'])->name('public.proposal.accept');
+Route::post('/p/{token}/interest', [\App\Http\Controllers\Landing\ProposalPublicController::class, 'markInterested'])->name('public.proposal.interest');
+Route::post('/p/{token}/schedule', [\App\Http\Controllers\Landing\ProposalPublicController::class, 'requestSchedule'])->name('public.proposal.schedule');
+Route::post('/p/{token}/reject', [\App\Http\Controllers\Landing\ProposalPublicController::class, 'reject'])->name('public.proposal.reject');
 Route::get('/p/{token}/cetak', [\App\Http\Controllers\Landing\ProposalPublicController::class, 'print'])->name('public.proposal.print');
 
 // Halaman Publik Jalur Masuk Undangan & QR Code Komunitas (LD-05)

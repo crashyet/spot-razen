@@ -31,11 +31,15 @@ class DuitkuCallbackController extends Controller
             return response('Invalid Signature', 400);
         }
 
-        $merchantOrderId = $params['merchantOrderId'] ?? '';
+        $merchantOrderId = (string) ($params['merchantOrderId'] ?? '');
+        $normalizedOrderNumber = preg_replace('/-QR$/i', '', $merchantOrderId);
         $resultCode = $params['resultCode'] ?? '';
         $amount = (float) ($params['amount'] ?? 0);
 
-        $order = Order::where('nomor_pesanan', $merchantOrderId)->with(['lead', 'product', 'proposal'])->first();
+        $order = Order::where('nomor_pesanan', $merchantOrderId)
+            ->when($normalizedOrderNumber !== $merchantOrderId, fn ($q) => $q->orWhere('nomor_pesanan', $normalizedOrderNumber))
+            ->with(['lead', 'product', 'proposal'])
+            ->first();
 
         if (!$order) {
             Log::warning("Duitku callback: Pesanan {$merchantOrderId} tidak ditemukan.");

@@ -30,7 +30,7 @@ class UpdateProductTypeRequest extends FormRequest
             'fields.*.sort_order' => ['nullable', 'integer'],
             'fields.*.options' => ['nullable', 'string'],
             'fields.*.usage_purposes' => ['nullable', 'array'],
-            'fields.*.usage_purposes.*' => [Rule::in(['profil_produk', 'landing_page', 'proposal'])],
+            'fields.*.usage_purposes.*' => [Rule::in(['profil_produk', 'landing_page', 'proposal', 'kualifikasi_chatbot', 'kualifikasi_lead'])],
         ];
     }
 

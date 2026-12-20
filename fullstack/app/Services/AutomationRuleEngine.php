@@ -122,13 +122,13 @@ class AutomationRuleEngine
     protected function compare(mixed $actual, string $operator, mixed $expected): bool
     {
         return match ($operator) {
-            '=', '==' => $actual == $expected,
-            '!=', '<>' => $actual != $expected,
-            '>' => (float)$actual > (float)$expected,
+            '=', '==', 'sama_dengan' => $actual == $expected,
+            '!=', '<>', 'tidak_sama_dengan' => $actual != $expected,
+            '>', 'lebih_dari' => (float)$actual > (float)$expected,
             '>=' => (float)$actual >= (float)$expected,
-            '<' => (float)$actual < (float)$expected,
+            '<', 'kurang_dari' => (float)$actual < (float)$expected,
             '<=' => (float)$actual <= (float)$expected,
-            'contains' => is_string($actual) && str_contains(strtolower($actual), strtolower((string)$expected)),
+            'contains', 'mengandung' => is_string($actual) && str_contains(strtolower($actual), strtolower((string)$expected)),
             'in' => in_array($actual, (array)$expected),
             default => false,
         };

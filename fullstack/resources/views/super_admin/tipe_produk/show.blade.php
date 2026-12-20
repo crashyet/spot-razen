@@ -131,8 +131,9 @@
                                                 @case('spesifikasi_teknis')
                                                     Spesifikasi Teknis
                                                     @break
+                                                @case('kualifikasi_chatbot')
                                                 @case('kualifikasi_lead')
-                                                    Kualifikasi Prospek
+                                                    Kualifikasi Chatbot
                                                     @break
                                                 @case('kustomisasi')
                                                     Kustomisasi Layanan
