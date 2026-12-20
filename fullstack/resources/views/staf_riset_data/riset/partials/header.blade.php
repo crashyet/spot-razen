@@ -4,7 +4,17 @@
         <h1 class="text-xl sm:text-2xl font-bold text-[#0F172A] tracking-tight">{{ __('modules.research.research_header') }}</h1>
         <p class="text-xs sm:text-sm text-[#64748B] mt-0.5">{{ __('modules.research.research_header_sub') }}</p>
     </div>
-    <div class="flex items-center gap-2.5">
+    <div class="flex flex-wrap items-center gap-2.5">
+        <button
+            type="button"
+            data-modal-open="modal-riset-ai"
+            class="h-10 px-4 inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-[#1D2F8C] border border-[#1D2F8C]/20 text-xs sm:text-sm font-semibold shadow-2xs transition-colors cursor-pointer whitespace-nowrap"
+        >
+            <svg class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+            </svg>
+            <span>Riset Otomatis AI</span>
+        </button>
         <button
             type="button"
             data-modal-open="modal-tambah-riset"

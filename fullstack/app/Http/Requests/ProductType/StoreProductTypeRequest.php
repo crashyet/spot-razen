@@ -27,7 +27,7 @@ class StoreProductTypeRequest extends FormRequest
             'fields.*.sort_order' => ['nullable', 'integer'],
             'fields.*.options' => ['nullable', 'string'], // Dipisah koma atau newline, dikonversi di controller
             'fields.*.usage_purposes' => ['nullable', 'array'],
-            'fields.*.usage_purposes.*' => [Rule::in(['profil_produk', 'landing_page', 'proposal'])],
+            'fields.*.usage_purposes.*' => [Rule::in(['profil_produk', 'landing_page', 'proposal', 'kualifikasi_chatbot', 'kualifikasi_lead'])],
         ];
     }
 

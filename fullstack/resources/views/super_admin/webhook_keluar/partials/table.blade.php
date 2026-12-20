@@ -56,22 +56,26 @@
                             @endif
                         </td>
                         <td class="px-6 py-4 text-xs text-slate-500">
-                            @if ($wh->terakhir_dikirim_pada)
-                                <div>{{ $wh->terakhir_dikirim_pada->diffForHumans() }}</div>
+                            @if ($wh->terakhir_dipicu_pada)
+                                <div>{{ $wh->terakhir_dipicu_pada->diffForHumans() }}</div>
                                 <div class="mt-0.5">
-                                    @if ($wh->status_terakhir_sukses)
+                                    @php
+                                        $httpStatus = (int) ($wh->respons_terakhir_status ?? 0);
+                                        $isOk = $httpStatus >= 200 && $httpStatus < 300;
+                                    @endphp
+                                    @if ($isOk)
                                         <span class="inline-flex items-center text-[11px] font-semibold text-emerald-600 gap-1">
                                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
                                             </svg>
-                                            HTTP {{ $wh->kode_status_terakhir ?? 200 }}
+                                            HTTP {{ $httpStatus }}
                                         </span>
                                     @else
-                                        <span class="inline-flex items-center text-[11px] font-semibold text-rose-600 gap-1">
+                                        <span class="inline-flex items-center text-[11px] font-semibold text-rose-600 gap-1" title="{{ $wh->respons_terakhir_pesan }}">
                                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
                                             </svg>
-                                            Gagal ({{ $wh->kode_status_terakhir ?? 'Err' }})
+                                            Gagal ({{ $httpStatus ?: 'Err' }})
                                         </span>
                                     @endif
                                 </div>

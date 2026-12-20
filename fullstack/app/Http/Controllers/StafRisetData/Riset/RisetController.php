@@ -5,6 +5,7 @@ namespace App\Http\Controllers\StafRisetData\Riset;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StafRisetData\StoreProspectResearchRequest;
 use App\Http\Requests\StafRisetData\UpdateProspectResearchRequest;
+use App\Jobs\ProcessBatchProspectResearchJob;
 use App\Models\AuditLog;
 use App\Models\Lead;
 use App\Models\Product;
@@ -14,6 +15,7 @@ use App\Models\ResearchNeed;
 use App\Models\ResearchProductRecommendation;
 use App\Models\ResearchSource;
 use App\Models\ResearchTemplate;
+use App\Services\AIService;
 use App\Services\ResearchScoringService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -132,6 +134,38 @@ class RisetController extends Controller
 
         return redirect()->route('staf_riset_data.riset.edit', $research)
             ->with('status', "Draf riset {$research->research_number} berhasil dibuat. Silakan lengkapi analisis kuesioner dan temuan kebutuhan.");
+    }
+
+    /** Menghasilkan draf riset prospek otomatis berbantuan AI (RS-01). */
+    public function generateAi(
+        Request $request,
+        AIService $aiService,
+        ResearchScoringService $scoringService
+    ): RedirectResponse {
+        $this->authorize('create', ProspectResearch::class);
+
+        $validated = $request->validate([
+            'lead_id' => ['required', 'integer', 'exists:prospek,id'],
+            'template_id' => ['nullable', 'integer', 'exists:template_riset,id'],
+            'additional_context' => ['nullable', 'string', 'max:2000'],
+        ]);
+
+        $lead = Lead::with(['brand', 'business', 'product'])->findOrFail($validated['lead_id']);
+        if (! $request->user()->canAccessBrand($lead->merek_id)) {
+            abort(403, 'Anda tidak memiliki akses pada brand prospek ini.');
+        }
+
+        $research = ProcessBatchProspectResearchJob::generateForLead(
+            lead: $lead,
+            templateId: $validated['template_id'] ?? null,
+            userId: $request->user()->id,
+            aiService: $aiService,
+            scoringService: $scoringService,
+            additionalContext: $validated['additional_context'] ?? null
+        );
+
+        return redirect()->route('staf_riset_data.riset.show', $research)
+            ->with('status', "Draf riset berbantuan AI ({$research->research_number}) berhasil dibuat dengan skor kecocokan {$research->fit_score}%. Silakan tinjau atau sunting sebelum diajukan.");
     }
 
     /** Menampilkan detail lengkap dokumen riset prospek. */

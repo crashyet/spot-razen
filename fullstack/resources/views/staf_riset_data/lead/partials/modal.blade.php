@@ -79,9 +79,23 @@
         title="{{ __('leads.record_consent_status') }}"
         description="{{ __('leads.consent_ledger_sub') }}"
         size="lg"
+        :autoOpen="$errors->any() && old('_action') === 'record_consent'"
     >
         <form method="POST" action="{{ route('staf_riset_data.lead.consent.store', $lead) }}" class="space-y-4">
             @csrf
+            <input type="hidden" name="_action" value="record_consent">
+
+            @if ($errors->any() && old('_action') === 'record_consent')
+                <div class="rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-700 space-y-1">
+                    <p class="font-bold">Perubahan izin belum tersimpan:</p>
+                    <ul class="list-disc list-inside space-y-0.5">
+                        @foreach ($errors->all() as $err)
+                            <li>{{ $err }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
+
             <div>
                 <label for="consent_channel" class="block text-xs font-semibold text-[#0F172A] mb-1">
                     Saluran Komunikasi <span class="text-rose-500">*</span>
@@ -92,9 +106,12 @@
                     required
                     class="w-full h-10 rounded-lg border border-[#E2E8F0] bg-white px-3 text-xs sm:text-sm text-[#0F172A] focus:border-[#1D2F8C] focus:ring-1 focus:ring-[#1D2F8C] focus:outline-none"
                 >
-                    <option value="whatsapp">WhatsApp</option>
-                    <option value="email">Email</option>
+                    <option value="whatsapp" {{ old('channel', 'whatsapp') === 'whatsapp' ? 'selected' : '' }}>WhatsApp</option>
+                    <option value="email" {{ old('channel') === 'email' ? 'selected' : '' }}>Email</option>
                 </select>
+                @error('channel')
+                    <p class="text-xs text-rose-600 mt-1">{{ $message }}</p>
+                @enderror
             </div>
 
             <div>
@@ -107,10 +124,13 @@
                     required
                     class="w-full h-10 rounded-lg border border-[#E2E8F0] bg-white px-3 text-xs sm:text-sm text-[#0F172A] focus:border-[#1D2F8C] focus:ring-1 focus:ring-[#1D2F8C] focus:outline-none"
                 >
-                    <option value="granted">Diizinkan (Opt-In Sah)</option>
-                    <option value="revoked">Dicabut / Menolak (Opt-Out)</option>
-                    <option value="unverified">Belum Terverifikasi</option>
+                    <option value="granted" {{ old('status', 'granted') === 'granted' ? 'selected' : '' }}>Diizinkan (Opt-In Sah)</option>
+                    <option value="revoked" {{ old('status') === 'revoked' ? 'selected' : '' }}>Dicabut / Menolak (Opt-Out)</option>
+                    <option value="unverified" {{ old('status') === 'unverified' ? 'selected' : '' }}>Belum Terverifikasi</option>
                 </select>
+                @error('status')
+                    <p class="text-xs text-rose-600 mt-1">{{ $message }}</p>
+                @enderror
             </div>
 
             <div>
@@ -121,23 +141,41 @@
                     type="text"
                     id="consent_source"
                     name="source"
+                    list="consent-source-presets"
+                    value="{{ old('source') }}"
                     required
                     placeholder="Contoh: Chat WhatsApp Masuk, Telepon Langsung, Formulir Web"
                     class="w-full h-10 rounded-lg border border-[#E2E8F0] bg-white px-3 text-xs sm:text-sm text-[#0F172A] focus:border-[#1D2F8C] focus:ring-1 focus:ring-[#1D2F8C] focus:outline-none"
                 />
+                <datalist id="consent-source-presets">
+                    <option value="Chat WhatsApp Masuk"></option>
+                    <option value="Telepon / Panggilan CS"></option>
+                    <option value="Formulir Web / Landing Page"></option>
+                    <option value="Kontrak / Surat Tertulis"></option>
+                    <option value="Verifikasi Manual Staf"></option>
+                    <option value="Tautan Unsubscribe / Stop"></option>
+                </datalist>
+                @error('source')
+                    <p class="text-xs text-rose-600 mt-1">{{ $message }}</p>
+                @enderror
             </div>
 
             <div>
                 <label for="consent_evidence" class="block text-xs font-semibold text-[#0F172A] mb-1">
-                    Bukti Audit / Referensi
+                    Bukti Audit / Referensi <span class="text-rose-500">*</span>
+                    <span class="font-normal text-[#64748B]">(Wajib saat status Diizinkan, min. 5 karakter)</span>
                 </label>
                 <input
                     type="text"
                     id="consent_evidence"
                     name="evidence"
-                    placeholder="Nomor tiket, referensi pesan, atau ringkasan bukti persetujuan..."
+                    value="{{ old('evidence') }}"
+                    placeholder="Contoh: Prospek menyetujui dihubungi via chat WA tanggal 20/12/2026"
                     class="w-full h-10 rounded-lg border border-[#E2E8F0] bg-white px-3 text-xs sm:text-sm text-[#0F172A] focus:border-[#1D2F8C] focus:ring-1 focus:ring-[#1D2F8C] focus:outline-none"
                 />
+                @error('evidence')
+                    <p class="text-xs text-rose-600 mt-1">{{ $message }}</p>
+                @enderror
             </div>
 
             <div class="flex items-center justify-end gap-2.5 pt-3 border-t border-[#E2E8F0]">

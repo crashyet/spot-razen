@@ -126,7 +126,7 @@
                 @endcan
             @endif
 
-            @if($template->status === 'published')
+            @if($template->status === 'published' && in_array($template->status_kepatuhan, ['passed', 'exception_granted'], true))
                 <a
                     href="{{ route('kampanye.publik', ['slug' => $template->slug, 'from' => 'detail']) }}"
                     target="_blank"

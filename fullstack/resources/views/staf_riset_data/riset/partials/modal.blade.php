@@ -281,3 +281,87 @@
         </form>
     </x-modal>
 @endif
+
+{{-- Modal Riset Otomatis Berbantuan AI (RS-01) --}}
+<x-modal
+    id="modal-riset-ai"
+    title="Riset Otomatis Prospek Berbantuan AI (RS-01)"
+    description="AI menganalisis profil bisnis, industri, interaksi, dan katalog produk untuk menyusun draf riset lengkap (fakta, asumsi, skor ICP, dan rekomendasi produk)."
+    size="2xl"
+    :autoOpen="$errors->any() && old('_action') === 'ai_research'"
+>
+    <form method="POST" action="{{ route('staf_riset_data.riset.ai_generate') }}" class="space-y-4">
+        @csrf
+        <input type="hidden" name="_action" value="ai_research">
+
+        <div>
+            <label for="ai_lead_id" class="block text-xs font-semibold text-[#0F172A] mb-1.5">
+                Pilih Prospek yang Akan Dianalisis AI <span class="text-rose-500">*</span>
+            </label>
+            <select
+                id="ai_lead_id"
+                name="lead_id"
+                required
+                class="w-full h-10 px-3.5 text-xs sm:text-sm bg-white border border-[#CBD5E1] rounded-xl text-[#0F172A] focus:outline-none focus:border-[#1D2F8C] focus:ring-1 focus:ring-[#1D2F8C]"
+            >
+                <option value="">-- Pilih Prospek Lead --</option>
+                @foreach ($leads ?? [] as $l)
+                    <option value="{{ $l->id }}" {{ old('lead_id') == $l->id ? 'selected' : '' }}>
+                        {{ $l->name }} ({{ $l->brand->name ?? '—' }}) - {{ $l->city ?? 'Tanpa Kota' }}
+                    </option>
+                @endforeach
+            </select>
+        </div>
+
+        <div>
+            <label for="ai_template_id" class="block text-xs font-semibold text-[#0F172A] mb-1.5">
+                Template Kuesioner Riset (Opsional — Otomatis Pilih Default)
+            </label>
+            <select
+                id="ai_template_id"
+                name="template_id"
+                class="w-full h-10 px-3.5 text-xs sm:text-sm bg-white border border-[#CBD5E1] rounded-xl text-[#0F172A] focus:outline-none focus:border-[#1D2F8C] focus:ring-1 focus:ring-[#1D2F8C]"
+            >
+                <option value="">-- Gunakan Template Aktif Otomatis --</option>
+                @foreach ($templates ?? [] as $tpl)
+                    <option value="{{ $tpl->id }}" {{ old('template_id') == $tpl->id ? 'selected' : '' }}>
+                        {{ $tpl->title }} ({{ $tpl->code }})
+                    </option>
+                @endforeach
+            </select>
+        </div>
+
+        <div>
+            <label for="ai_additional_context" class="block text-xs font-semibold text-[#0F172A] mb-1.5">
+                Konteks / Teks Sumber Tambahan (Opsional)
+            </label>
+            <textarea
+                id="ai_additional_context"
+                name="additional_context"
+                rows="3"
+                placeholder="Tempelkan ringkasan profil website, ulasan Google Maps, atau kebutuhan khusus prospek agar analisis AI lebih tajam..."
+                class="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-white border border-[#CBD5E1] rounded-xl text-[#0F172A] focus:outline-none focus:border-[#1D2F8C] focus:ring-1 focus:ring-[#1D2F8C]"
+            >{{ old('additional_context') }}</textarea>
+        </div>
+
+        <div class="p-3 rounded-xl bg-indigo-50/70 border border-indigo-200 text-[11px] text-indigo-900 leading-relaxed">
+            Hasil riset AI disimpan sebagai <strong>Draf</strong> dengan pemisahan ketat antara Fakta Terverifikasi dan Asumsi, serta tetap dapat disunting oleh analis sebelum diajukan ke Manajer Pemasaran.
+        </div>
+
+        <div class="flex items-center justify-end gap-2.5 pt-3 border-t border-[#E2E8F0]">
+            <button
+                type="button"
+                data-modal-close="modal-riset-ai"
+                class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-[#1D2F8C] bg-[#EAF0FF] hover:bg-[#D6E4FF] transition-colors cursor-pointer"
+            >
+                Batal
+            </button>
+            <button
+                type="submit"
+                class="px-5 py-2 bg-[#1D2F8C] hover:bg-[#17266F] text-white text-xs sm:text-sm font-semibold rounded-xl shadow-xs transition-colors cursor-pointer"
+            >
+                Jalankan Analisis AI
+            </button>
+        </div>
+    </form>
+</x-modal>

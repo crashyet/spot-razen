@@ -172,6 +172,33 @@ class SolutionProposal extends Model
         return $this->attributes['jumlah_diskon'] ?? 0.00;
     }
 
+    /** Mutator dwibahasa untuk tax_amount dan jumlah_pajak (PR-03). */
+    public function setTaxAmountAttribute($value): void
+    {
+        $this->attributes['jumlah_pajak'] = $value;
+    }
+
+    public function getTaxAmountAttribute()
+    {
+        return $this->attributes['jumlah_pajak'] ?? 0.00;
+    }
+
+    /** Mendapatkan persentase pajak (PPN) proposal dari metadata atau kalkulasi rasio pajak. */
+    public function getTaxPercentageAttribute(): float
+    {
+        $sections = is_array($this->muatan_seksi) ? $this->muatan_seksi : [];
+        if (isset($sections['tax_percentage']) && is_numeric($sections['tax_percentage'])) {
+            return round((float) $sections['tax_percentage'], 2);
+        }
+
+        $taxableBase = max(0, (float) $this->subtotal - (float) $this->jumlah_diskon);
+        if ($taxableBase > 0 && (float) $this->jumlah_pajak > 0) {
+            return round(((float) $this->jumlah_pajak / $taxableBase) * 100, 2);
+        }
+
+        return 0.0;
+    }
+
     /** Mutator dwibahasa untuk final_offered_value dan total_harga. */
     public function setFinalOfferedValueAttribute($value): void
     {
@@ -318,6 +345,12 @@ class SolutionProposal extends Model
         return $this->belongsTo(User::class, 'staf_sales_id');
     }
 
+    /** Alias relasi staf sales yang ditugaskan untuk kompatibilitas view & controller. */
+    public function assignedSales(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'staf_sales_id');
+    }
+
     /** Relasi penulis proposal. */
     public function author(): BelongsTo
     {
@@ -385,16 +418,43 @@ class SolutionProposal extends Model
         return $this->attributes['subtotal'] ?? 0.00;
     }
 
-    /** Menghitung ulang total subtotal dan nilai penawaran akhir secara server-side. */
-    public function recalculateTotals(): void
+    /** Memeriksa apakah proposal sudah disetujui dan sah dibuka/dicetak pada portal klien (PR-05, PR-06). */
+    public function isApprovedForClient(): bool
+    {
+        return in_array($this->status, ['approved', 'presented', 'accepted', 'won'], true);
+    }
+
+    /** Menghitung ulang total subtotal, pajak (PPN), dan nilai penawaran akhir secara server-side (PR-03). */
+    public function recalculateTotals(?float $taxPercentage = null, ?float $explicitTaxAmount = null): void
     {
         $totalEstimated = (float) $this->items()->sum('subtotal');
         $discount = (float) $this->discount_amount;
-        $finalValue = max(0, $totalEstimated - $discount);
+        $afterDiscount = max(0, $totalEstimated - $discount);
+
+        $sections = is_array($this->muatan_seksi) ? $this->muatan_seksi : [];
+        if ($taxPercentage !== null) {
+            $pct = min(100, max(0, $taxPercentage));
+            $taxAmount = round(($afterDiscount * $pct) / 100, 2);
+            $sections['tax_percentage'] = $pct;
+        } elseif ($explicitTaxAmount !== null) {
+            $taxAmount = round(max(0, $explicitTaxAmount), 2);
+            $sections['tax_percentage'] = $afterDiscount > 0 ? round(($taxAmount / $afterDiscount) * 100, 2) : 0.0;
+        } else {
+            $pct = isset($sections['tax_percentage']) && is_numeric($sections['tax_percentage'])
+                ? min(100, max(0, (float) $sections['tax_percentage']))
+                : 0.0;
+            $taxAmount = $pct > 0
+                ? round(($afterDiscount * $pct) / 100, 2)
+                : round(max(0, (float) ($this->jumlah_pajak ?? 0)), 2);
+        }
+
+        $finalValue = round($afterDiscount + $taxAmount, 2);
 
         $this->update([
             'subtotal' => $totalEstimated,
+            'jumlah_pajak' => $taxAmount,
             'total_harga' => $finalValue,
+            'muatan_seksi' => $sections,
         ]);
     }
 }

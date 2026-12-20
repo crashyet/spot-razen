@@ -132,6 +132,24 @@ class LeadDuplicate extends Model
         return $this->belongsTo(User::class, 'ditinjau_oleh_id');
     }
 
+    /** Accessor skor kemiripan prospek (0-100%) untuk tampilan daftar duplikat & dashboard (LD-08). */
+    public function getSimilarityScoreAttribute(): int
+    {
+        if (isset($this->attributes['skor_kemiripan']) && is_numeric($this->attributes['skor_kemiripan'])) {
+            return (int) $this->attributes['skor_kemiripan'];
+        }
+
+        $leadA = $this->relationLoaded('lead') ? $this->getRelation('lead') : $this->lead()->first();
+        $leadB = $this->relationLoaded('duplicateLead') ? $this->getRelation('duplicateLead') : $this->duplicateLead()->first();
+
+        return \App\Support\DuplicateDetector::computeSimilarityScore($leadA, $leadB, $this->alasan_kecocokan);
+    }
+
+    public function getSkorKemiripanAttribute(): int
+    {
+        return $this->similarity_score;
+    }
+
     /** Label deskriptif untuk alasan kecocokan duplikat prospek. */
     public function similarityReasonLabel(): string
     {

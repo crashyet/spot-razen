@@ -74,6 +74,7 @@
         </div>
 
         <div class="pt-2">
+            <input type="hidden" name="apakah_aktif" value="0">
             <label class="flex items-center gap-3 cursor-pointer select-none">
                 <input type="checkbox" name="apakah_aktif" value="1" {{ old('apakah_aktif', '1') ? 'checked' : '' }}
                     class="w-4 h-4 rounded text-[#1D2F8C] focus:ring-[#1D2F8C] border-slate-300">

@@ -87,11 +87,12 @@ Route::middleware('role:staf_riset_data,super_admin')->group(function () {
         Route::post('/{segmen:slug}/export', [SegmenController::class, 'export'])->name('export');
     });
 
-    // Riset dan Analisis Kebutuhan Prospek (Tahap 7)
+    // Riset dan Analisis Kebutuhan Prospek (Tahap 7, RS-01)
     Route::prefix('riset')->name('riset.')->group(function () {
         Route::get('/', [RisetController::class, 'index'])->name('index');
         Route::get('/create', [RisetController::class, 'create'])->name('create');
         Route::post('/', [RisetController::class, 'store'])->name('store');
+        Route::post('/ai-generate', [RisetController::class, 'generateAi'])->name('ai_generate');
         Route::get('/{riset}', [RisetController::class, 'show'])->name('show');
         Route::get('/{riset}/edit', [RisetController::class, 'edit'])->name('edit');
         Route::put('/{riset}', [RisetController::class, 'update'])->name('update');

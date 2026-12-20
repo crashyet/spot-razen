@@ -71,11 +71,16 @@ class AnalitikManajerialService
         if (!empty($filters['produk_id'])) { $orderQuery->where('produk_id', $filters['produk_id']); }
         $pendapatanRiil = (float) $orderQuery->sum('total_harga');
 
-        // 4. Biaya anggaran kampanye
-        $campQuery = Campaign::whereIn('merek_id', $accessibleBrandIds);
-        if (!empty($filters['merek_id'])) { $campQuery->where('merek_id', $filters['merek_id']); }
-        if (!empty($filters['produk_id'])) { $campQuery->where('produk_id', $filters['produk_id']); }
-        $biayaKampanye = (float) (clone $campQuery)->sum('anggaran');
+        // 4. Biaya iklan aktual yang benar-benar keluar dari tabel biaya_iklan (DB-01, AD-05)
+        // Tidak menghitung anggaran kampanye yang masih berstatus draf sebagai biaya keluar
+        $adCostQuery = \App\Models\AdCost::whereIn('merek_id', $accessibleBrandIds)
+            ->whereBetween('tanggal', [$rentang['mulai']->toDateString(), $rentang['selesai']->toDateString()]);
+        if (!empty($filters['merek_id'])) { $adCostQuery->where('merek_id', $filters['merek_id']); }
+        if (!empty($filters['produk_id'])) {
+            $adCostQuery->whereHas('campaign', fn ($cq) => $cq->where('produk_id', $filters['produk_id']));
+        }
+        if (!empty($filters['kampanye_id'])) { $adCostQuery->where('kampanye_id', $filters['kampanye_id']); }
+        $biayaKampanye = (float) $adCostQuery->sum('biaya');
 
         $tingkatKonversi = $totalProspek > 0 ? round(($prospekMenang / $totalProspek) * 100, 1) : 0;
         $cpl = ($totalProspek > 0 && $biayaKampanye > 0) ? round($biayaKampanye / $totalProspek, 0) : null;
@@ -172,21 +177,69 @@ class AnalitikManajerialService
                 ->whereBetween('created_at', [$rentang['mulai'], $rentang['selesai']]);
             $this->terapkanFilterProspek($leadQuery, $filters);
 
-            $totalDitangani = (clone $leadQuery)->count();
-            $belumRespons = (clone $leadQuery)->whereNull('waktu_respons_pertama')->count();
-            $sudahRespons = (clone $leadQuery)->whereNotNull('waktu_respons_pertama')->get();
+            $leadsHandled = (clone $leadQuery)->get();
+            $totalDitangani = $leadsHandled->count();
 
-            $totalMenit = 0;
-            foreach ($sudahRespons as $l) {
-                $waktuMulai = $l->waktu_ditugaskan ?? $l->dibuat_pada ?? $l->created_at;
-                if ($waktuMulai && $l->waktu_respons_pertama) {
-                    $totalMenit += max(0, $waktuMulai->diffInMinutes($l->waktu_respons_pertama));
+            // Fallback perhitungan waktu respons dari interaksi CS pertama jika kolom waktu_respons_pertama belum terisi (DB-04)
+            $leadIds = $leadsHandled->pluck('id')->all();
+            $firstCsReplies = !empty($leadIds)
+                ? \App\Models\ProspectInteraction::whereIn('prospek_id', $leadIds)
+                    ->where(function ($iq) use ($staf) {
+                        $iq->where('user_id', $staf->id)
+                            ->orWhere(function ($sub) {
+                                $sub->whereNotNull('user_id')
+                                    ->whereRaw("LOWER(COALESCE(nama_kontak, '')) NOT LIKE '%bot%'");
+                            });
+                    })
+                    ->orderBy('waktu_interaksi')
+                    ->get()
+                    ->groupBy('prospek_id')
+                    ->map(fn ($grp) => $grp->first())
+                : collect();
+
+            $firstIncomingMsgs = !empty($leadIds)
+                ? \App\Models\ProspectInteraction::whereIn('prospek_id', $leadIds)
+                    ->whereRaw("LOWER(COALESCE(ringkasan, '')) LIKE 'pesan masuk%'")
+                    ->orderBy('waktu_interaksi')
+                    ->get()
+                    ->groupBy('prospek_id')
+                    ->map(fn ($grp) => $grp->first())
+                : collect();
+
+            $respondedCount = 0;
+            $belumRespons = 0;
+            $tepatSla = 0;
+            $totalMenit = 0.0;
+
+            foreach ($leadsHandled as $l) {
+                $responseAt = $l->waktu_respons_pertama;
+                if (!$responseAt && isset($firstCsReplies[$l->id])) {
+                    $responseAt = $firstCsReplies[$l->id]->waktu_interaksi;
+                }
+
+                if (!$responseAt) {
+                    $belumRespons++;
+                    continue;
+                }
+
+                $respondedCount++;
+                $waktuMulai = $l->waktu_ditugaskan
+                    ?? (isset($firstIncomingMsgs[$l->id]) ? $firstIncomingMsgs[$l->id]->waktu_interaksi : null)
+                    ?? $l->created_at;
+
+                $diffMin = ($waktuMulai && $responseAt)
+                    ? max(0.0, round($waktuMulai->diffInSeconds($responseAt, false) / 60, 1))
+                    : 0.0;
+                $totalMenit += $diffMin;
+
+                if (in_array($l->status_sla, ['selesai', 'tercapai'], true) || ($l->status_sla !== 'terlambat' && $diffMin <= 30.0)) {
+                    $tepatSla++;
                 }
             }
-            $rataRespons = $sudahRespons->count() > 0 ? round($totalMenit / $sudahRespons->count(), 1) : null;
-            $tepatSla = (clone $leadQuery)->whereIn('status_sla', ['selesai', 'tercapai'])->count();
-            $kepatuhanSla = $sudahRespons->count() > 0 ? round(($tepatSla / $sudahRespons->count()) * 100, 1) : null;
-            $menang = (clone $leadQuery)->where('status', 'won')->count();
+
+            $rataRespons = $respondedCount > 0 ? round($totalMenit / $respondedCount, 1) : null;
+            $kepatuhanSla = $respondedCount > 0 ? round(($tepatSla / $respondedCount) * 100, 1) : null;
+            $menang = $leadsHandled->where('status', 'won')->count();
             $rasioKonversi = $totalDitangani > 0 ? round(($menang / $totalDitangani) * 100, 1) : null;
 
             return [
@@ -199,7 +252,7 @@ class AnalitikManajerialService
                 'kepatuhan_sla_persen' => $kepatuhanSla,
                 'prospek_menang' => $menang,
                 'rasio_konversi_persen' => $rasioKonversi,
-                'beban_kerja' => (clone $leadQuery)->whereNotIn('status', ['won', 'lost'])->count(),
+                'beban_kerja' => $leadsHandled->whereNotIn('status', ['won', 'lost'])->count(),
             ];
         });
     }

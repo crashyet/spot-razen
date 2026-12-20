@@ -53,6 +53,29 @@
         </div>
     @endif
 
+    {{-- Daftar Prospek Belum Ditautkan ke Produk (DB-02) --}}
+    @if (isset($unassignedProductLeads) && $unassignedProductLeads->isNotEmpty())
+        <div class="bg-white border border-amber-200 rounded-2xl p-4 sm:p-5 shadow-xs space-y-3">
+            <div class="flex items-center justify-between gap-2">
+                <div>
+                    <h3 class="text-sm font-bold text-[#0F172A]">Prospek Belum Ditautkan Produk ({{ $unassignedProductLeads->count() }})</h3>
+                    <p class="text-xs text-[#64748B]">Prospek berikut belum memiliki produk minat spesifik sehingga belum masuk ke papan tahapan produk tertentu.</p>
+                </div>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
+                @foreach ($unassignedProductLeads as $uLead)
+                    <div class="p-3 rounded-xl border border-slate-200 bg-slate-50/70 flex items-center justify-between gap-3 text-xs">
+                        <div class="min-w-0">
+                            <p class="font-bold text-[#0F172A] truncate">{{ $uLead->nama }}</p>
+                            <p class="text-[11px] text-[#64748B] truncate">{{ $uLead->business?->name ?? 'Individu' }} &bull; {{ $uLead->telepon ?: ($uLead->email ?: '-') }}</p>
+                        </div>
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-100 text-amber-800 shrink-0">{{ ucfirst($uLead->status ?: 'new') }}</span>
+                    </div>
+                @endforeach
+            </div>
+        </div>
+    @endif
+
     {{-- Modal Alasan Kalah Wajib --}}
     @include('components.tahapan_penjualan.modal_alasan_kalah')
 </div>

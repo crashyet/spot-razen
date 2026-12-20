@@ -71,10 +71,14 @@
     unset($ritem);
 
     $initialGlobalDiscount = max(0, (float) old('discount_amount', $proposal?->discount_amount ?? 0));
-    $initialFinalOffer = max(0, $initialGrandTotal - $initialGlobalDiscount);
+    $initialTaxPercentage = min(100, max(0, (float) old('tax_percentage', $proposal?->tax_percentage ?? 0)));
+    $initialAfterDiscount = max(0, $initialGrandTotal - $initialGlobalDiscount);
+    $initialTaxAmount = round(($initialAfterDiscount * $initialTaxPercentage) / 100, 2);
+    $initialFinalOffer = round($initialAfterDiscount + $initialTaxAmount, 2);
+    $formKey = $isEdit ? ('edit-' . $proposal->id) : 'create';
 @endphp
 
-<form method="POST" action="{{ $actionUrl }}" id="proposal-form" class="space-y-6">
+<form method="POST" action="{{ $actionUrl }}" id="proposal-form-{{ $formKey }}" class="proposal-form-root space-y-6">
     @csrf
     @if ($isEdit)
         @method('PUT')
@@ -212,7 +216,7 @@
                 </button>
             </div>
 
-            <div id="proposal-items-container" class="space-y-4">
+            <div class="proposal-items-container space-y-4">
                 @foreach ($renderedItems as $idx => $item)
                     @include('staf_cs_sales.proposal.partials.form-item-row', [
                         'index' => $item['index'] ?? $idx,
@@ -225,29 +229,48 @@
                 @endforeach
             </div>
 
-            {{-- Rekapitulasi Nilai Akhir Penawaran --}}
-            <div class="p-4 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] space-y-2 text-xs">
+            {{-- Rekapitulasi Nilai Akhir Penawaran (PR-03: Subtotal, Diskon, Pajak, Total) --}}
+            <div class="p-4 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] space-y-2.5 text-xs">
                 <div class="flex items-center justify-between">
                     <span class="text-[#64748B]">Total Nilai Item Sebelum Diskon Global:</span>
-                    <span id="grand-items-total" class="font-semibold text-[#0F172A]">
+                    <span class="grand-items-total font-semibold text-[#0F172A]">
                         Rp {{ number_format($initialGrandTotal, 0, ',', '.') }}
                     </span>
                 </div>
                 <div class="flex items-center justify-between gap-4">
-                    <label for="discount_amount" class="text-[#64748B]">Potongan Diskon Global Proposal (Rp):</label>
+                    <label for="discount_amount_{{ $formKey }}" class="text-[#64748B]">Potongan Diskon Global Proposal (Rp):</label>
                     <input
                         type="number"
                         name="discount_amount"
-                        id="discount_amount"
+                        id="discount_amount_{{ $formKey }}"
                         value="{{ old('discount_amount', (float)($proposal?->discount_amount ?? 0)) }}"
                         min="0"
                         step="any"
-                        class="w-48 text-xs px-2.5 py-1.5 rounded-lg border border-[#E2E8F0] bg-white text-right font-semibold"
+                        class="global-discount-input w-48 text-xs px-2.5 py-1.5 rounded-lg border border-[#E2E8F0] bg-white text-right font-semibold"
                     >
                 </div>
+                <div class="flex items-center justify-between gap-4">
+                    <label for="tax_percentage_{{ $formKey }}" class="text-[#64748B]">Pajak / PPN (%):</label>
+                    <div class="flex items-center gap-2">
+                        <input
+                            type="number"
+                            name="tax_percentage"
+                            id="tax_percentage_{{ $formKey }}"
+                            value="{{ $initialTaxPercentage }}"
+                            min="0"
+                            max="100"
+                            step="0.1"
+                            placeholder="0 atau 11"
+                            class="tax-percentage-input w-24 text-xs px-2.5 py-1.5 rounded-lg border border-[#E2E8F0] bg-white text-right font-semibold"
+                        >
+                        <span class="tax-amount-display w-36 text-right font-semibold text-[#0F172A]">
+                            + Rp {{ number_format($initialTaxAmount, 0, ',', '.') }}
+                        </span>
+                    </div>
+                </div>
                 <div class="flex items-center justify-between pt-2 border-t border-[#E2E8F0]">
-                    <span class="font-bold text-[#0F172A] text-sm">Nilai Akhir Penawaran:</span>
-                    <span id="final-offer-value" class="font-bold text-[#1D2F8C] text-base">
+                    <span class="font-bold text-[#0F172A] text-sm">Nilai Akhir Penawaran (Total):</span>
+                    <span class="final-offer-value font-bold text-[#1D2F8C] text-base">
                         Rp {{ number_format($initialFinalOffer, 0, ',', '.') }}
                     </span>
                 </div>
@@ -269,12 +292,8 @@
                 {{ $isEdit ? 'Perbarui Draf Proposal' : 'Simpan Sebagai Draf' }}
             </button>
         </div>
-    @endif
-</form>
-
-{{-- Template Baris Item Baru Bersih untuk JavaScript (Memakai Komponen Reusable yang Sama) --}}
-@if ($targetResearch && $targetLead)
-    <template id="proposal-item-template">
+    {{-- Template Baris Item Baru Bersih untuk JavaScript (Memakai Komponen Reusable yang Sama) --}}
+    <template class="proposal-item-template">
         @include('staf_cs_sales.proposal.partials.form-item-row', [
             'index' => '__INDEX__',
             'item' => [
@@ -292,10 +311,15 @@
             'targetResearch' => $targetResearch,
         ])
     </template>
+@endif
+</form>
+
+@if ($targetResearch && $targetLead)
     <script>
         function applySectionTemplate(selectEl, targetId) {
             if (!selectEl || !selectEl.value) return;
-            const targetEl = document.getElementById(targetId);
+            const formEl = selectEl.closest('form');
+            const targetEl = formEl ? formEl.querySelector('[name="' + targetId + '"]') : document.getElementById(targetId);
             if (targetEl) {
                 targetEl.value = selectEl.value;
             }

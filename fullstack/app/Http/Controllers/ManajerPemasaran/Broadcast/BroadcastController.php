@@ -40,7 +40,9 @@ class BroadcastController extends Controller
         $campaigns = $query->paginate(10)->withQueryString();
         $brands = $user->accessibleBrands()->orderBy('nama')->get();
         $segments = Segment::whereIn('merek_id', $brands->pluck('id'))->where('apakah_aktif', true)->get();
-        $templates = MarketingTemplate::whereIn('merek_id', $brands->pluck('id'))->where('status', 'aktif')->get();
+        $templates = MarketingTemplate::whereIn('merek_id', $brands->pluck('id'))
+            ->whereIn('status', ['approved', 'published'])
+            ->get();
 
         $stats = [
             'total_kampanye' => BroadcastCampaign::whereIn('merek_id', $accessibleBrandIds)->count(),

@@ -12,7 +12,7 @@ class AdPolicyScanner
     protected array $daftarAturanKebijakan = [
         [
             'kategori' => 'Janji Hasil Finansial',
-            'pola' => '/(pasti\s*(kaya|sukses|cuan)|dijamin\s*100%\s*(untung|profit)|garansi\s*pasti\s*cuan)/ui',
+            'pola' => '/(pasti\s*(kaya|sukses|cuan|untung|profit|balik\s*modal)|(dijamin|garansi|jaminan)\s*(\d{1,3}%\s*)?(pasti\s*)?(untung|profit|cuan|kaya|sukses|balik\s*modal|uang\s*kembali\s*tanpa\s*syarat|hasil\s*pasti|omzet\s*naik)|100%\s*(pasti\s*)?(untung|profit|cuan|balik\s*modal))/ui',
             'sumber' => 'Kebijakan Periklanan Meta & Google (Janji Finansial)',
             'alasan' => 'Janji hasil finansial pasti dilarang keras dalam materi periklanan.',
             'saran' => 'Gunakan studi kasus nyata disertai penafian bahwa hasil dapat bervariasi.',
@@ -163,6 +163,40 @@ class AdPolicyScanner
             'penafian_hilang' => $penafianHilang,
             'izin_valid' => $izinValid,
         ];
+    }
+
+    /** Memindai teks mentah secara instan terhadap aturan kebijakan iklan bawaan (LP-08). */
+    public function pindaiTeksMentah(string $text, ?string $productCategory = null): array
+    {
+        $temuan = [];
+
+        foreach ($this->daftarAturanKebijakan as $aturan) {
+            if (preg_match($aturan['pola'], $text, $matches)) {
+                $temuan[] = [
+                    'frasa' => $matches[0],
+                    'kategori' => $aturan['kategori'],
+                    'sumber_aturan' => $aturan['sumber'],
+                    'alasan' => $aturan['alasan'],
+                    'suggested_fix' => $aturan['saran'],
+                    'severity' => 'HIGH',
+                ];
+            }
+        }
+
+        if ($productCategory && preg_match('/umroh|haji/i', $productCategory)) {
+            if (! preg_match('/(izin\s*kemenag|ppiu|no\.\s*\d+)/i', $text)) {
+                $temuan[] = [
+                    'frasa' => 'Nomor Izin PPIU Kemenag RI belum dicantumkan',
+                    'kategori' => 'Regulasi Perizinan',
+                    'sumber_aturan' => 'Regulasi Penyelenggaraan Umroh Kemenag RI',
+                    'alasan' => 'Materi promosi Umroh wajib mencantumkan nomor izin operasional PPIU Kemenag RI.',
+                    'suggested_fix' => 'Tambahkan nomor SK izin PPIU resmi Kemenag RI pada bagian penutup/footer.',
+                    'severity' => 'MEDIUM',
+                ];
+            }
+        }
+
+        return $temuan;
     }
 
     /** Mengekstraksi bagian-bagian teks landing page dan visual blocks secara terstruktur (LP-08). */

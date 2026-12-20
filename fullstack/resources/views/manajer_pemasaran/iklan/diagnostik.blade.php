@@ -143,7 +143,7 @@
             @csrf
             <div>
                 <label class="block text-xs font-semibold text-slate-700 mb-1">{{ __('marketing_campaigns.prospect_name') }}</label>
-                <input type="text" name="nama" value="Budi Pengujian" required class="w-full h-10 px-3 text-xs rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
+                <input type="text" name="nama" value="Simulasi Pelacakan" required class="w-full h-10 px-3 text-xs rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
             </div>
             <div>
                 <label class="block text-xs font-semibold text-slate-700 mb-1">{{ __('marketing_campaigns.email') }}</label>
@@ -198,10 +198,13 @@
                         <tr class="hover:bg-slate-50/50 transition">
                             <td class="py-3 px-4 font-mono">{{ $log->waktu_konversi ? $log->waktu_konversi->format('d/m/Y H:i') : '-' }}</td>
                             <td class="py-3 px-4 font-medium text-slate-900">
-                                @if($log->lead)
+                                @if($log->apakah_uji)
+                                    <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 mr-1">UJI</span>
+                                    <span>{{ $log->nama_uji ?: 'Simulasi Diagnostik' }}</span>
+                                @elseif($log->lead)
                                     {{ $log->lead->nama }}
                                 @else
-                                    ID #{{ $log->prospek_id }}
+                                    ID #{{ $log->prospek_id ?? '-' }}
                                 @endif
                             </td>
                             <td class="py-3 px-4 capitalize">{{ $log->platform }}</td>

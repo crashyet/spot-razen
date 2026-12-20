@@ -51,30 +51,50 @@
                         </td>
                         <td class="px-4 py-3">
                             <div class="flex flex-col gap-1">
-                                {{-- Status WhatsApp --}}
+                                {{-- Status WhatsApp (AK-03: Selaras dengan halaman detail) --}}
+                                @php
+                                    $waStatus = strtolower((string) $lead->whatsapp_consent_status);
+                                    $emailStatus = strtolower((string) $lead->email_consent_status);
+                                @endphp
                                 <div class="flex items-center gap-1.5">
                                     <span class="text-[10px] font-bold text-[#64748B] w-6">WA</span>
                                     @if ($lead->isEligibleForWhatsapp())
                                         <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
                                             Siap Kontak
                                         </span>
+                                    @elseif (in_array($waStatus, ['revoked', 'dicabut'], true))
+                                        <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-rose-50 text-rose-700 border border-rose-200">
+                                            Dicabut
+                                        </span>
+                                    @elseif (in_array($waStatus, ['granted', 'diberikan'], true))
+                                        <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-amber-50 text-amber-800 border border-amber-200" title="Izin sudah diberikan, namun nomor WA belum valid atau sedang diblokir.">
+                                            Diizinkan ({{ empty($lead->normalized_phone) ? 'No. Kosong' : ($lead->is_whatsapp_valid === false ? 'No. Non-WA' : 'Diblokir') }})
+                                        </span>
                                     @else
                                         <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-slate-100 text-[#64748B]">
-                                            {{ $lead->whatsapp_consent_status === 'revoked' ? 'Dicabut' : 'Perlu Izin' }}
+                                            Perlu Izin
                                         </span>
                                     @endif
                                 </div>
 
-                                {{-- Status Email --}}
+                                {{-- Status Email (AK-03: Selaras dengan halaman detail) --}}
                                 <div class="flex items-center gap-1.5">
                                     <span class="text-[10px] font-bold text-[#64748B] w-6">Email</span>
                                     @if ($lead->isEligibleForEmail())
                                         <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-sky-50 text-sky-700 border border-sky-200">
                                             Siap Kontak
                                         </span>
+                                    @elseif (in_array($emailStatus, ['revoked', 'dicabut'], true))
+                                        <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-rose-50 text-rose-700 border border-rose-200">
+                                            Dicabut
+                                        </span>
+                                    @elseif (in_array($emailStatus, ['granted', 'diberikan'], true))
+                                        <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-amber-50 text-amber-800 border border-amber-200" title="Izin sudah diberikan, namun alamat email belum diisi atau sedang diblokir.">
+                                            Diizinkan ({{ empty($lead->email) ? 'Email Kosong' : 'Diblokir' }})
+                                        </span>
                                     @else
                                         <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-slate-100 text-[#64748B]">
-                                            {{ $lead->email_consent_status === 'revoked' ? 'Dicabut' : 'Perlu Izin' }}
+                                            Perlu Izin
                                         </span>
                                     @endif
                                 </div>

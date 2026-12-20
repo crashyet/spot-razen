@@ -45,13 +45,26 @@
                                 {{ $rule->label_pemicu ?? $rule->pemicu }}
                             </span>
                         </td>
+                        @php
+                            $firstCond = is_array($rule->kondisi) && !empty($rule->kondisi) ? $rule->kondisi[0] : null;
+                            $firstAct = is_array($rule->aksi) && !empty($rule->aksi) ? $rule->aksi[0] : null;
+                            $actionLabels = [
+                                'tugaskan_cs' => 'Tugaskan Otomatis ke Staf CS',
+                                'ubah_status_lead' => 'Ubah Status Prospek',
+                                'notifikasi_internal' => 'Kirim Notifikasi Internal Tim',
+                                'webhook_keluar' => 'Picu Webhook Keluar',
+                            ];
+                            $actType = $firstAct['tipe'] ?? ($rule->aksi_tipe ?? '-');
+                            $actLabel = $actionLabels[$actType] ?? $actType;
+                            $actParam = $firstAct['staf_id'] ?? $firstAct['status'] ?? $firstAct['event'] ?? $firstAct['pesan'] ?? ($rule->aksi_param ?? null);
+                        @endphp
                         <td class="px-6 py-4">
                             <div class="space-y-1">
                                 <div class="text-xs">
                                     <span class="text-slate-400 font-medium">{{ __('forms.condition_evaluation') }}:</span>
-                                    @if ($rule->kondisi_field)
+                                    @if (!empty($firstCond['field']))
                                         <span class="font-mono text-slate-700 bg-slate-100 px-1.5 py-0.5 rounded text-[11px]">
-                                            {{ $rule->kondisi_field }} {{ $rule->kondisi_operator }} {{ $rule->kondisi_nilai }}
+                                            {{ $firstCond['field'] }} {{ $firstCond['operator'] ?? '=' }} {{ $firstCond['nilai'] ?? '' }}
                                         </span>
                                     @else
                                         <span class="text-slate-400 italic">{{ __('modules.automation.condition_always') }}</span>
@@ -59,9 +72,9 @@
                                 </div>
                                 <div class="text-xs">
                                     <span class="text-slate-400 font-medium">{{ __('forms.execution_action') }}:</span>
-                                    <span class="font-medium text-slate-700">{{ $rule->label_aksi ?? $rule->aksi_tipe }}</span>
-                                    @if ($rule->aksi_param)
-                                        <span class="font-mono text-slate-500 text-[11px]">({{ $rule->aksi_param }})</span>
+                                    <span class="font-medium text-slate-700">{{ $actLabel }}</span>
+                                    @if (!empty($actParam))
+                                        <span class="font-mono text-slate-500 text-[11px]">({{ \Illuminate\Support\Str::limit((string) $actParam, 40) }})</span>
                                     @endif
                                 </div>
                             </div>
@@ -82,7 +95,7 @@
                         <td class="px-6 py-4 text-xs text-slate-500">
                             <div><strong class="text-slate-700">{{ number_format($rule->jumlah_dieksekusi ?? 0) }}</strong> {{ __('modules.automation.exec_count', ['count' => '']) }}</div>
                             <div class="text-[11px] text-slate-400 mt-0.5">
-                                {{ $rule->terakhir_dieksekusi_pada ? __('modules.automation.last_executed', ['time' => $rule->terakhir_dieksekusi_pada->diffForHumans()]) : __('modules.automation.never_executed') }}
+                                {{ $rule->dieksekusi_terakhir_pada ? __('modules.automation.last_executed', ['time' => $rule->dieksekusi_terakhir_pada->diffForHumans()]) : __('modules.automation.never_executed') }}
                             </div>
                         </td>
                         <td class="px-6 py-4 text-center">

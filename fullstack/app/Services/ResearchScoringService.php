@@ -84,8 +84,24 @@ class ResearchScoringService
         ];
     }
 
+    /** Menghitung sekaligus menyimpan hasil skor kecocokan ke dokumen riset (RS-01, RS-05). */
+    public function hitungDanPerbaruiSkor(ProspectResearch $research): array
+    {
+        $result = $this->calculate($research);
+
+        $research->update([
+            'fit_score' => $result['fit_score'],
+            'scoring_scope_type' => $result['scope_type'],
+            'scoring_scope_id' => $result['scope_id'],
+            'scoring_version' => $result['version'],
+            'scoring_breakdown' => $result['breakdown'],
+        ]);
+
+        return $result;
+    }
+
     /**
-     * Mengevaluasi skor mentah suatu faktor (0 - 100) berdasarkan jawaban dan kebutuhan.
+     * Mengevaluasi skor mentah suatu faktor (0 - 100) berdasarkan jawaban kuesioner secara transparan tanpa bonus tersembunyi (RS-05).
      */
     protected function evaluateFactorScore(string $factorKey, $answers, $needs): float
     {
@@ -94,7 +110,7 @@ class ResearchScoringService
             return $ans->question && $ans->question->scoring_factor_key === $factorKey;
         });
 
-        $scoreSum = 0;
+        $scoreSum = 0.0;
         $count = 0;
 
         foreach ($matchedAnswers as $ans) {
@@ -102,24 +118,21 @@ class ResearchScoringService
                 $scoreSum += (float) $ans->score_value;
                 $count++;
             } elseif (!empty($ans->answer_text)) {
-                // Skala default jika terisi teks
+                // Skala default jika terisi teks tanpa angka eksplisit
                 $scoreSum += 75.0;
                 $count++;
             }
         }
 
-        // Tambahan nilai dari fakta terverifikasi
+        // RS-05: Jika nilai kuesioner diisi, gunakan rata-rata eksak tanpa tambahan tersembunyi agar 100% sesuai perhitungan analis
+        if ($count > 0) {
+            return min(100.0, max(0.0, round($scoreSum / $count, 2)));
+        }
+
+        // Fallback jika kuesioner faktor ini belum diisi: gunakan rasio fakta terverifikasi
         $verifiedFacts = $needs->where('statement_type', 'fact')
             ->where('validation_status', 'verified');
 
-        $bonusFact = min(20.0, $verifiedFacts->count() * 10.0);
-
-        if ($count > 0) {
-            $base = ($scoreSum / $count);
-            return min(100.0, round($base + ($bonusFact * 0.2), 2));
-        }
-
-        // Jika tidak ada kuesioner khusus, gunakan rasio fakta terverifikasi
         if ($verifiedFacts->isNotEmpty()) {
             return min(100.0, 50.0 + ($verifiedFacts->count() * 15.0));
         }

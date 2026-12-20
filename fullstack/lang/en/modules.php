@@ -4,7 +4,7 @@ return [
     // Super Admin: Data Backup & Recovery
     'backup' => [
         'title' => 'Data Backup & Recovery Center',
-        'subtitle' => 'Daily automated schedule at 03:00 WIB. Files are stored in compressed format (.sql.gz) with 7-day retention.',
+        'subtitle' => 'Daily automated schedule at 03:00 WIB. Files are stored in compressed format (.sql.gz) with 30-day retention.',
         'create_button' => 'Create Backup Now',
         'procedure_title' => 'Database Recovery Procedure',
         'procedure_step1' => 'All backup files below are integrity-verified and can be restored instantly by clicking the Restore button on the respective row.',

@@ -4,7 +4,7 @@ return [
     // Super Admin: Pencadangan & Pemulihan Data
     'backup' => [
         'title' => 'Pusat Pencadangan & Pemulihan Data',
-        'subtitle' => 'Jadwal otomatis harian setiap 03:00 WIB. Berkas disimpan dalam format terkompresi (.sql.gz) dengan rotasi 7 hari.',
+        'subtitle' => 'Jadwal otomatis harian setiap 03:00 WIB. Berkas disimpan dalam format terkompresi (.sql.gz) dengan retensi 30 hari.',
         'create_button' => 'Buat Cadangan Sekarang',
         'procedure_title' => 'Prosedur Pemulihan Basis Data',
         'procedure_step1' => 'Seluruh berkas cadangan di bawah terverifikasi integritasnya dan dapat dipulihkan secara instan dengan menekan tombol Pulihkan pada baris bersangkutan.',

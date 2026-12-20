@@ -210,6 +210,10 @@
                 <span>Diskon Global:</span>
                 <span class="font-semibold text-rose-600">- Rp {{ number_format($proposal->discount_amount, 0, ',', '.') }}</span>
             </div>
+            <div class="flex items-center justify-between w-64 text-[#64748B]">
+                <span>Pajak / PPN ({{ rtrim(rtrim(number_format($proposal->tax_percentage, 2, '.', ''), '0'), '.') }}%):</span>
+                <span class="font-semibold text-[#0F172A]">+ Rp {{ number_format($proposal->jumlah_pajak, 0, ',', '.') }}</span>
+            </div>
             <div class="flex items-center justify-between w-64 pt-2 border-t border-[#E2E8F0] text-sm sm:text-base font-bold">
                 <span class="text-[#0F172A]">Nilai Akhir:</span>
                 <span class="text-[#1D2F8C]">Rp {{ number_format($proposal->final_offered_value, 0, ',', '.') }}</span>

@@ -34,7 +34,7 @@
 
 <br/>
 
-**[Hub Dokumentasi](docs/README.md) · [Mulai Cepat](#prasyarat-sistem--panduan-instalasi-quick-start) · [Perintah Makefile](#kamus-perintah-task-runner-makefile-reference) · [Arsitektur](#arsitektur-sistem--topologi-monorepo) · [Fitur Utama](#fitur-unggulan) · [FAQ](#pertanyaan-sering-diajukan-faq)**
+**[Hub Dokumentasi](docs/README.md) · [Instalasi Lokal](#prasyarat-sistem--panduan-instalasi-lokal-dari-awal) · [Deploy Produksi](#panduan-deployment-produksi-end-to-end) · [Perintah Makefile](#kamus-perintah-task-runner-makefile-reference) · [Arsitektur](#arsitektur-sistem--topologi-monorepo) · [Fitur Utama](#fitur-unggulan) · [FAQ](#pertanyaan-sering-diajukan-faq)**
 
 </div>
 
@@ -54,16 +54,17 @@
    - [E. Kepatuhan Privasi Data (UU PDP No. 27/2022)](#5-kepatuhan-privasi-data-uu-pdp-no-272022)
 6. [Perbandingan: SPOT vs Ekosistem Konvensional](#perbandingan-spot-vs-ekosistem-konvensional)
 7. [Matriks Port & URL Akses Layanan Lokal](#matriks-port--url-akses-layanan-lokal)
-8. [Prasyarat Sistem & Panduan Instalasi (Quick Start)](#prasyarat-sistem--panduan-instalasi-quick-start)
-9. [Kamus Perintah Task Runner (Makefile Reference)](#kamus-perintah-task-runner-makefile-reference)
-10. [Ringkasan Variabel Lingkungan Inti (.env)](#ringkasan-variabel-lingkungan-inti-env)
-11. [Kredensial Akun Pengujian & Matriks Hak Akses RBAC](#kredensial-akun-pengujian--matriks-hak-akses-rbac)
-12. [Struktur Kode Monorepo & Tanggung Jawab Modul](#struktur-kode-monorepo--tanggung-jawab-modul)
-13. [Indeks Dokumentasi Lengkap (Folder docs/)](#indeks-dokumentasi-lengkap-folder-docs)
-14. [Panduan Mengatasi Masalah (Troubleshooting)](#panduan-mengatasi-masalah-troubleshooting)
-15. [Pertanyaan Sering Diajukan (FAQ)](#pertanyaan-sering-diajukan-faq)
-16. [Tata Kelola Repositori & Kontribusi](#tata-kelola-repositori--kontribusi)
-17. [Lisensi & Hak Cipta](#lisensi--hak-cipta)
+8. [Prasyarat Sistem & Panduan Instalasi Lokal (Dari Awal)](#prasyarat-sistem--panduan-instalasi-lokal-dari-awal)
+9. [Panduan Deployment Produksi (End-to-End)](#panduan-deployment-produksi-end-to-end)
+10. [Kamus Perintah Task Runner (Makefile Reference)](#kamus-perintah-task-runner-makefile-reference)
+11. [Ringkasan Variabel Lingkungan Inti (.env)](#ringkasan-variabel-lingkungan-inti-env)
+12. [Kredensial Akun Pengujian & Matriks Hak Akses RBAC](#kredensial-akun-pengujian--matriks-hak-akses-rbac)
+13. [Struktur Kode Monorepo & Tanggung Jawab Modul](#struktur-kode-monorepo--tanggung-jawab-modul)
+14. [Indeks Dokumentasi Lengkap (Folder docs/)](#indeks-dokumentasi-lengkap-folder-docs)
+15. [Panduan Mengatasi Masalah (Troubleshooting)](#panduan-mengatasi-masalah-troubleshooting)
+16. [Pertanyaan Sering Diajukan (FAQ)](#pertanyaan-sering-diajukan-faq)
+17. [Tata Kelola Repositori & Kontribusi](#tata-kelola-repositori--kontribusi)
+18. [Lisensi & Hak Cipta](#lisensi--hak-cipta)
 
 ---
 
@@ -249,46 +250,374 @@ Setelah seluruh layanan diaktifkan, komponen-komponen SPOT dapat diakses melalui
 
 ---
 
-## Prasyarat Sistem & Panduan Instalasi (Quick Start)
+## Prasyarat Sistem & Panduan Instalasi Lokal (Dari Awal)
 
 ### Prasyarat Sistem
-- **PHP** `>= 8.3` dengan Composer `>= 2.7`
+- **PHP** `>= 8.3` dengan ekstensi: `pdo_mysql` (atau `pdo_sqlite`), `mbstring`, `xml`, `curl`, `zip`, `gd`, `bcmath`, `intl`, `openssl`, `fileinfo`
+- **Composer** `>= 2.7`
 - **Node.js** `>= 22.x` & **npm** `>= 10.x`
 - **Python** `>= 3.11` dengan modul `venv` & `pip`
-- **Basis Data**: **SQLite3** (default pengujian cepat) atau **MySQL** `>= 8.0`
+- **Basis Data**: **MySQL** `>= 8.0` (direkomendasikan, lengkap dengan utilitas `mysqldump` untuk fitur Pencadangan Data `AK-06`) atau **SQLite3** untuk pengujian cepat
 - **Git** `>= 2.30`
+- **Google Chrome / Chromium** *(opsional, direkomendasikan untuk pengukuran LCP headless browser nyata pada fitur Uji Kecepatan Landing Page `LP-10`; jika tidak terpasang, sistem otomatis menggunakan fallback simulasi Mobile 4G)*
 
 ---
 
-### Alur Instalasi 5 Menit (Menggunakan Makefile)
+### Langkah Instalasi Lokal dari Awal
 
+#### 1. Kloning Repositori & Siapkan File `.env`
 ```bash
-# 1. Kloning repositori proyek
 git clone https://github.com/crashyet/spot-razen.git
 cd spot-razen
 
-# 2. Siapkan file konfigurasi lingkungan (.env) untuk ketiga layanan
+# Salin contoh konfigurasi lingkungan untuk ketiga service
 cp fullstack/.env.example fullstack/.env
 cp api/.env.example api/.env
 cp wa-service/.env.example wa-service/.env
-
-# 3. Pasang seluruh dependensi secara otomatis (Composer, npm, Python venv)
-make install
-
-# 4. Buat kunci enkripsi aplikasi Laravel (AES-256)
-cd fullstack && php artisan key:generate && cd ..
-
-# 5. Jalankan migrasi basis data
-make migrate
-
-# 6. Masukkan data seeder pengujian awal (Role, Akun Demo, Katalog Contoh)
-make seed
-
-# 7. Jalankan seluruh layanan sekaligus dalam satu perintah terpadu
-make dev-all
 ```
 
-Buka peramban Anda di **[`http://localhost:8000`](http://localhost:8000)** untuk mulai menjelajah.
+#### 2. Sesuaikan Konfigurasi `.env` Minimal
+Buka masing-masing file `.env` dan pastikan nilai inti berikut sinkron:
+- **`fullstack/.env`**:
+  - Atur koneksi database (`DB_CONNECTION=mysql`, `DB_HOST=127.0.0.1`, `DB_PORT=3306`, `DB_DATABASE=spot-razen`, `DB_USERNAME`, `DB_PASSWORD`) — atau biarkan `DB_CONNECTION=sqlite` jika ingin cepat tanpa MySQL.
+  - Set `AI_SERVICE_URL=http://localhost:8001` dan `AI_SERVICE_SECRET_KEY` (harus sama dengan di `api/.env`).
+  - Set `WA_SERVICE_URL=http://localhost:8002`, `WA_SERVICE_INSTANCE=razen-cs`, dan `WA_SERVICE_API_KEY` (harus sama dengan `AUTHENTICATION_API_KEY` di `wa-service/.env`).
+- **`api/.env`**:
+  - Isi `GEMINI_API_KEY` (atau `OPENAI_API_KEY` sesuai model di `DEFAULT_FAST_MODEL` / `DEFAULT_REASONING_MODEL`).
+  - Samakan `AI_SERVICE_SECRET_KEY` dengan `fullstack/.env`.
+  - Biarkan `QDRANT_URL=""` untuk langsung memakai Qdrant lokal persisten di `api/data/qdrant_storage` (bila `QDRANT_URL` diisi namun cluster remote sedang tidak aktif, sistem kini otomatis *fallback* ke Qdrant lokal persisten).
+- **`wa-service/.env`**:
+  - Samakan `AUTHENTICATION_API_KEY` dengan `WA_SERVICE_API_KEY` di `fullstack/.env`.
+  - Pastikan `WEBHOOK_GLOBAL_URL="http://localhost:8000/api/webhook/whatsapp"`.
+
+#### 3. Pasang Dependensi, Generate Key, Storage Link & Migrasi
+```bash
+# Pasang seluruh dependensi (Composer, npm fullstack, Python venv api, npm wa-service)
+make install
+
+# Generate kunci enkripsi Laravel & buat symlink public storage
+cd fullstack
+php artisan key:generate
+php artisan storage:link
+npm run build
+cd ..
+
+# Jalankan migrasi database & seeder akun/data demo (khusus APP_ENV=local/staging)
+make migrate
+make seed
+```
+
+#### 4. Jalankan Seluruh Layanan Lokal
+```bash
+# Terminal 1: Jalankan Laravel (:8000), Vite (:5173), FastAPI AI (:8001), dan WA Gateway (:8002)
+make dev-all
+
+# Terminal 2: Jalankan Queue Worker agar impor besar, broadcast terjadwal, & job async berjalan
+make dev-queue
+```
+
+Buka peramban Anda di **[`http://localhost:8000`](http://localhost:8000)** (dan verifikasi health AI service di **[`http://localhost:8001/health`](http://localhost:8001/health)** atau `/docs`).
+
+> [!NOTE]
+> Jika ingin menautkan WhatsApp lokal, jalankan `wa-service`, cek endpoint QR/pairing pada `http://localhost:8002`, lalu pindai kode QR menggunakan aplikasi WhatsApp di ponsel Anda.
+
+---
+
+## Panduan Deployment Produksi (End-to-End)
+
+Panduan berikut menjelaskan langkah deploy penuh **SPOT / RazenFlow** pada server Linux (Ubuntu 22.04/24.04 atau Debian 12) dari nol hingga siap menerima trafik produksi.
+
+### Langkah 1 — Persiapan Paket Server & Database MySQL
+```bash
+sudo apt update && sudo apt upgrade -y
+
+# Pasang Nginx, MySQL, Supervisor, Git, Unzip, Python venv, dan PHP 8.3+ beserta ekstensi
+sudo apt install -y nginx mysql-server supervisor git curl unzip \
+  python3 python3-venv python3-pip \
+  php8.3-fpm php8.3-cli php8.3-mysql php8.3-sqlite3 php8.3-mbstring \
+  php8.3-xml php8.3-curl php8.3-zip php8.3-gd php8.3-bcmath php8.3-intl
+
+# (Opsional, direkomendasikan untuk LP-10 Uji Kecepatan LCP Chrome nyata)
+sudo apt install -y chromium-browser || sudo apt install -y chromium
+```
+
+Pasang **Composer** dan **Node.js 22 LTS** (jika belum terpasang), lalu buat database & user MySQL khusus produksi:
+```sql
+CREATE DATABASE spot_razen CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE USER 'spot_user'@'127.0.0.1' IDENTIFIED BY 'GANTI_PASSWORD_KUAT_ANDA';
+GRANT ALL PRIVILEGES ON spot_razen.* TO 'spot_user'@'127.0.0.1';
+FLUSH PRIVILEGES;
+```
+
+### Langkah 2 — Kloning Kode, Install Dependensi & Build Aset Produksi
+```bash
+sudo mkdir -p /var/www/spot-razen
+sudo chown -R $USER:www-data /var/www/spot-razen
+
+git clone https://github.com/crashyet/spot-razen.git /var/www/spot-razen
+cd /var/www/spot-razen
+
+# 1. Core Laravel + Build Aset Frontend Produksi
+cd /var/www/spot-razen/fullstack
+composer install --no-dev --optimize-autoloader
+npm ci
+npm run build
+
+# 2. AI Microservice (Python FastAPI)
+cd /var/www/spot-razen/api
+python3 -m venv .venv
+.venv/bin/pip install --upgrade pip
+.venv/bin/pip install -r requirements.txt
+
+# 3. WhatsApp Gateway (Node.js Baileys)
+cd /var/www/spot-razen/wa-service
+npm ci
+```
+
+### Langkah 3 — Konfigurasi `.env` Produksi (Ketiga Service)
+Salin `.env.example` di ketiga folder menjadi `.env` dan isi nilai produksi berikut:
+
+1. **`/var/www/spot-razen/fullstack/.env`**:
+   ```env
+   APP_NAME="RazenFlow"
+   APP_ENV=production
+   APP_DEBUG=false
+   APP_URL=https://domain-anda.com
+
+   DB_CONNECTION=mysql
+   DB_HOST=127.0.0.1
+   DB_PORT=3306
+   DB_DATABASE=spot_razen
+   DB_USERNAME=spot_user
+   DB_PASSWORD=GANTI_PASSWORD_KUAT_ANDA
+
+   SESSION_DRIVER=database
+   SESSION_SECURE_COOKIE=true
+   QUEUE_CONNECTION=database
+   CACHE_STORE=database
+
+   # Mail SMTP (misal Resend / Postmark / SES)
+   MAIL_MAILER=smtp
+   MAIL_HOST=smtp.resend.com
+   MAIL_PORT=465
+   MAIL_ENCRYPTION=ssl
+   MAIL_USERNAME=resend
+   MAIL_PASSWORD=ISI_API_KEY_SMTP
+   MAIL_FROM_ADDRESS=noreply@domain-anda.com
+   MAIL_FROM_NAME="RazenFlow"
+
+   # Integrasi Internal AI & WhatsApp
+   AI_SERVICE_URL=http://127.0.0.1:8001
+   AI_SERVICE_SECRET_KEY=GANTI_TOKEN_ACAK_PANJANG_MIN_32_KARAKTER
+   WA_SERVICE_URL=http://127.0.0.1:8002
+   WA_SERVICE_API_KEY=GANTI_API_KEY_WA_ACAK_PANJANG
+   WA_SERVICE_INSTANCE=razen-cs
+   WHATSAPP_BOT_NUMBER=628xxxxxxxxxx
+
+   # Duitku Payment Gateway
+   DUITKU_MERCHANT=ISI_MERCHANT_CODE
+   DUITKU_API=ISI_DUITKU_API_KEY
+   DUITKU_CALLBACK=https://domain-anda.com/api/payment/duitku/callback
+
+   # Lead Discovery & Google Ads (opsional, juga dapat diatur per akun di UI Integrasi Iklan)
+   LEAD_DISCOVERY_PROVIDER=serper
+   SERPER_API_KEY=ISI_SERPER_API_KEY
+   ```
+
+2. **`/var/www/spot-razen/api/.env`**:
+   ```env
+   APP_ENV=production
+   HOST=127.0.0.1
+   PORT=8001
+   DEBUG=False
+   AI_SERVICE_SECRET_KEY=HARUS_SAMA_DENGAN_LARAVEL
+
+   DEFAULT_FAST_MODEL="gemini/gemini-2.5-flash-lite"
+   DEFAULT_REASONING_MODEL="gemini/gemini-2.5-flash-lite"
+   GEMINI_API_KEY=ISI_GEMINI_API_KEY
+
+   # Kosongkan QDRANT_URL untuk memakai Qdrant embedded lokal persisten,
+   # atau isi URL + API Key Qdrant Cloud / Qdrant Server mandiri
+   QDRANT_URL=""
+   QDRANT_API_KEY=""
+   QDRANT_LOCAL_PATH="./data/qdrant_storage"
+   QDRANT_COLLECTION="razen_production_knowledge_hash128"
+   ```
+
+3. **`/var/www/spot-razen/wa-service/.env`**:
+   ```env
+   SERVER_NAME="razen-wa-gateway"
+   SERVER_PORT=8002
+   SERVER_URL="http://127.0.0.1:8002"
+   AUTHENTICATION_API_KEY=HARUS_SAMA_DENGAN_WA_SERVICE_API_KEY_LARAVEL
+   WEBHOOK_GLOBAL_URL="https://domain-anda.com/api/webhook/whatsapp"
+   SESSIONS_DIR="./sessions"
+   LOG_LEVEL="info"
+   ```
+
+### Langkah 4 — Key, Migrasi, Izin Folder, Cache & Akun Super Admin Awal
+```bash
+cd /var/www/spot-razen/fullstack
+
+# Generate APP_KEY, link storage, dan jalankan seluruh migrasi produksi
+php artisan key:generate --force
+php artisan storage:link
+php artisan migrate --force
+
+# Optimasi cache konfigurasi, rute, dan view Blade
+php artisan config:cache
+php artisan route:cache
+php artisan view:cache
+
+# Atur izin direktori writable untuk web server
+sudo chown -R www-data:www-data storage bootstrap/cache
+sudo chmod -R 775 storage bootstrap/cache
+```
+
+> [!IMPORTANT]
+> Demi keamanan (`S04`), `DatabaseSeeder` dan `UserRoleSeeder` **sengaja memblokir pembuatan akun demo** ketika `APP_ENV=production`. Buat akun **Super Admin produksi** pertama secara langsung via Artisan Tinker berikut:
+> ```bash
+> php artisan tinker --execute='
+> App\Models\User::create([
+>     "name" => "Super Admin",
+>     "email" => "admin@domain-anda.com",
+>     "password" => Illuminate\Support\Facades\Hash::make("GantiPasswordKuat123!"),
+>     "role" => "super_admin",
+>     "is_active" => true,
+>     "email_verified_at" => now(),
+> ]);
+> '
+> ```
+> Saat login pertama ke `/login`, Super Admin akan otomatis diminta memindai QR **Google Authenticator (2FA wajib `S17`)** dan menyimpan kode pemulihan.
+
+### Langkah 5 — Konfigurasi Nginx + HTTPS (TLS / Certbot atau Cloudflare Tunnel)
+Buat konfigurasi virtual host di `/etc/nginx/sites-available/spot-razen`:
+```nginx
+server {
+    listen 80;
+    server_name domain-anda.com;
+    root /var/www/spot-razen/fullstack/public;
+
+    index index.php index.html;
+    client_max_body_size 32M;
+
+    add_header X-Frame-Options "SAMEORIGIN";
+    add_header X-Content-Type-Options "nosniff";
+
+    location / {
+        try_files $uri $uri/ /index.php?$query_string;
+    }
+
+    location ~ \.php$ {
+        fastcgi_pass unix:/run/php/php8.3-fpm.sock;
+        fastcgi_param SCRIPT_FILENAME $realpath_root$fastcgi_script_name;
+        include fastcgi_params;
+        fastcgi_read_timeout 120;
+    }
+
+    location ~ /\.(?!well-known).* {
+        deny all;
+    }
+}
+```
+
+Aktifkan konfigurasi Nginx dan pasang sertifikat HTTPS:
+```bash
+sudo ln -s /etc/nginx/sites-available/spot-razen /etc/nginx/sites-enabled/
+sudo nginx -t && sudo systemctl reload nginx
+
+# Pasang SSL gratis Let's Encrypt (atau gunakan Cloudflare Tunnel jika server di belakang NAT)
+sudo apt install -y certbot python3-certbot-nginx
+sudo certbot --nginx -d domain-anda.com
+```
+
+### Langkah 6 — Jalankan Service Background Permanen via Supervisor
+Buat file `/etc/supervisor/conf.d/spot-razen.conf` agar **Queue Worker**, **AI FastAPI**, dan **WhatsApp Gateway** otomatis hidup kembali bila server reboot:
+
+```ini
+[program:spot-queue-worker]
+process_name=%(program_name)s_%(process_num)02d
+command=php /var/www/spot-razen/fullstack/artisan queue:work database --sleep=2 --tries=3 --max-time=3600
+autostart=true
+autorestart=true
+user=www-data
+numprocs=2
+redirect_stderr=true
+stdout_logfile=/var/www/spot-razen/fullstack/storage/logs/worker.log
+
+[program:spot-ai-api]
+directory=/var/www/spot-razen/api
+; Gunakan --workers 1 jika memakai Qdrant lokal embedded (mengunci folder storage);
+; naikkan ke --workers 2+ bila memakai Qdrant Server / Qdrant Cloud
+command=/var/www/spot-razen/api/.venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8001 --workers 1
+autostart=true
+autorestart=true
+user=www-data
+redirect_stderr=true
+stdout_logfile=/var/www/spot-razen/api/uvicorn.log
+
+[program:spot-wa-gateway]
+directory=/var/www/spot-razen/wa-service
+command=/usr/bin/npm run start
+autostart=true
+autorestart=true
+user=www-data
+redirect_stderr=true
+stdout_logfile=/var/www/spot-razen/wa-service/wa-gateway.log
+```
+
+Aktifkan Supervisor:
+```bash
+sudo supervisorctl reread
+sudo supervisorctl update
+sudo supervisorctl status
+```
+
+### Langkah 7 — Pasang Cron Laravel Scheduler (Wajib untuk Backup 30 Hari, Ads Sync & Broadcast)
+Tambahkan satu baris cron untuk user `www-data` (`sudo crontab -u www-data -e`):
+```cron
+* * * * * cd /var/www/spot-razen/fullstack && php artisan schedule:run >> /dev/null 2>&1
+```
+Scheduler ini menjalankan secara otomatis:
+- Pencadangan basis data harian pukul `03:00 WIB` dengan retensi **30 hari** (`AK-06`),
+- Penarikan biaya iklan harian (`ads:sync-costs`),
+- Pengiriman kampanye broadcast terjadwal (`BC-03`), drip sequence, dan pengingat pembayaran.
+
+### Langkah 8 — Konfigurasi Webhook Eksternal & Pairing WhatsApp
+Daftarkan URL publik berikut pada masing-masing platform eksternal:
+- **Duitku Callback URL:** `https://domain-anda.com/api/payment/duitku/callback`
+- **WhatsApp Incoming Webhook (`wa-service/.env`):** `https://domain-anda.com/api/webhook/whatsapp`
+- **Lead Ads Webhooks (`AD-04`):**
+  - Meta Ads: `https://domain-anda.com/api/webhook/lead-ads/meta`
+  - Google Ads: `https://domain-anda.com/api/webhook/lead-ads/google`
+  - TikTok Ads: `https://domain-anda.com/api/webhook/lead-ads/tiktok`
+- **Koneksi Iklan (`AD-01`):** Login sebagai Manajer Pemasaran → menu **Integrasi Iklan** untuk mengisi kredensial **Google Ads**, **Meta Ads (CAPI)**, dan **TikTok Events API** per brand.
+- **Pairing WhatsApp:** Pastikan proses `spot-wa-gateway` berstatus `RUNNING`, lalu pindai QR code sesi `razen-cs` melalui endpoint gateway WA.
+
+### Langkah 9 — Checklist Verifikasi Go-Live & Prosedur Update Kode
+**Verifikasi cepat setelah deploy:**
+1. Cek health AI Microservice: `curl -s http://127.0.0.1:8001/health` → pastikan `"status": "HEALTHY"` dan `"connected": true`.
+2. Cek Supervisor: `sudo supervisorctl status` → pastikan `spot-queue-worker`, `spot-ai-api`, dan `spot-wa-gateway` semuanya `RUNNING`.
+3. Buka `https://domain-anda.com/login` → login Super Admin, selesaikan pendaftaran 2FA, buat Brand pertama, Tipe Produk, dan akun staf internal.
+4. Uji coba **Buat Cadangan Sekarang** di *Super Admin → Pencadangan Data* untuk memastikan `mysqldump` tersedia dan berhasil membuat arsip `.sql.gz`.
+
+**Urutan aman saat melakukan update / redeploy kode baru:**
+```bash
+cd /var/www/spot-razen
+git pull origin main
+
+cd fullstack
+composer install --no-dev --optimize-autoloader
+npm ci && npm run build
+php artisan migrate --force
+php artisan optimize:clear
+php artisan config:cache && php artisan route:cache && php artisan view:cache
+php artisan queue:restart
+
+cd ../api && .venv/bin/pip install -r requirements.txt
+cd ../wa-service && npm ci
+sudo supervisorctl restart spot-ai-api spot-wa-gateway spot-queue-worker:*
+```
 
 ---
 
@@ -305,6 +634,7 @@ Seluruh proses operasional pengembangan diotomasi melalui `Makefile` di root dir
 | `make dev-vite` | Menjalankan Vite Dev Server untuk Hot Module Replacement UI | 5173 |
 | `make dev-api` | Menjalankan microservice AI FastAPI dengan hot-reload | 8001 |
 | `make dev-wa` | Menjalankan WhatsApp Multi-Device Gateway Baileys | 8002 |
+| `make dev-queue` | Menjalankan Laravel Queue Worker (`php artisan queue:work`) | Fullstack Queue |
 | `make migrate` | Menjalankan migrasi skema tabel basis data Laravel | Fullstack DB |
 | `make seed` | Memasukkan data seeder pengujian (User, Role, Produk) | Fullstack DB |
 | `make test` | Menjalankan seluruh pengujian unit & integrasi (Laravel + Python) | Fullstack + API |
@@ -325,14 +655,15 @@ Berikut adalah parameter konfigurasi inti yang menghubungkan ketiga microservice
 | **Core Laravel** | `DB_CONNECTION` | `sqlite` atau `mysql` | Driver penyimpanan database |
 | **Core Laravel** | `AI_SERVICE_URL` | `http://localhost:8001` | Endpoint microservice AI FastAPI |
 | **Core Laravel** | `AI_SERVICE_SECRET_KEY` | `razen_ai_secret_random_token_98374827364` | Token otentikasi internal (harus sama dengan di `api/.env`) |
-| **Core Laravel** | `WA_GATEWAY_URL` | `http://localhost:8002` | Endpoint WhatsApp Gateway Baileys |
-| **Core Laravel** | `WA_GATEWAY_API_KEY` | `429683C4C977415CAAFCCE10F7D57E11` | API Key pengiriman pesan WA |
+| **Core Laravel** | `WA_SERVICE_URL` | `http://localhost:8002` | Endpoint WhatsApp Gateway Baileys |
+| **Core Laravel** | `WA_SERVICE_API_KEY` | `429683C4C977415CAAFCCE10F7D57E11` | API Key pengiriman pesan WA (samakan dengan `AUTHENTICATION_API_KEY`) |
+| **Core Laravel** | `DUITKU_CALLBACK` | `https://domain-anda.com/api/payment/duitku/callback` | URL callback webhook pembayaran Duitku |
 | **Core Laravel** | `LEAD_DISCOVERY_PROVIDER` | `serper` | Provider pencarian prospek (`serper` / `google_places`) |
 | **AI FastAPI** | `PORT` | `8001` | Port microservice kecerdasan buatan |
 | **AI FastAPI** | `AI_SERVICE_SECRET_KEY` | `razen_ai_secret_random_token_98374827364` | Kunci verifikasi otorisasi Bearer Token |
-| **AI FastAPI** | `DEFAULT_FAST_MODEL` | `gemini/gemini-1.5-flash` | LLM model untuk percakapan kualifikasi chat |
-| **AI FastAPI** | `DEFAULT_REASONING_MODEL` | `gemini/gemini-1.5-flash` | LLM model untuk riset mendalam & proposal |
-| **AI FastAPI** | `QDRANT_URL` | `""` (kosong = local path) | Mode penyimpanan vektor lokal di `data/qdrant_storage` |
+| **AI FastAPI** | `DEFAULT_FAST_MODEL` | `gemini/gemini-2.5-flash-lite` | LLM model untuk percakapan kualifikasi chat |
+| **AI FastAPI** | `DEFAULT_REASONING_MODEL` | `gemini/gemini-2.5-flash-lite` | LLM model untuk riset mendalam & proposal |
+| **AI FastAPI** | `QDRANT_URL` | `""` (kosong = local embedded) | Penyimpanan vektor di `api/data/qdrant_storage` (otomatis *fallback* ke lokal bila cluster remote tidak dapat dijangkau) |
 | **WA Gateway** | `SERVER_PORT` | `8002` | Port listening gateway WhatsApp |
 | **WA Gateway** | `WEBHOOK_GLOBAL_URL` | `http://localhost:8000/api/webhook/whatsapp` | Endpoint forwarder pesan masuk ke Laravel |
 | **WA Gateway** | `AUTHENTICATION_API_KEY` | `429683C4C977415CAAFCCE10F7D57E11` | Header autentikasi `apikey` |
@@ -344,15 +675,15 @@ Berikut adalah parameter konfigurasi inti yang menghubungkan ketiga microservice
 
 ## Kredensial Akun Pengujian & Matriks Hak Akses RBAC
 
-Setelah menjalankan `make seed`, basis data akan memiliki 5 akun pengujian bawaan dengan password default: **`password`**:
+Setelah menjalankan `make seed` pada lingkungan lokal/staging (`APP_ENV=local`), basis data akan memiliki 5 akun pengujian bawaan dengan password default: **`password123`**:
 
 | Peran Pengguna | Email Login Default | Hak Akses Utama & Menu |
 |:---|:---|:---|
-| **Super Admin** | `superadmin@razen.co.id` | Pengaturan sistem, audit log immutable, manajemen brand, user, & role |
-| **Manajer Pemasaran** | `manajer@razen.co.id` | Dasbor ROAS/CAC, konfigurasi kampanye iklan, Rule Engine otomasi |
-| **Staf CS & Sales** | `cs@razen.co.id` | Omnichannel inbox, kualifikasi prospek, kanban stage CRM, follow-up WA |
-| **Staf Riset & Data** | `riset@razen.co.id` | Lead discovery Serper/Places, verifikasi data riset AI, ICP scoring |
-| **Desainer Konten** | `desainer@razen.co.id` | Katalog produk dinamis, template proposal PDF, aset visual landing page |
+| **Super Admin** | `admin@razen.com` | Pengaturan sistem, 2FA wajib (`S17`), audit log, pencadangan 30 hari, manajemen brand, tipe produk, aturan otomasi, webhook, & pengguna |
+| **Manajer Pemasaran** | `pemasaran@razen.com` | Dasbor ROAS/CAC, kampanye iklan, integrasi iklan & diagnostik, broadcast, peninjauan riset, proposal, & persetujuan kepatuhan konten |
+| **Staf CS & Sales** | `cs@razen.com` | Omnichannel inbox, balasan cepat, koreksi bot AI, komunikasi & tindak lanjut, tahapan penjualan, serta penyusunan proposal solusi |
+| **Staf Riset & Data** | `riset@razen.com` | Manajemen & impor prospek CSV/XLSX, catatan izin kontak UU PDP, deteksi duplikat, lead discovery, serta riset prospek manual & AI |
+| **Desainer Konten** | `desainer@razen.com` | Aset merek, template pemasaran & landing page builder, pemindaian kepatuhan konten, serta uji kecepatan landing page (`LP-10`) |
 
 ---
 
@@ -430,7 +761,9 @@ Berikut adalah matriks kendala umum yang sering dihadapi selama proses pengemban
 | **Microservice AI Connection Refused (`:8001`)** | Virtual environment Python belum aktif atau service mati | Jalankan `make install-api` untuk memastikan dependensi terpasang, lalu jalankan `make dev-api`. |
 | **Error `401 Unauthorized` pada Request AI** | Nilai `AI_SERVICE_SECRET_KEY` tidak sinkron antar-service | Samakan nilai `AI_SERVICE_SECRET_KEY` antara `fullstack/.env` dan `api/.env`. |
 | **Tampilan CSS/JS hancur atau berantakan** | Vite development server belum dijalankan | Pastikan `make dev-vite` aktif atau gunakan `make dev-all` agar kompilasi Tailwind v4 otomatis berjalan. |
-| **Queue Job tidak berjalan** | Worker antrean belum dijalankan | Jalankan `cd fullstack && php artisan queue:work` untuk memproses antrean webhook, riset AI, dan pengiriman pesan. |
+| **Queue Job tidak berjalan** | Worker antrean belum dijalankan | Jalankan `make dev-queue` (lokal) atau pastikan `spot-queue-worker` aktif di Supervisor (produksi). |
+| **Qdrant Cloud `Connection reset by peer`** | Cluster free-tier Qdrant Cloud sedang *suspended* / tidak terjangkau | Layanan AI kini otomatis *fallback* ke Qdrant lokal persisten (`api/data/qdrant_storage`), atau kosongkan `QDRANT_URL` di `api/.env`. |
+| **Uji Kecepatan (`LP-10`) lambat di `php artisan serve`** | `php artisan serve` bersifat *single-threaded* saat Chrome memanggil balik localhost | Jalankan aplikasi di balik Nginx + PHP-FPM (produksi) untuk pengukuran Chrome paralel penuh; di lokal fallback Mobile 4G tetap berjalan otomatis. |
 
 ---
 

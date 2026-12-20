@@ -143,7 +143,12 @@ class LeadImportController extends Controller
             'processed_rows' => 0, 'imported_rows' => 0, 'failed_rows' => 0, 'checkpoint_offset' => 0,
         ]);
 
-        ProcessLeadImportBatchJob::dispatch($batch->id);
+        // LD-02: Untuk berkas kecil-menengah (<= 500 baris), jalankan segera agar tidak macet 0% jika worker antrean sedang tidak aktif
+        if ($totalRows <= 500) {
+            ProcessLeadImportBatchJob::dispatchSync($batch->id);
+        } else {
+            ProcessLeadImportBatchJob::dispatch($batch->id);
+        }
         $batch->refresh();
 
         if ($batch->isCompleted()) {

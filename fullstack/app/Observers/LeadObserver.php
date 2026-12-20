@@ -37,6 +37,14 @@ class LeadObserver
      */
     public function updated(Lead $lead): void
     {
+        if ($lead->wasChanged(['telepon', 'telepon_ternormalisasi'])) {
+            $phone = $lead->telepon_ternormalisasi ?: $lead->telepon;
+            $lead->is_whatsapp_valid = !empty($phone)
+                ? \App\Support\ContactNormalizer::validateIndonesianPhone($phone)
+                : null;
+            $lead->saveQuietly();
+        }
+
         if ($lead->wasChanged('produk_id')) {
             app(PipelineService::class)->pastikanKartuProspek($lead);
         }

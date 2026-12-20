@@ -35,7 +35,7 @@ class TahapanPenjualanController extends Controller
         $selectedBrand = $brands->firstWhere('id', $selectedBrandId);
 
         $products = $selectedBrandId
-            ? Product::where('merek_id', $selectedBrandId)->active()->orderBy('nama')->get()
+            ? Product::where('merek_id', $selectedBrandId)->orderBy('nama')->get()
             : collect();
 
         $selectedProductId = $request->filled('product_id')
@@ -50,6 +50,17 @@ class TahapanPenjualanController extends Controller
             $pipelineData = $this->pipelineService->getPipelineData($product, $user);
         }
 
+        // DB-02: Tampilkan juga daftar prospek yang belum ditautkan ke produk tertentu agar tidak hilang dari tahapan penjualan
+        $unassignedProductLeads = $selectedBrandId
+            ? \App\Models\Lead::where('merek_id', $selectedBrandId)
+                ->whereNull('produk_id')
+                ->where(fn ($q) => $q->where('apakah_digabung', false)->orWhereNull('apakah_digabung'))
+                ->with(['business', 'assignedTo'])
+                ->latest()
+                ->limit(50)
+                ->get()
+            : collect();
+
         $viewName = $user->role === 'staf_cs_sales'
             ? 'staf_cs_sales.tahapan_penjualan.index'
             : 'manajer_pemasaran.tahapan_penjualan.index';
@@ -61,7 +72,8 @@ class TahapanPenjualanController extends Controller
             'products',
             'selectedProductId',
             'product',
-            'pipelineData'
+            'pipelineData',
+            'unassignedProductLeads'
         ));
     }
 

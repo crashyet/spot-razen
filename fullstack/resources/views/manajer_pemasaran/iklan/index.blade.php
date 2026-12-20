@@ -52,6 +52,23 @@
             <div>{{ session('warning') }}</div>
         </div>
     @endif
+    @if(session('error'))
+        <div class="p-4 bg-rose-50 border border-rose-200 text-rose-800 text-sm rounded-xl flex items-center gap-3">
+            <svg class="w-5 h-5 text-rose-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+            <div>{{ session('error') }}</div>
+        </div>
+    @endif
+    @if($errors->any())
+        <div class="p-4 bg-rose-50 border border-rose-200 text-rose-800 text-xs rounded-xl">
+            <ul class="list-disc list-inside space-y-0.5">
+                @foreach($errors->all() as $err)
+                    <li>{{ $err }}</li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
 
     {{-- Kartu Status Koneksi Platform Iklan --}}
     <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
@@ -95,11 +112,22 @@
                         <span>Transport:</span>
                         <span class="font-mono text-slate-700 uppercase">{{ $googleAdsConfig['transport'] ?: 'REST' }}</span>
                     </div>
+                    @if(!empty($googleAdsConnection['friendly_message']))
+                        <p class="mt-2 p-2.5 rounded-lg bg-rose-50 border border-rose-200 text-[11px] text-rose-700 leading-snug">
+                            {{ $googleAdsConnection['friendly_message'] }}
+                        </p>
+                    @endif
                 </div>
+            </div>
+            <div class="mt-4 pt-3 border-t border-slate-100">
+                <button type="button" data-modal-open="modal-koneksi-google" class="w-full py-2 px-3 rounded-xl bg-slate-100 hover:bg-[#EAF0FF] hover:text-[#1D2F8C] text-slate-700 text-xs font-semibold transition-colors cursor-pointer">
+                    Sambungkan Ulang / Atur Google Ads
+                </button>
             </div>
         </div>
 
         {{-- Meta Ads Card --}}
+        @php $metaConn = $platformConnections->get('meta'); @endphp
         <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs flex flex-col justify-between">
             <div>
                 <div class="flex items-center justify-between mb-3">
@@ -109,20 +137,49 @@
                         </div>
                         <div>
                             <h3 class="font-bold text-slate-900 text-sm">Meta Ads (CAPI)</h3>
-                            <p class="text-xs text-slate-500">Facebook & Instagram</p>
+                            <p class="text-xs text-slate-500">{{ $metaConn ? ('ID: ' . $metaConn->account_id) : 'Facebook & Instagram' }}</p>
                         </div>
                     </div>
-                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-600">
-                        {{ __('marketing_campaigns.status_unconfigured') }}
-                    </span>
+                    @if($metaConn && $metaConn->status_koneksi === 'active')
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800">
+                            {{ __('marketing_campaigns.status_connected') }}
+                        </span>
+                    @else
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-600">
+                            {{ __('marketing_campaigns.status_unconfigured') }}
+                        </span>
+                    @endif
                 </div>
-                <p class="text-xs text-slate-500 border-t border-slate-100 pt-3">
-                    Integrasi Meta Conversions API (CAPI) untuk sinkronisasi event konversi server-side Facebook & Instagram.
-                </p>
+                <div class="space-y-1.5 text-xs text-slate-600 border-t border-slate-100 pt-3">
+                    @if($metaConn)
+                        <div class="flex justify-between items-center">
+                            <span>Akun:</span>
+                            <span class="font-medium text-slate-900">{{ $metaConn->nama_akun }}</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span>Pixel ID:</span>
+                            <span class="font-mono text-slate-700">{{ $metaConn->metadata['pixel_id'] ?? '-' }}</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span>Access Token:</span>
+                            <span class="font-medium text-slate-900">{{ !empty($metaConn->metadata['has_access_token']) ? 'Terpasang' : 'Belum Disetel' }}</span>
+                        </div>
+                    @else
+                        <p class="text-xs text-slate-500">
+                            Integrasi Meta Conversions API (CAPI) untuk sinkronisasi event konversi server-side Facebook & Instagram.
+                        </p>
+                    @endif
+                </div>
+            </div>
+            <div class="mt-4 pt-3 border-t border-slate-100">
+                <button type="button" data-modal-open="modal-koneksi-meta" class="w-full py-2 px-3 rounded-xl bg-slate-100 hover:bg-[#EAF0FF] hover:text-[#1D2F8C] text-slate-700 text-xs font-semibold transition-colors cursor-pointer">
+                    {{ $metaConn ? 'Perbarui Pengaturan Meta Ads' : 'Atur Koneksi Meta Ads' }}
+                </button>
             </div>
         </div>
 
         {{-- TikTok Ads Card --}}
+        @php $tiktokConn = $platformConnections->get('tiktok'); @endphp
         <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs flex flex-col justify-between">
             <div>
                 <div class="flex items-center justify-between mb-3">
@@ -132,16 +189,44 @@
                         </div>
                         <div>
                             <h3 class="font-bold text-slate-900 text-sm">TikTok Events API</h3>
-                            <p class="text-xs text-slate-500">TikTok Ads</p>
+                            <p class="text-xs text-slate-500">{{ $tiktokConn ? ('ID: ' . $tiktokConn->account_id) : 'TikTok Ads' }}</p>
                         </div>
                     </div>
-                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-600">
-                        {{ __('marketing_campaigns.status_unconfigured') }}
-                    </span>
+                    @if($tiktokConn && $tiktokConn->status_koneksi === 'active')
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800">
+                            {{ __('marketing_campaigns.status_connected') }}
+                        </span>
+                    @else
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-600">
+                            {{ __('marketing_campaigns.status_unconfigured') }}
+                        </span>
+                    @endif
                 </div>
-                <p class="text-xs text-slate-500 border-t border-slate-100 pt-3">
-                    Integrasi TikTok Events API untuk sinkronisasi sinyal konversi dan pelacakan click ID secara server-side.
-                </p>
+                <div class="space-y-1.5 text-xs text-slate-600 border-t border-slate-100 pt-3">
+                    @if($tiktokConn)
+                        <div class="flex justify-between items-center">
+                            <span>Akun:</span>
+                            <span class="font-medium text-slate-900">{{ $tiktokConn->nama_akun }}</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span>Pixel Code:</span>
+                            <span class="font-mono text-slate-700">{{ $tiktokConn->metadata['pixel_id'] ?? '-' }}</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span>Access Token:</span>
+                            <span class="font-medium text-slate-900">{{ !empty($tiktokConn->metadata['has_access_token']) ? 'Terpasang' : 'Belum Disetel' }}</span>
+                        </div>
+                    @else
+                        <p class="text-xs text-slate-500">
+                            Integrasi TikTok Events API untuk sinkronisasi sinyal konversi dan pelacakan click ID secara server-side.
+                        </p>
+                    @endif
+                </div>
+            </div>
+            <div class="mt-4 pt-3 border-t border-slate-100">
+                <button type="button" data-modal-open="modal-koneksi-tiktok" class="w-full py-2 px-3 rounded-xl bg-slate-100 hover:bg-[#EAF0FF] hover:text-[#1D2F8C] text-slate-700 text-xs font-semibold transition-colors cursor-pointer">
+                    {{ $tiktokConn ? 'Perbarui Pengaturan TikTok Ads' : 'Atur Koneksi TikTok Ads' }}
+                </button>
             </div>
         </div>
     </div>
@@ -235,6 +320,51 @@
             </div>
         @endif
     </div>
+
+    {{-- Modal Pengaturan Koneksi Akun Iklan: Google Ads, Meta Ads (CAPI), & TikTok Events API (AD-01) --}}
+    @php
+        $googleConn = $platformConnections->get('google');
+        $adModals = [
+            ['id' => 'modal-koneksi-google', 'platform' => 'google', 'title' => 'Pengaturan Koneksi Google Ads', 'desc' => 'Perbarui Customer ID atau Refresh Token akun Google Ads untuk penarikan biaya (AD-05) & konversi.', 'conn' => $googleConn, 'account_label' => 'Customer ID Google Ads', 'account_placeholder' => 'Contoh: 123-456-7890', 'pixel_label' => 'Conversion Action ID (Opsional)', 'token_label' => 'OAuth Refresh Token Baru (Opsional)'],
+            ['id' => 'modal-koneksi-meta', 'platform' => 'meta', 'title' => 'Pengaturan Meta Ads (Conversions API)', 'desc' => 'Hubungkan Ad Account & Pixel ID Facebook/Instagram untuk pengiriman event server-side.', 'conn' => $metaConn, 'account_label' => 'Meta Ad Account ID', 'account_placeholder' => 'Contoh: act_123456789012345', 'pixel_label' => 'Meta Pixel / Dataset ID', 'token_label' => 'System User Access Token'],
+            ['id' => 'modal-koneksi-tiktok', 'platform' => 'tiktok', 'title' => 'Pengaturan TikTok Events API', 'desc' => 'Hubungkan Advertiser ID & Pixel Code TikTok Ads untuk sinkronisasi konversi.', 'conn' => $tiktokConn, 'account_label' => 'TikTok Advertiser ID', 'account_placeholder' => 'Contoh: 7123456789012345678', 'pixel_label' => 'TikTok Pixel Code', 'token_label' => 'Events API Access Token'],
+        ];
+    @endphp
+    @foreach($adModals as $am)
+        <x-modal :id="$am['id']" :title="$am['title']" :description="$am['desc']" size="lg">
+            <form method="POST" action="{{ route('manajer_pemasaran.iklan.koneksi.store') }}" class="space-y-4">
+                @csrf
+                <input type="hidden" name="platform" value="{{ $am['platform'] }}">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Akun Iklan <span class="text-rose-500">*</span></label>
+                    <input type="text" name="nama_akun" required value="{{ $am['conn']?->nama_akun ?? (($brand?->nama ?? 'Razen') . ' - ' . strtoupper($am['platform'])) }}" class="w-full h-10 px-3 text-xs rounded-xl border border-slate-300">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">{{ $am['account_label'] }} <span class="text-rose-500">*</span></label>
+                    <input type="text" name="account_id" required value="{{ $am['conn']?->account_id ?? ($am['platform'] === 'google' ? ($googleAdsConfig['login_customer_id'] ?? '') : '') }}" placeholder="{{ $am['account_placeholder'] }}" class="w-full h-10 px-3 text-xs font-mono rounded-xl border border-slate-300">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">{{ $am['pixel_label'] }}</label>
+                    <input type="text" name="pixel_id" value="{{ $am['conn']?->metadata['pixel_id'] ?? '' }}" class="w-full h-10 px-3 text-xs font-mono rounded-xl border border-slate-300">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">{{ $am['token_label'] }}</label>
+                    <input type="password" name="access_token" placeholder="Tempelkan token akses (tersimpan terenkripsi)" class="w-full h-10 px-3 text-xs font-mono rounded-xl border border-slate-300">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Status Koneksi</label>
+                    <select name="status_koneksi" class="w-full h-10 px-3 text-xs rounded-xl border border-slate-300 bg-white">
+                        <option value="active" {{ ($am['conn']?->status_koneksi ?? 'active') === 'active' ? 'selected' : '' }}>Aktif / Terhubung</option>
+                        <option value="disconnected" {{ ($am['conn']?->status_koneksi ?? '') === 'disconnected' ? 'selected' : '' }}>Diputus Sementara</option>
+                    </select>
+                </div>
+                <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-200">
+                    <button type="button" data-modal-close="{{ $am['id'] }}" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700 cursor-pointer">Batal</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-[#1D2F8C] hover:bg-[#17266F] text-white text-xs font-semibold cursor-pointer">Simpan Konfigurasi</button>
+                </div>
+            </form>
+        </x-modal>
+    @endforeach
 
 </div>
 @endsection

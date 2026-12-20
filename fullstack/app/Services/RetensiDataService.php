@@ -200,6 +200,24 @@ class RetensiDataService
 
         DB::beginTransaction();
         try {
+            // SG-09 / UU PDP: Tambahkan kontak ke daftar blokir global sebelum penghapusan/anonimisasi agar tidak dihubungi kembali
+            $phoneToBlock = $lead->telepon_ternormalisasi ?: $lead->telepon;
+            $emailToBlock = $lead->email;
+            if (!empty($phoneToBlock)) {
+                try {
+                    \App\Models\GlobalBlock::recordGlobalUnsubscribe('whatsapp', $phoneToBlock, "Penghapusan data UU PDP ({$permintaan->nomor_tiket})", 'pdp_deletion', $actor);
+                } catch (\Throwable $e) {
+                    // Lanjutkan bila format nomor tidak standar
+                }
+            }
+            if (!empty($emailToBlock)) {
+                try {
+                    \App\Models\GlobalBlock::recordGlobalUnsubscribe('email', $emailToBlock, "Penghapusan data UU PDP ({$permintaan->nomor_tiket})", 'pdp_deletion', $actor);
+                } catch (\Throwable $e) {
+                    // Lanjutkan bila format email tidak standar
+                }
+            }
+
             if ($tindakan === 'anonimkan') {
                 $this->anonimkanLead($lead);
             } else {

@@ -24,6 +24,17 @@ class BalasanCepat extends Model
         ];
     }
 
+    /** Accessor kompatibilitas untuk isi pesan dan pintasan (CS-07). */
+    public function getKontenAttribute(): ?string
+    {
+        return $this->attributes['isi_pesan'] ?? null;
+    }
+
+    public function getPintasanAttribute(): ?string
+    {
+        return $this->attributes['kategori'] ?? null;
+    }
+
     /** Relasi ke merek/brand pemilik balasan cepat jika khusus. */
     public function brand(): BelongsTo
     {

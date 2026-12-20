@@ -113,6 +113,12 @@
             
             <div class="text-xs space-y-2 divide-y divide-slate-100">
                 <div class="flex justify-between py-1.5">
+                    <span class="text-slate-500">Jadwal Pengiriman</span>
+                    <span class="font-semibold text-slate-800">
+                        {{ $campaign->jadwal_kirim ? $campaign->jadwal_kirim->format('d M Y, H:i') . ' WIB' : 'Segera saat diluncurkan' }}
+                    </span>
+                </div>
+                <div class="flex justify-between py-1.5">
                     <span class="text-slate-500">Batas Kuota Harian</span>
                     <span class="font-semibold text-slate-800">{{ $campaign->kuota_harian }} pesan/hari</span>
                 </div>

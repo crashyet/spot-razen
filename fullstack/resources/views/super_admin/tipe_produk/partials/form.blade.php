@@ -204,6 +204,10 @@
                                     <input type="checkbox" name="fields[{{ $idx }}][usage_purposes][]" value="proposal" {{ in_array('proposal', $usage) ? 'checked' : '' }} class="rounded text-[#1D2F8C]">
                                     Proposal
                                 </label>
+                                <label class="inline-flex items-center gap-1.5 text-[11px] text-[#0F172A] cursor-pointer">
+                                    <input type="checkbox" name="fields[{{ $idx }}][usage_purposes][]" value="kualifikasi_chatbot" {{ in_array('kualifikasi_chatbot', $usage) || in_array('kualifikasi_lead', $usage) ? 'checked' : '' }} class="rounded text-[#1D2F8C]">
+                                    Kualifikasi Chatbot
+                                </label>
                             </div>
                         </div>
                     </div>

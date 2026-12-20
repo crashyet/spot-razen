@@ -127,7 +127,9 @@ class ProposalController extends Controller
             ]);
 
             $this->saveProposalItems($doc, $request->items, $lead->brand_id);
-            $doc->recalculateTotals();
+            $taxPercentage = $request->filled('tax_percentage') ? (float) $request->input('tax_percentage') : 0.0;
+            $explicitTaxAmount = $request->filled('tax_amount') ? (float) $request->input('tax_amount') : null;
+            $doc->recalculateTotals($request->filled('tax_percentage') ? $taxPercentage : null, $explicitTaxAmount);
 
             AuditLog::record(
                 action: 'create_proposal',
@@ -187,7 +189,9 @@ class ProposalController extends Controller
 
             $proposal->items()->delete();
             $this->saveProposalItems($proposal, $request->items, $proposal->brand_id);
-            $proposal->recalculateTotals();
+            $taxPercentage = $request->filled('tax_percentage') ? (float) $request->input('tax_percentage') : 0.0;
+            $explicitTaxAmount = $request->filled('tax_amount') ? (float) $request->input('tax_amount') : null;
+            $proposal->recalculateTotals($request->filled('tax_percentage') ? $taxPercentage : null, $explicitTaxAmount);
 
             AuditLog::record(
                 action: 'update_proposal',
@@ -212,9 +216,9 @@ class ProposalController extends Controller
                     ->where('id', $item['product_variant_id'])
                     ->first();
             }
-            $product = \App\Models\Product::where('merek_id', $brandId)->find($item['product_id']);
+            $product = \App\Models\Product::where('merek_id', $brandId)->with('variants')->find($item['product_id']);
             $variantPrice = ($variant && (float) $variant->harga > 0) ? (float) $variant->harga : null;
-            $productPrice = ($product && (float) $product->harga > 0) ? (float) $product->harga : null;
+            $productPrice = ($product && (float) ($product->base_price ?? 0) > 0) ? (float) $product->base_price : null;
             $masterPrice = $variantPrice ?? $productPrice ?? (float) ($item['unit_price'] ?? 0);
             $price = max(0, (float) $masterPrice);
             $disc = min(100, max(0, (float) ($item['discount_percentage'] ?? 0)));

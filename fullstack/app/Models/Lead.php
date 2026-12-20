@@ -220,7 +220,8 @@ class Lead extends Model
     /** Memeriksa apakah prospek memenuhi syarat sah untuk dihubungi via WhatsApp. */
     public function isEligibleForWhatsapp(): bool
     {
-        if ($this->is_merged || $this->whatsapp_consent_status !== 'granted' || empty($this->normalized_phone)) {
+        $status = strtolower((string) $this->whatsapp_consent_status);
+        if ($this->is_merged || ! in_array($status, ['granted', 'diberikan'], true) || empty($this->normalized_phone)) {
             return false;
         }
 
@@ -234,7 +235,8 @@ class Lead extends Model
     /** Memeriksa apakah prospek memenuhi syarat sah untuk dihubungi via Email. */
     public function isEligibleForEmail(): bool
     {
-        if ($this->is_merged || $this->email_consent_status !== 'granted' || empty($this->email)) {
+        $status = strtolower((string) $this->email_consent_status);
+        if ($this->is_merged || ! in_array($status, ['granted', 'diberikan'], true) || empty($this->email)) {
             return false;
         }
 

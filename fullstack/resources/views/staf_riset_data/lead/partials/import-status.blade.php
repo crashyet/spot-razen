@@ -130,4 +130,24 @@
     <noscript>
         <meta http-equiv="refresh" content="3">
     </noscript>
+    <script>
+        (function () {
+            const statusUrl = @json(route('staf_riset_data.lead.import.status', $batch->uuid));
+            const timer = setInterval(async function () {
+                try {
+                    const resp = await fetch(statusUrl, {
+                        headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }
+                    });
+                    if (!resp.ok) return;
+                    const data = await resp.json();
+                    if (data.status === 'completed' || data.status === 'failed' || Number(data.processed_rows || 0) > {{ (int) $batch->processed_rows }}) {
+                        clearInterval(timer);
+                        window.location.reload();
+                    }
+                } catch (e) {
+                    // Abaikan gangguan jaringan sementara
+                }
+            }, 2500);
+        })();
+    </script>
 @endif

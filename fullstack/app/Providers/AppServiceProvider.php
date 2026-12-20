@@ -32,8 +32,12 @@ class AppServiceProvider extends ServiceProvider
         // Registrasi Observer Atribusi & Konversi Iklan (AD-02, AD-08)
         \App\Models\Lead::observe(\App\Observers\LeadObserver::class);
 
-        // Force HTTPS URL generator when behind Cloudflare / HTTPS tunnel
-        if (str_starts_with(config('app.url'), 'https://') || request()->header('X-Forwarded-Proto') === 'https') {
+        // Force HTTPS URL generator when behind Cloudflare / HTTPS tunnel (skip plain HTTP localhost)
+        $isLocalHost = !app()->runningInConsole()
+            && in_array(request()->getHost(), ['localhost', '127.0.0.1', '[::1]'], true)
+            && request()->header('X-Forwarded-Proto') !== 'https';
+
+        if ((str_starts_with((string) config('app.url'), 'https://') && !$isLocalHost) || request()->header('X-Forwarded-Proto') === 'https') {
             \Illuminate\Support\Facades\URL::forceScheme('https');
         }
 

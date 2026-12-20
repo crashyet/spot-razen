@@ -213,6 +213,10 @@ class AnalitikBiayaDanAtribusiService
             $query->where('merek_id', $filters['merek_id']);
         }
 
+        if (!empty($filters['produk_id'])) {
+            $query->whereHas('lead', fn ($lq) => $lq->where('produk_id', $filters['produk_id']));
+        }
+
         $interactions = $query->get();
         $totalPercakapan = $interactions->count();
 

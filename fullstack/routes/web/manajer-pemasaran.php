@@ -142,6 +142,7 @@ Route::middleware('role:manajer_pemasaran,super_admin')->group(function () {
     // Integrasi Iklan & Diagnostik Pelacakan (AD-01, AD-05, AD-06)
     Route::prefix('iklan')->name('iklan.')->group(function () {
         Route::get('/', [\App\Http\Controllers\ManajerPemasaran\Iklan\IklanController::class, 'index'])->name('index');
+        Route::post('/koneksi', [\App\Http\Controllers\ManajerPemasaran\Iklan\IklanController::class, 'storeConnection'])->name('koneksi.store');
         Route::get('/diagnostik', [\App\Http\Controllers\ManajerPemasaran\Iklan\IklanController::class, 'diagnostik'])->name('diagnostik');
         Route::post('/diagnostik/test-event', [\App\Http\Controllers\ManajerPemasaran\Iklan\IklanController::class, 'testConversionEvent'])->name('diagnostik.test_event');
         Route::post('/sync-biaya', [\App\Http\Controllers\ManajerPemasaran\Iklan\IklanController::class, 'syncBiaya'])->name('sync_biaya');

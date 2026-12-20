@@ -132,17 +132,34 @@ class ChatWebService
         ];
     }
 
-    /** Ringkasan katalog dan harga resmi dari basis data agar bot tidak mengarang harga. */
+    /** Ringkasan katalog, harga resmi, dan kolom kualifikasi chatbot dari basis data (MP-01, CB-01). */
     private function konteksKatalog(Brand $brand, ?Product $product): string
     {
         $katalog = Product::where('merek_id', $brand->id)->where('status', 'active')
-            ->with(['variants' => fn ($q) => $q->where('status', 'available')])
+            ->with([
+                'variants' => fn ($q) => $q->where('status', 'available'),
+                'productType.fields',
+            ])
             ->get()
             ->map(function (Product $p) {
                 $varian = $p->variants->map(fn ($v) => "    * {$v->nama}: " . ((float) $v->harga > 0
                     ? 'Rp ' . number_format((float) $v->harga, 0, ',', '.') : 'Sesuai Penawaran'))->implode("\n");
 
-                return "• Layanan: {$p->nama}\n  Paket & Harga:\n{$varian}";
+                $chatbotFields = ($p->productType?->fields ?? collect())
+                    ->filter(function ($field) {
+                        $purposes = (array) ($field->tujuan_penggunaan ?? $field->usage_purposes ?? []);
+                        return in_array('kualifikasi_chatbot', $purposes, true) || in_array('kualifikasi_lead', $purposes, true);
+                    })
+                    ->map(fn ($f) => $f->nama ?? $f->name)
+                    ->filter()
+                    ->values()
+                    ->implode(', ');
+
+                $entry = "• Layanan: {$p->nama}\n  Paket & Harga:\n{$varian}";
+                if ($chatbotFields !== '') {
+                    $entry .= "\n  Data Kualifikasi Chatbot yang Perlu Ditanyakan: {$chatbotFields}";
+                }
+                return $entry;
             })->implode("\n\n");
 
         return "Identitas Perusahaan: {$brand->nama}\n\n"

@@ -299,44 +299,59 @@ class ChatInboxController extends Controller
             'produk_id' => ['nullable', 'exists:produk,id'],
         ]);
 
-        $productId = $validated['produk_id'] ?: $lead->produk_id;
+        $productId = !empty($validated['produk_id']) ? (int) $validated['produk_id'] : $lead->produk_id;
         $brandId = $lead->merek_id;
         $user = $request->user();
 
-        // 1. Simpan ke Balasan Cepat
+        // 1. Simpan ke Balasan Cepat dengan kolom skema aktual
         BalasanCepat::create([
             'merek_id' => $brandId,
             'dibuat_oleh_id' => $user->id,
-            'kode_cepat' => 'koreksi-' . substr(md5(now()->toDateTimeString()), 0, 6),
-            'topik' => mb_substr($validated['pertanyaan'], 0, 80),
+            'judul' => mb_substr($validated['pertanyaan'], 0, 120),
+            'kategori' => 'koreksi_ai',
             'isi_pesan' => $validated['jawaban_benar'],
-            'apakah_publik' => true,
+            'apakah_aktif' => true,
         ]);
 
         // 2. Simpan dan perbarui ProductKnowledgeDocument jika produk diketahui
+        $embedSynced = false;
         if ($productId) {
             $content = "PERTANYAAN PELANGGAN:\n{$validated['pertanyaan']}\n\nJAWABAN RESMI TERVERIFIKASI:\n{$validated['jawaban_benar']}";
             $doc = \App\Models\ProductKnowledgeDocument::create([
                 'merek_id' => $brandId,
                 'produk_id' => $productId,
-                'judul' => 'Koreksi CS: ' . mb_substr($validated['pertanyaan'], 0, 60),
-                'kategori' => 'faq',
-                'konten_teks' => $content,
-                'tipe_berkas' => 'text/plain',
-                'ukuran_berkas' => strlen($content),
-                'status_indeks' => 'terindeks',
                 'diunggah_oleh' => $user->id,
-                'terakhir_disinkronkan_pada' => now(),
+                'judul' => 'Koreksi CS: ' . mb_substr($validated['pertanyaan'], 0, 140),
+                'tipe_dokumen' => 'FAQ',
+                'teks_konten' => $content,
+                'tipe_mime' => 'text/plain',
+                'ukuran_berkas' => strlen($content),
+                'status_indeks' => 'menunggu',
             ]);
 
-            // Kirim ke vector store AI RAG FastAPI
-            $ai->embedKnowledgeDocument([
-                'doc_id' => (string) $doc->id,
+            // Kirim ke vector store AI RAG FastAPI sesuai kontrak EmbedDocumentRequest
+            $embedRes = $ai->embedKnowledgeDocument([
+                'doc_id' => 'doc_' . $doc->id,
                 'product_id' => (string) $productId,
                 'brand_id' => (string) $brandId,
                 'doc_title' => $doc->judul,
-                'text' => $content,
+                'content_text' => $content,
             ]);
+
+            if (!empty($embedRes['success'])) {
+                $embedSynced = true;
+                $doc->update([
+                    'status_indeks' => 'terindeks',
+                    'vektor_chunk_count' => (int) ($embedRes['data']['chunks_created'] ?? 1),
+                    'pesan_error' => null,
+                    'terakhir_disinkronkan_pada' => now(),
+                ]);
+            } else {
+                $doc->update([
+                    'status_indeks' => 'gagal',
+                    'pesan_error' => $embedRes['error'] ?? 'Layanan AI belum dapat dijangkau untuk pengindeksan.',
+                ]);
+            }
         }
 
         AuditLog::record(
@@ -346,12 +361,17 @@ class ChatInboxController extends Controller
             newValues: [
                 'pertanyaan' => $validated['pertanyaan'],
                 'jawaban_benar' => $validated['jawaban_benar'],
+                'embed_synced' => $embedSynced,
             ]
         );
 
+        $message = $embedSynced
+            ? 'Koreksi jawaban berhasil disimpan ke Balasan Cepat dan diindeks ke basis pengetahuan AI.'
+            : 'Koreksi jawaban berhasil disimpan ke Balasan Cepat & basis pengetahuan lokal (sinkronisasi vektor AI dapat diulang saat layanan AI aktif).';
+
         return response()->json([
             'success' => true,
-            'message' => 'Koreksi jawaban berhasil disimpan dan diintegrasikan ke basis pengetahuan AI.',
+            'message' => $message,
         ]);
     }
 }

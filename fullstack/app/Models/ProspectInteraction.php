@@ -144,9 +144,9 @@ class ProspectInteraction extends Model
         $this->attributes['tanggal_tindak_lanjut'] = $value;
     }
 
-    public function getNextFollowUpDateAttribute()
+    public function getNextFollowUpDateAttribute(): ?\Illuminate\Support\Carbon
     {
-        return $this->attributes['tanggal_tindak_lanjut'] ?? null;
+        return $this->tanggal_tindak_lanjut;
     }
 
     /** Mutator dwibahasa untuk is_completed. */

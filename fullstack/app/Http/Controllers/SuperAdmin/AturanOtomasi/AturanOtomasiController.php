@@ -31,7 +31,14 @@ class AturanOtomasiController extends Controller
             'pesanan_lunas' => 'Pembayaran Pesanan Lunas (pesanan_lunas)',
         ];
 
-        return view('super_admin.aturan_otomasi.index', compact('rules', 'brands', 'csUsers', 'triggerOptions'));
+        $actionOptions = [
+            'tugaskan_cs' => 'Tugaskan Otomatis ke Staf CS',
+            'ubah_status_lead' => 'Ubah Status Prospek',
+            'notifikasi_internal' => 'Kirim Notifikasi Internal Tim',
+            'webhook_keluar' => 'Picu Webhook Keluar (Integrasi Eksternal)',
+        ];
+
+        return view('super_admin.aturan_otomasi.index', compact('rules', 'brands', 'csUsers', 'triggerOptions', 'actionOptions'));
     }
 
     /**
@@ -51,11 +58,20 @@ class AturanOtomasiController extends Controller
             'aksi_param' => 'nullable|string',
         ]);
 
+        $operatorMap = [
+            'sama_dengan' => '=',
+            'tidak_sama_dengan' => '!=',
+            'lebih_dari' => '>',
+            'kurang_dari' => '<',
+            'mengandung' => 'contains',
+        ];
+
         $conditions = [];
         if (!empty($validated['kondisi_field'])) {
+            $rawOp = $validated['kondisi_operator'] ?? '=';
             $conditions[] = [
                 'field' => $validated['kondisi_field'],
-                'operator' => $validated['kondisi_operator'] ?? '=',
+                'operator' => $operatorMap[$rawOp] ?? $rawOp,
                 'nilai' => $validated['kondisi_nilai'] ?? '',
             ];
         }
@@ -69,13 +85,18 @@ class AturanOtomasiController extends Controller
         } elseif ($validated['aksi_tipe'] === 'ubah_status_lead') {
             $actions[] = [
                 'tipe' => 'ubah_status_lead',
-                'status' => $validated['aksi_param'] ?: 'prospek',
+                'status' => $validated['aksi_param'] ?: 'qualified',
+            ];
+        } elseif ($validated['aksi_tipe'] === 'webhook_keluar') {
+            $actions[] = [
+                'tipe' => 'webhook_keluar',
+                'event' => $validated['aksi_param'] ?: $validated['pemicu'],
             ];
         } else {
             $actions[] = [
                 'tipe' => 'notifikasi_internal',
                 'judul' => 'Pemberitahuan Otomatis: ' . $validated['nama'],
-                'pesan' => 'Aturan alur kerja otomatis dipicu.',
+                'pesan' => $validated['aksi_param'] ?: 'Aturan alur kerja otomatis dipicu.',
             ];
         }
 
@@ -86,7 +107,7 @@ class AturanOtomasiController extends Controller
             'pemicu' => $validated['pemicu'],
             'kondisi' => $conditions,
             'aksi' => $actions,
-            'apakah_aktif' => $request->boolean('apakah_aktif', true),
+            'apakah_aktif' => $request->boolean('apakah_aktif'),
         ]);
 
         AuditLog::record(

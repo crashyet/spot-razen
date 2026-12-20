@@ -55,7 +55,9 @@ class KecepatanLandingPageController extends Controller
             default => "Pengukuran selesai: Peringatan performa (LCP: {$report->waktu_lcp}s melampaui target SRS 2,5s).",
         };
 
-        return back()->with('pesan_sukses', $pesan);
+        $flashKey = $report->status === 'belum_terukur' ? 'pesan_error' : 'pesan_sukses';
+
+        return back()->with($flashKey, $pesan);
     }
 }
 

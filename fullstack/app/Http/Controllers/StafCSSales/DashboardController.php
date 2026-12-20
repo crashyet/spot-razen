@@ -74,19 +74,33 @@ class DashboardController extends Controller
             ->limit(4)
             ->get();
 
-        // Ringkasan progres tahapan penjualan (agregat per jenis tahap standar)
-        $tahapanRingkasan = ProductPipelineStage::whereHas('product', fn ($q) => $q->whereIn('merek_id', $brandIds))
-            ->withCount(['pipelineItems as prospek_count' => function ($q) use ($brandIds, $user) {
-                $q->whereHas('lead', function ($lq) use ($brandIds, $user) {
-                    $lq->whereIn('merek_id', $brandIds)->where('apakah_digabung', false);
-                    if (!$user->isSuperAdmin()) {
-                        $lq->where('ditugaskan_ke_id', $user->id);
-                    }
+        // DB-02: Pastikan semua prospek ber-produk sudah tersinkronisasi dengan papan tahapan penjualan
+        app(\App\Services\PipelineService::class)->sinkronkanProspekMerek($brandIds->all());
+
+        // Ringkasan progres tahapan penjualan: agregasi unik per nama tahap lintas seluruh produk agar tidak duplikat "Baru" 5x dan jumlah cocok dengan papan
+        $allStages = ProductPipelineStage::whereHas('product', fn ($q) => $q->whereIn('merek_id', $brandIds))
+            ->withCount(['pipelineItems as prospek_count' => function ($q) use ($brandIds) {
+                $q->whereHas('lead', function ($lq) use ($brandIds) {
+                    $lq->whereIn('merek_id', $brandIds)
+                        ->where(fn ($mq) => $mq->where('apakah_digabung', false)->orWhereNull('apakah_digabung'));
                 });
             }])
             ->orderBy('urutan')
-            ->limit(6)
             ->get();
+
+        $tahapanRingkasan = $allStages
+            ->groupBy(fn ($stage) => strtolower(trim((string) $stage->nama)))
+            ->map(function ($group) {
+                $first = $group->sortBy('urutan')->first();
+                return (object) [
+                    'nama' => $first->nama,
+                    'warna' => $first->warna ?? '#1D2F8C',
+                    'urutan' => (int) $group->min('urutan'),
+                    'prospek_count' => (int) $group->sum('prospek_count'),
+                ];
+            })
+            ->sortBy('urutan')
+            ->values();
 
         // Riwayat komunikasi terbaru
         $komunikasiTerbaru = ProspectInteraction::whereIn('merek_id', $brandIds)

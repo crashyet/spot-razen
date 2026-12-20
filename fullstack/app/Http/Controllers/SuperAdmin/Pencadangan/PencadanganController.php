@@ -39,15 +39,20 @@ class PencadanganController extends Controller
     /** Memicu pembuatan berkas cadangan basis data baru secara instan. */
     public function store(): RedirectResponse
     {
-        Artisan::call('backup:database');
+        Artisan::call('backup:database', ['--keep' => 30]);
 
-        return back()->with('status', 'Pencadangan basis data baru berhasil dibuat dan disimpan.');
+        return back()->with('status', 'Pencadangan basis data baru berhasil dibuat dan disimpan (retensi 30 hari).');
     }
 
-    /** Mengunduh berkas cadangan data .sql.gz. */
+    /** Mengunduh berkas cadangan data .sql.gz secara aman (anti path traversal). */
     public function download(string $filename): BinaryFileResponse
     {
-        $filepath = storage_path("app/backups/{$filename}");
+        $safeName = basename($filename);
+        if (!str_ends_with($safeName, '.sql.gz') || $safeName !== $filename) {
+            abort(404, 'Nama berkas cadangan tidak valid.');
+        }
+
+        $filepath = storage_path("app/backups/{$safeName}");
         if (!File::exists($filepath)) {
             abort(404, 'Berkas cadangan tidak ditemukan.');
         }
@@ -55,15 +60,20 @@ class PencadanganController extends Controller
         return response()->download($filepath);
     }
 
-    /** Memulihkan data dari berkas cadangan yang dipilih. */
+    /** Memulihkan data dari berkas cadangan yang dipilih secara aman. */
     public function restore(Request $request, string $filename): RedirectResponse
     {
+        $safeName = basename($filename);
+        if (!str_ends_with($safeName, '.sql.gz') || $safeName !== $filename) {
+            return back()->withErrors(['restore' => 'Nama berkas cadangan tidak valid.']);
+        }
+
         $exitCode = Artisan::call('backup:restore', [
-            '--file' => $filename,
+            '--file' => $safeName,
         ]);
 
         if ($exitCode === 0) {
-            return back()->with('status', "Basis data berhasil dipulihkan dari berkas: {$filename}");
+            return back()->with('status', "Basis data berhasil dipulihkan dari berkas: {$safeName}");
         }
 
         return back()->withErrors(['restore' => 'Gagal melakukan pemulihan basis data. Periksa log sistem.']);

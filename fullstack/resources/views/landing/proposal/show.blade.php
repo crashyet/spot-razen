@@ -54,8 +54,8 @@
                     <h2 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">{{ $proposal->judul }}</h2>
                     <p class="text-sm text-slate-300 max-w-2xl">
                         Disusun khusus untuk <strong class="text-white">{{ $proposal->lead?->nama }}</strong>
-                        @if($proposal->lead?->business)
-                            ({{ $proposal->lead->business->nama_perusahaan }})
+                        @if($proposal->lead?->business?->name)
+                            ({{ $proposal->lead->business->name }})
                         @endif
                     </p>
                 </div>
@@ -69,9 +69,25 @@
             </div>
         </div>
 
+        @if(session('status'))
+            <div class="p-4 bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm rounded-xl font-medium">
+                {{ session('status') }}
+            </div>
+        @endif
+
         @if(session('error'))
             <div class="p-4 bg-rose-50 border border-rose-200 text-rose-700 text-sm rounded-xl">
                 {{ session('error') }}
+            </div>
+        @endif
+
+        @if($errors->any())
+            <div class="p-4 bg-rose-50 border border-rose-200 text-rose-700 text-sm rounded-xl">
+                <ul class="list-disc list-inside space-y-1">
+                    @foreach($errors->all() as $err)
+                        <li>{{ $err }}</li>
+                    @endforeach
+                </ul>
             </div>
         @endif
 
@@ -143,6 +159,10 @@
                                 <span>- Rp {{ number_format($proposal->jumlah_diskon, 0, ',', '.') }}</span>
                             </div>
                         @endif
+                        <div class="flex justify-between text-slate-600">
+                            <span>Pajak / PPN ({{ rtrim(rtrim(number_format($proposal->tax_percentage, 2, '.', ''), '0'), '.') }}%)</span>
+                            <span>+ Rp {{ number_format($proposal->jumlah_pajak, 0, ',', '.') }}</span>
+                        </div>
                         <div class="flex justify-between text-base font-extrabold text-slate-900 pt-2 border-t border-slate-200">
                             <span>Total Nilai Kesepakatan</span>
                             <span class="text-teal-700">Rp {{ number_format($proposal->total_harga, 0, ',', '.') }}</span>
@@ -189,7 +209,30 @@
                                 </a>
                             @endif
                         </div>
+                    @elseif($proposal->status === 'rejected')
+                        <div class="p-4 bg-rose-50 border border-rose-200 rounded-xl text-center space-y-2">
+                            <h4 class="text-sm font-bold text-rose-900">Penawaran Ditolak</h4>
+                            <p class="text-xs text-rose-700">Anda telah mencatat penolakan untuk dokumen penawaran ini.</p>
+                            @if($proposal->alasan_kalah)
+                                <p class="text-[11px] text-rose-600 italic">"{{ $proposal->alasan_kalah }}"</p>
+                            @endif
+                        </div>
                     @else
+                        @php
+                            $clientResponse = is_array($proposal->muatan_seksi) ? ($proposal->muatan_seksi['client_response'] ?? null) : null;
+                        @endphp
+                        @if($clientResponse)
+                            <div class="mb-4 p-3 rounded-xl bg-blue-50 border border-blue-200 text-xs text-blue-900">
+                                @if(($clientResponse['action'] ?? '') === 'interested')
+                                    <p class="font-bold">Status Respons: Anda menyatakan Tertarik</p>
+                                    <p class="text-[11px] text-blue-700 mt-0.5">Tim konsultan kami sedang menyiapkan langkah lanjut. Anda tetap dapat melanjutkan persetujuan di bawah kapan saja.</p>
+                                @elseif(($clientResponse['action'] ?? '') === 'schedule_requested')
+                                    <p class="font-bold">Jadwal Diskusi Diminta: {{ $clientResponse['tanggal_jadwal'] ?? '-' }} ({{ $clientResponse['waktu_jadwal'] ?? '-' }} WIB)</p>
+                                    <p class="text-[11px] text-blue-700 mt-0.5">Tim kami akan segera mengonfirmasi jadwal diskusi Anda.</p>
+                                @endif
+                            </div>
+                        @endif
+
                         <form action="{{ route('public.proposal.accept', $proposal->id_publik) }}" method="POST" class="space-y-4">
                             @csrf
                             <p class="text-xs text-slate-500">
@@ -223,15 +266,75 @@
                                 <textarea name="catatan" id="catatan" rows="2" class="w-full text-xs rounded-xl border-slate-200 focus:border-teal-500 focus:ring-teal-500 placeholder-slate-400" placeholder="Contoh: Lampirkan tanda tangan atas nama PT Maju Bersama"></textarea>
                             </div>
 
-                            <button type="submit" id="btn-setujui-proposal" class="w-full py-3 px-4 bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white font-bold text-sm rounded-xl shadow-md shadow-teal-600/20 transition-all flex items-center justify-center text-center">
+                            <button type="submit" id="btn-setujui-proposal" class="w-full py-3 px-4 bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white font-bold text-sm rounded-xl shadow-md shadow-teal-600/20 transition-all flex items-center justify-center text-center cursor-pointer">
                                 <span>Setujui & Bayar via Duitku</span>
                             </button>
 
-                            <div class="flex items-center justify-center space-x-2 text-[11px] text-slate-400 pt-2">
+                            <div class="flex items-center justify-center space-x-2 text-[11px] text-slate-400 pt-1">
                                 <svg class="w-3.5 h-3.5 text-emerald-600" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clip-rule="evenodd"/></svg>
                                 <span>Transaksi Aman Duitku Gateway (QRIS, VA, E-Wallet)</span>
                             </div>
                         </form>
+
+                        {{-- Opsi Respons Klien Lainnya (PR-07: Tertarik, Minta Jadwal, Tolak) --}}
+                        <div class="mt-5 pt-4 border-t border-slate-200 space-y-2.5">
+                            <p class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Atau Berikan Respons Lain</p>
+
+                            <div class="grid grid-cols-1 gap-2">
+                                <form action="{{ route('public.proposal.interest', $proposal->id_publik) }}" method="POST">
+                                    @csrf
+                                    <button type="submit" id="btn-tertarik-proposal" class="w-full py-2 px-3 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 text-xs font-bold transition-colors cursor-pointer">
+                                        Tertarik — Hubungi Saya
+                                    </button>
+                                </form>
+
+                                <details class="group rounded-xl border border-amber-200 bg-amber-50/60 overflow-hidden">
+                                    <summary id="btn-minta-jadwal-proposal" class="list-none cursor-pointer py-2 px-3 text-center text-xs font-bold text-amber-900 hover:bg-amber-100/70 transition-colors">
+                                        Minta Jadwal Diskusi / Presentasi
+                                    </summary>
+                                    <form action="{{ route('public.proposal.schedule', $proposal->id_publik) }}" method="POST" class="p-3 bg-white border-t border-amber-200 space-y-2.5">
+                                        @csrf
+                                        <div>
+                                            <label for="tanggal_jadwal" class="block text-[11px] font-semibold text-slate-700 mb-1">Tanggal Diskusi <span class="text-rose-500">*</span></label>
+                                            <input type="date" name="tanggal_jadwal" id="tanggal_jadwal" min="{{ now()->toDateString() }}" value="{{ now()->addDay()->toDateString() }}" required class="w-full text-xs px-2.5 py-1.5 rounded-lg border border-slate-200">
+                                        </div>
+                                        <div>
+                                            <label for="waktu_jadwal" class="block text-[11px] font-semibold text-slate-700 mb-1">Waktu (WIB) <span class="text-rose-500">*</span></label>
+                                            <select name="waktu_jadwal" id="waktu_jadwal" required class="w-full text-xs px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white">
+                                                <option value="09:00">09:00 WIB</option>
+                                                <option value="10:30" selected>10:30 WIB</option>
+                                                <option value="13:30">13:30 WIB</option>
+                                                <option value="15:00">15:00 WIB</option>
+                                                <option value="16:30">16:30 WIB</option>
+                                            </select>
+                                        </div>
+                                        <div>
+                                            <label for="catatan_jadwal" class="block text-[11px] font-semibold text-slate-700 mb-1">Topik / Catatan (Opsional)</label>
+                                            <textarea name="catatan" id="catatan_jadwal" rows="2" class="w-full text-xs px-2.5 py-1.5 rounded-lg border border-slate-200" placeholder="Contoh: Diskusi detail ruang lingkup dan termin pembayaran"></textarea>
+                                        </div>
+                                        <button type="submit" class="w-full py-2 px-3 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold transition-colors cursor-pointer">
+                                            Kirim Permintaan Jadwal
+                                        </button>
+                                    </form>
+                                </details>
+
+                                <details class="group rounded-xl border border-rose-200 bg-rose-50/50 overflow-hidden">
+                                    <summary id="btn-tolak-proposal" class="list-none cursor-pointer py-2 px-3 text-center text-xs font-bold text-rose-700 hover:bg-rose-100/70 transition-colors">
+                                        Tolak Penawaran
+                                    </summary>
+                                    <form action="{{ route('public.proposal.reject', $proposal->id_publik) }}" method="POST" class="p-3 bg-white border-t border-rose-200 space-y-2.5">
+                                        @csrf
+                                        <div>
+                                            <label for="alasan_tolak" class="block text-[11px] font-semibold text-slate-700 mb-1">Alasan Penolakan <span class="text-rose-500">*</span></label>
+                                            <textarea name="alasan_tolak" id="alasan_tolak" rows="2" required minlength="5" class="w-full text-xs px-2.5 py-1.5 rounded-lg border border-slate-200" placeholder="Mohon tuliskan alasan singkat (mis. anggaran belum sesuai atau jadwal ditunda)..."></textarea>
+                                        </div>
+                                        <button type="submit" class="w-full py-2 px-3 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition-colors cursor-pointer">
+                                            Konfirmasi Tolak Penawaran
+                                        </button>
+                                    </form>
+                                </details>
+                            </div>
+                        </div>
                     @endif
                 </div>
 

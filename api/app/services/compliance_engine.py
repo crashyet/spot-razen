@@ -10,7 +10,7 @@ logger = logging.getLogger("razen.ai.compliance")
 
 PROHIBITED_RULES = [
     {
-        "pattern": r"(?i)(pasti\s*(kaya|sukses|cuan)|dijamin\s*100%\s*(untung|profit))",
+        "pattern": r"(?i)(pasti\s*(kaya|sukses|cuan|untung|profit|balik\s*modal)|(dijamin|garansi|jaminan)\s*(\d{1,3}%\s*)?(pasti\s*)?(untung|profit|cuan|kaya|sukses|balik\s*modal|hasil\s*pasti|omzet\s*naik)|100%\s*(pasti\s*)?(untung|profit|cuan|balik\s*modal))",
         "category": "META_ADS_POLICY",
         "severity": "HIGH",
         "reason": "Klaim hasil finansial absolut dilarang dalam kebijakan periklanan Meta & Google.",
@@ -59,7 +59,7 @@ PROHIBITED_RULES = [
         "fix": "Gunakan frasa 'membantu meredakan gejala' dan anjurkan konsultasi dokter."
     },
     {
-        "pattern": r"(?i)(garansi\s*(uang\s*kembali\s*tanpa\s*syarat|pasti\s*balik\s*modal|pasti\s*cuan))",
+        "pattern": r"(?i)(garansi\s*(uang\s*kembali\s*tanpa\s*syarat|pasti\s*balik\s*modal|pasti\s*cuan|\d{1,3}%\s*(untung|profit|cuan|balik\s*modal)))",
         "category": "META_ADS_POLICY",
         "severity": "HIGH",
         "reason": "Janji jaminan balik modal atau hasil pasti melanggar kebijakan bisnis Meta/Google Ads.",

@@ -60,7 +60,11 @@
                                 </span>
                             </td>
                             <td class="px-4 py-3">
-                                @if($t->status === 'approved')
+                                @if($t->status === 'published')
+                                    <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold bg-emerald-100 text-emerald-800 border border-emerald-300">
+                                        Dipublikasikan
+                                    </span>
+                                @elseif($t->status === 'approved')
                                     <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
                                         Disetujui
                                     </span>
@@ -71,6 +75,14 @@
                                 @elseif($t->status === 'revision_requested')
                                     <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold bg-amber-50 text-amber-700 border border-amber-200">
                                         Perlu Revisi
+                                    </span>
+                                @elseif($t->status === 'rejected')
+                                    <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold bg-rose-50 text-rose-700 border border-rose-200">
+                                        Ditolak
+                                    </span>
+                                @elseif($t->status === 'archived')
+                                    <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold bg-slate-200 text-slate-700 border border-slate-300">
+                                        Diarsipkan
                                     </span>
                                 @else
                                     <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold bg-slate-100 text-slate-600 border border-slate-200">

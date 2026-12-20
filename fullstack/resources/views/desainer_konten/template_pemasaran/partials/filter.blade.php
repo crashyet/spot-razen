@@ -64,6 +64,7 @@
                     ['value' => 'submitted', 'label' => __('dashboard.submitted')],
                     ['value' => 'revision_requested', 'label' => __('dashboard.revision_requested')],
                     ['value' => 'approved', 'label' => __('dashboard.approved')],
+                    ['value' => 'published', 'label' => 'Dipublikasikan'],
                 ]"
                 placeholder="Semua Status"
             />
