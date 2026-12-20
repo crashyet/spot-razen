@@ -15,7 +15,7 @@ use InvalidArgumentException;
 
 class PipelineService
 {
-    /** Mengambil data tahapan dan kartu prospek pipeline untuk produk tertentu (read-only, C19). */
+    /** Mengambil data tahapan dan kartu prospek pipeline untuk produk tertentu (DB-02). */
     public function getPipelineData(Product $product, ?User $user = null): array
     {
         $stages = $product->pipelineStages()->orderBy('urutan')->get();
@@ -23,9 +23,12 @@ class PipelineService
             $stages = $product->ensureDefaultPipelineStages();
         }
 
+        // DB-02: Pastikan semua prospek aktif ber-produk ini sudah punya kartu tahapan penjualan
+        $this->sinkronkanProspekProduk($product, $stages);
 
         $itemsQuery = ProductPipelineItem::with(['lead.business', 'handler', 'stage'])
-            ->where('produk_id', $product->id);
+            ->where('produk_id', $product->id)
+            ->whereHas('lead', fn ($lq) => $lq->where(fn ($q) => $q->where('apakah_digabung', false)->orWhereNull('apakah_digabung')));
 
         $items = $itemsQuery->get();
 
@@ -186,7 +189,7 @@ class PipelineService
         }
     }
 
-    /** Memasukkan prospek ber-produk ke tahap pertama pipeline bila belum punya kartu. */
+    /** Memasukkan prospek ber-produk ke tahap yang sesuai bila belum punya kartu (DB-02). */
     public function pastikanKartuProspek(Lead $lead): void
     {
         $product = $lead->produk_id ? Product::find($lead->produk_id) : null;
@@ -194,13 +197,76 @@ class PipelineService
             return;
         }
 
-        $firstStage = $product->pipelineStages()->orderBy('urutan')->first()
-            ?? $product->ensureDefaultPipelineStages()->first();
+        $stages = $product->pipelineStages()->orderBy('urutan')->get();
+        if ($stages->isEmpty()) {
+            $stages = $product->ensureDefaultPipelineStages();
+        }
+
+        $targetStage = $this->pilihTahapSesuaiStatusLead($lead->status, $stages);
 
         ProductPipelineItem::firstOrCreate(
             ['prospek_id' => $lead->id, 'produk_id' => $product->id],
-            ['tahapan_id' => $firstStage->id, 'waktu_pindah_tahap' => now()]
+            ['tahapan_id' => $targetStage->id, 'waktu_pindah_tahap' => now()]
         );
+    }
+
+    /** Backfill otomatis seluruh prospek produk yang belum memiliki kartu di papan tahapan (DB-02). */
+    public function sinkronkanProspekProduk(Product $product, $stages = null): void
+    {
+        $stages = $stages ?: ($product->pipelineStages()->orderBy('urutan')->get()->isNotEmpty()
+            ? $product->pipelineStages()->orderBy('urutan')->get()
+            : $product->ensureDefaultPipelineStages());
+
+        if ($stages->isEmpty()) {
+            return;
+        }
+
+        $existingLeadIds = ProductPipelineItem::where('produk_id', $product->id)
+            ->pluck('prospek_id')
+            ->all();
+
+        $missingLeads = Lead::where('merek_id', $product->merek_id)
+            ->where('produk_id', $product->id)
+            ->where(fn ($q) => $q->where('apakah_digabung', false)->orWhereNull('apakah_digabung'))
+            ->when(! empty($existingLeadIds), fn ($q) => $q->whereNotIn('id', $existingLeadIds))
+            ->get(['id', 'status']);
+
+        foreach ($missingLeads as $lead) {
+            $targetStage = $this->pilihTahapSesuaiStatusLead($lead->status, $stages);
+            ProductPipelineItem::firstOrCreate(
+                ['prospek_id' => $lead->id, 'produk_id' => $product->id],
+                ['tahapan_id' => $targetStage->id, 'waktu_pindah_tahap' => now()]
+            );
+        }
+    }
+
+    /** Menyinkronkan kartu tahapan untuk seluruh produk aktif dalam merek yang dapat diakses (DB-02). */
+    public function sinkronkanProspekMerek(array $brandIds): void
+    {
+        if (empty($brandIds)) {
+            return;
+        }
+
+        $products = Product::whereIn('merek_id', $brandIds)->get();
+        foreach ($products as $product) {
+            $this->sinkronkanProspekProduk($product);
+        }
+    }
+
+    /** Memetakan status ringkas Lead ke tahap pipeline produk yang paling sesuai. */
+    private function pilihTahapSesuaiStatusLead(?string $status, $stages): ProductPipelineStage
+    {
+        $statusLower = strtolower((string) $status);
+        $matched = match ($statusLower) {
+            'won' => $stages->first(fn ($s) => $s->jenis_tahap === 'menang'),
+            'lost' => $stages->first(fn ($s) => $s->jenis_tahap === 'kalah'),
+            'negotiation' => $stages->first(fn ($s) => str_contains(strtolower((string) $s->nama), 'negosiasi')) ?? $stages->get(3),
+            'proposal' => $stages->first(fn ($s) => str_contains(strtolower((string) $s->nama), 'proposal')) ?? $stages->get(2),
+            'qualified' => $stages->first(fn ($s) => str_contains(strtolower((string) $s->nama), 'kualifikasi')) ?? $stages->get(1),
+            default => $stages->first(),
+        };
+
+        return $matched ?: $stages->first();
     }
 
     /** Sinkronisasi status ringkas pada model Lead secara aman tanpa merusak status produk lain. */

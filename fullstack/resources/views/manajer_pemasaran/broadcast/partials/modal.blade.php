@@ -59,6 +59,37 @@
             </div>
         </div>
 
+        {{-- Jadwal Pengiriman & Subjek (BC-03) --}}
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+                <label for="broadcast_jadwal_kirim" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
+                    Jadwal Pengiriman (Opsional — BC-03)
+                </label>
+                <input
+                    type="datetime-local"
+                    id="broadcast_jadwal_kirim"
+                    name="jadwal_kirim"
+                    value="{{ old('jadwal_kirim') }}"
+                    class="w-full text-xs sm:text-sm border border-slate-300 rounded-xl px-3 py-2 bg-white"
+                >
+                <p class="text-[11px] text-slate-400 mt-0.5">Kosongkan untuk kirim segera saat diluncurkan, atau isi tanggal & jam untuk penjadwalan otomatis.</p>
+            </div>
+
+            <div>
+                <label for="broadcast_subjek_a" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
+                    Subjek Email (Khusus Kanal Email)
+                </label>
+                <input
+                    type="text"
+                    id="broadcast_subjek_a"
+                    name="subjek_a"
+                    value="{{ old('subjek_a') }}"
+                    placeholder="Contoh: Penawaran Khusus Bulan Ini dari Razen"
+                    class="w-full text-xs sm:text-sm border border-slate-300 rounded-xl px-3 py-2"
+                >
+            </div>
+        </div>
+
         {{-- Template Pemasaran --}}
         <div>
             <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">

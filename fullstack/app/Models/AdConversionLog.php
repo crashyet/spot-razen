@@ -20,6 +20,7 @@ class AdConversionLog extends Model
     protected function casts(): array
     {
         return [
+            'apakah_uji' => 'boolean',
             'nilai_konversi' => 'decimal:2',
             'jumlah_percobaan' => 'integer',
             'respons_api' => 'array',

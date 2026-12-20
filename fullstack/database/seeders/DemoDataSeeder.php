@@ -63,6 +63,16 @@ class DemoDataSeeder extends Seeder
         $waktu = now()->subDays($d['hari'])->setTime(9, 0);
         $inbound = in_array($d['sumber'], ['campaign_inbound', 'referral'], true);
 
+        $firstCsIndex = null;
+        foreach ($d['chat'] as $idx => [$arah, $teks]) {
+            if ($arah === 'cs') {
+                $firstCsIndex = $idx;
+                break;
+            }
+        }
+        $assignedAt = $waktu->copy()->addMinutes(2);
+        $firstResponseAt = $firstCsIndex !== null ? $waktu->copy()->addMinutes(7 * ($firstCsIndex + 1)) : null;
+
         $lead = Lead::create([
             'merek_id' => $this->brand->id,
             'perusahaan_prospek_id' => $this->perusahaan($d)?->id,
@@ -70,6 +80,9 @@ class DemoDataSeeder extends Seeder
             'kampanye_id' => $d['sumber'] === 'campaign_inbound' ? ($this->kampanye[$d['produk']]->id ?? null) : null,
             'dibuat_oleh_id' => $this->riset?->id,
             'ditugaskan_ke_id' => $this->cs?->id,
+            'waktu_ditugaskan' => $assignedAt,
+            'waktu_respons_pertama' => $firstResponseAt,
+            'status_sla' => $firstResponseAt ? 'selesai' : 'dalam_batas',
             'tipe' => $d['perusahaan'] ? 'business' : 'person',
             'nama' => $d['nama'],
             'jabatan' => $d['jabatan'],

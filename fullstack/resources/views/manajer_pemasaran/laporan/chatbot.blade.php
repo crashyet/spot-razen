@@ -24,6 +24,9 @@
             <div class="w-48">
                 <x-custom-select name="merek_id" id="filter_merek" :options="$brands->pluck('nama', 'id')->toArray()" :value="request('merek_id')" placeholder="Semua Merek" />
             </div>
+            <div class="w-56">
+                <x-custom-select name="produk_id" id="filter_produk" :options="$products->pluck('nama', 'id')->toArray()" :value="request('produk_id')" placeholder="Semua Produk" />
+            </div>
             <div class="flex items-center gap-2">
                 <input type="date" name="tanggal_mulai" value="{{ request('tanggal_mulai') }}" class="px-3 py-2 border border-slate-200 rounded-xl text-xs bg-white text-slate-700 outline-hidden">
                 <span class="text-xs text-slate-400">s/d</span>

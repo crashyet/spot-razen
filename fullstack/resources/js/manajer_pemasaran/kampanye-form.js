@@ -1,4 +1,4 @@
-// Filter dropdown produk berdasarkan brand pada formulir kampanye
+// Filter dropdown produk berdasarkan brand pada formulir kampanye (MP-05: manipulasi DOM penuh lintas browser)
 const initCampaignForm = () => {
     const forms = document.querySelectorAll('form');
 
@@ -10,35 +10,66 @@ const initCampaignForm = () => {
             return;
         }
 
-        const allProductOptions = Array.from(productSelect.querySelectorAll('option[data-brand-id]'));
+        const placeholderOption = productSelect.querySelector('option[value=""]')
+            ? productSelect.querySelector('option[value=""]').cloneNode(true)
+            : null;
 
-        const filterProductsByBrand = (brandId) => {
-            const currentSelected = productSelect.value;
-            let currentStillValid = false;
+        const allProductOptions = Array.from(productSelect.querySelectorAll('option[data-brand-id]')).map((opt) => ({
+            value: opt.value,
+            text: opt.textContent,
+            brandId: String(opt.getAttribute('data-brand-id') || ''),
+            selected: opt.selected,
+        }));
 
-            allProductOptions.forEach((opt) => {
-                if (!brandId || opt.getAttribute('data-brand-id') === String(brandId)) {
-                    opt.style.display = '';
-                    if (opt.value === currentSelected) {
-                        currentStillValid = true;
+        if (allProductOptions.length === 0) {
+            return;
+        }
+
+        const filterProductsByBrand = (brandId, preserveValue) => {
+            const targetBrandId = String(brandId || '');
+            const currentSelected = preserveValue !== undefined ? String(preserveValue) : String(productSelect.value || '');
+
+            productSelect.innerHTML = '';
+
+            const defaultOpt = document.createElement('option');
+            defaultOpt.value = '';
+            defaultOpt.textContent = targetBrandId
+                ? (placeholderOption ? placeholderOption.textContent : '-- Pilih Produk --')
+                : '-- Pilih Brand terlebih dahulu --';
+            productSelect.appendChild(defaultOpt);
+
+            if (!targetBrandId) {
+                productSelect.value = '';
+                return;
+            }
+
+            let matchedCurrent = false;
+            allProductOptions.forEach((item) => {
+                if (item.brandId === targetBrandId) {
+                    const opt = document.createElement('option');
+                    opt.value = item.value;
+                    opt.textContent = item.text;
+                    opt.setAttribute('data-brand-id', item.brandId);
+                    if (item.value === currentSelected) {
+                        opt.selected = true;
+                        matchedCurrent = true;
                     }
-                } else {
-                    opt.style.display = 'none';
+                    productSelect.appendChild(opt);
                 }
             });
 
-            if (!currentStillValid && currentSelected !== '') {
+            if (!matchedCurrent) {
                 productSelect.value = '';
             }
         };
 
+        const initialProductValue = productSelect.value;
         brandSelect.addEventListener('change', function () {
-            filterProductsByBrand(this.value);
+            filterProductsByBrand(this.value, '');
         });
 
-        if (brandSelect.value) {
-            filterProductsByBrand(brandSelect.value);
-        }
+        // Selalu jalankan filter pada inisialisasi agar produk tidak bocor lintas brand sebelum brand dipilih
+        filterProductsByBrand(brandSelect.value, initialProductValue);
     });
 };
 

@@ -127,10 +127,28 @@ class BroadcastWarmupService
             ];
         }
 
+        // Batasi sesuai kuota harian kampanye (BC-03)
+        $sentToday = $campaign->recipients()
+            ->where('status', 'terkirim')
+            ->whereDate('terkirim_pada', now()->toDateString())
+            ->count();
+        $remainingQuota = max(0, (int) ($campaign->kuota_harian ?: 50) - $sentToday);
+        if ($remainingQuota === 0) {
+            return [
+                'success' => true,
+                'circuit_breaker' => false,
+                'completed' => false,
+                'message' => 'Kuota pengiriman harian kampanye telah tercapai. Sisa penerima akan dilanjutkan besok.',
+                'diproses' => 0,
+                'terkirim' => 0,
+                'gagal' => 0,
+            ];
+        }
+
         $recipients = $campaign->recipients()
             ->where('status', 'menunggu')
             ->with(['lead.brand'])
-            ->limit($batchSize)
+            ->limit(min($batchSize, $remainingQuota))
             ->get();
 
         if ($recipients->isEmpty()) {
@@ -170,12 +188,17 @@ class BroadcastWarmupService
 
             // Format template pesan dengan placeholder dinamis (mendukung A/B testing subjek & isi - BC-10)
             $templateTeks = $campaign->pesan;
+            $subjekEmail = $campaign->nama;
             if ($campaign->apakah_ab_test) {
                 if ($recipient->varian_ab === 'B') {
                     $templateTeks = $campaign->pesan_b ?: $campaign->pesan;
+                    $subjekEmail = $campaign->subjek_b ?: $campaign->nama;
                 } else {
                     $templateTeks = $campaign->pesan_a ?: $campaign->pesan;
+                    $subjekEmail = $campaign->subjek_a ?: $campaign->nama;
                 }
+            } elseif (!empty($campaign->subjek_a)) {
+                $subjekEmail = $campaign->subjek_a;
             }
 
             $pesanTerformat = $this->renderPesan($templateTeks, $lead, $campaign);
@@ -186,6 +209,7 @@ class BroadcastWarmupService
                 $campaign->kanal,
                 $pesanTerformat,
                 [
+                    'subject' => $subjekEmail,
                     'campaign_id' => $campaign->id,
                     'campaign_name' => $campaign->nama,
                     'is_broadcast' => true,
@@ -201,15 +225,6 @@ class BroadcastWarmupService
 
                 $campaign->increment('total_terkirim');
                 $terkirim++;
-
-                ProspectInteraction::create([
-                    'prospek_id' => $lead->id,
-                    'tipe_interaksi' => $campaign->kanal,
-                    'nama_kontak' => $lead->nama,
-                    'ringkasan' => "Menerima pesan broadcast kampanye: {$campaign->nama}",
-                    'waktu_interaksi' => now(),
-                    'apakah_selesai' => true,
-                ]);
             } else {
                 $recipient->update([
                     'status' => 'gagal',

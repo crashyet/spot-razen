@@ -43,7 +43,7 @@
                             @endif
                         </td>
                         <td class="px-3 py-3 text-center font-medium text-[#0F172A]">
-                            @if ($item['rata_respons_menit'] !== null && $item['rata_respons_menit'] > 0)
+                            @if ($item['rata_respons_menit'] !== null)
                                 <span>{{ __('marketing_pipeline.minutes_suffix', ['count' => $item['rata_respons_menit']]) }}</span>
                             @else
                                 <span class="text-slate-400">—</span>
