@@ -20,7 +20,7 @@ async def health_check():
         "vector_db": {
             "type": "qdrant",
             "connected": vector_service.is_connected(),
-            "mode": "remote_qdrant" if settings.QDRANT_URL else "local_embedded",
+            "mode": vector_service.mode,
             "collection": vector_service.collection_name,
             "total_points": vector_service.get_points_count()
         }

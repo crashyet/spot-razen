@@ -15,35 +15,64 @@ class VectorService:
     def __init__(self):
         self.chunks_db: List[Dict[str, Any]] = []
         self.client = None
+        self.mode: str = "in_memory"
         self.collection_name = getattr(settings, "QDRANT_COLLECTION", None) or "razen_staging_knowledge_hash128"
         self.vector_dim = 128
         self._init_qdrant()
 
+    def _resolve_local_path(self) -> str:
+        from pathlib import Path
+        local_path = Path(settings.QDRANT_LOCAL_PATH)
+        if not local_path.is_absolute():
+            from app.core.config import BASE_DIR
+            local_path = (BASE_DIR / local_path).resolve()
+        return str(local_path)
+
+    def _init_local_embedded(self, is_fallback: bool = False) -> None:
+        from qdrant_client import QdrantClient
+        resolved_path = self._resolve_local_path()
+        os.makedirs(resolved_path, exist_ok=True)
+        self.client = QdrantClient(path=resolved_path)
+        self.mode = "local_embedded_fallback" if is_fallback else "local_embedded"
+        logger.info(f"Initialized local embedded Qdrant at {resolved_path} (mode={self.mode})")
+
     def _init_qdrant(self):
         """
-        Initializes connection to Qdrant (remote cluster or local embedded).
+        Initializes connection to Qdrant (remote cluster with automatic persistent
+        fallback to local embedded storage when remote cluster is unreachable).
         Uses prefer_grpc=False to ensure fast and reliable HTTPS REST communication.
         """
         try:
             from qdrant_client import QdrantClient
             if settings.QDRANT_URL:
-                self.client = QdrantClient(
-                    url=settings.QDRANT_URL,
-                    api_key=settings.QDRANT_API_KEY,
-                    prefer_grpc=False,
-                    timeout=10.0
-                )
-                logger.info(f"Connected to remote Qdrant at {settings.QDRANT_URL}")
+                try:
+                    remote_client = QdrantClient(
+                        url=settings.QDRANT_URL,
+                        api_key=settings.QDRANT_API_KEY,
+                        prefer_grpc=False,
+                        timeout=5.0,
+                        check_compatibility=False
+                    )
+                    # Probe connectivity immediately so dead remote clusters fall back cleanly
+                    remote_client.get_collections()
+                    self.client = remote_client
+                    self.mode = "remote_qdrant"
+                    logger.info(f"Connected to remote Qdrant at {settings.QDRANT_URL}")
+                except Exception as remote_err:
+                    logger.warning(
+                        f"Remote Qdrant at {settings.QDRANT_URL} unreachable ({remote_err}); "
+                        f"falling back to persistent local embedded Qdrant at {settings.QDRANT_LOCAL_PATH}."
+                    )
+                    self._init_local_embedded(is_fallback=True)
             else:
-                os.makedirs(settings.QDRANT_LOCAL_PATH, exist_ok=True)
-                self.client = QdrantClient(path=settings.QDRANT_LOCAL_PATH)
-                logger.info(f"Initialized local embedded Qdrant at {settings.QDRANT_LOCAL_PATH}")
+                self._init_local_embedded(is_fallback=False)
 
             self._ensure_collection()
             self._sync_cache_from_qdrant()
         except Exception as e:
             logger.warning(f"Qdrant client initialization fallback to in-memory: {e}")
             self.client = None
+            self.mode = "in_memory"
 
     def _ensure_collection(self):
         """
@@ -71,25 +100,26 @@ class VectorService:
                 )
                 logger.info(f"Created new Qdrant collection '{self.collection_name}' (dim={self.vector_dim})")
 
-            # Create payload indexes for fast and strict-mode filtering
-            for field_name in ["brand_id", "product_id", "doc_id"]:
+            # Create payload indexes for fast and strict-mode filtering (remote server only)
+            if self.mode == "remote_qdrant":
+                for field_name in ["brand_id", "product_id", "doc_id"]:
+                    try:
+                        self.client.create_payload_index(
+                            collection_name=self.collection_name,
+                            field_name=field_name,
+                            field_schema=models.PayloadSchemaType.KEYWORD
+                        )
+                    except Exception:
+                        pass
+
                 try:
                     self.client.create_payload_index(
                         collection_name=self.collection_name,
-                        field_name=field_name,
-                        field_schema=models.PayloadSchemaType.KEYWORD
+                        field_name="valid_until_ordinal",
+                        field_schema=models.PayloadSchemaType.INTEGER
                     )
                 except Exception:
                     pass
-
-            try:
-                self.client.create_payload_index(
-                    collection_name=self.collection_name,
-                    field_name="valid_until_ordinal",
-                    field_schema=models.PayloadSchemaType.INTEGER
-                )
-            except Exception:
-                pass
 
         except Exception as e:
             logger.warning(f"Failed to ensure collection '{self.collection_name}': {e}")
