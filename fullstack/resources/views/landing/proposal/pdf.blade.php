@@ -57,8 +57,8 @@
             <td style="width: 50%;">
                 <strong style="color: #64748b; font-size: 10px; text-transform: uppercase;">Ditujukan Kepada:</strong><br>
                 <strong style="font-size: 13px; color: #0f172a;">{{ $proposal->lead?->nama }}</strong><br>
-                @if($proposal->lead?->business)
-                    <span>Perusahaan: {{ $proposal->lead->business->nama_perusahaan }}</span><br>
+                @if($proposal->lead?->business?->name)
+                    <span>Perusahaan: {{ $proposal->lead->business->name }}</span><br>
                 @endif
                 <span>Telepon: {{ $proposal->lead?->telepon ?? '-' }}</span><br>
                 <span>Email: {{ $proposal->lead?->email ?? '-' }}</span>
@@ -124,6 +124,10 @@
                 <td style="padding: 3px 0; text-align: right; color: #059669;">- Rp {{ number_format($proposal->jumlah_diskon, 0, ',', '.') }}</td>
             </tr>
         @endif
+        <tr>
+            <td style="padding: 3px 0; color: #64748b;">Pajak / PPN ({{ rtrim(rtrim(number_format($proposal->tax_percentage, 2, '.', ''), '0'), '.') }}%):</td>
+            <td style="padding: 3px 0; text-align: right;">+ Rp {{ number_format($proposal->jumlah_pajak, 0, ',', '.') }}</td>
+        </tr>
         <tr style="border-top: 2px solid #0f172a;">
             <td style="padding: 6px 0; font-weight: bold; font-size: 13px;">TOTAL INVESTASI:</td>
             <td style="padding: 6px 0; text-align: right; font-weight: bold; font-size: 13px; color: #0d9488;">

@@ -69,6 +69,12 @@ class StatusProposalController extends Controller
     /** Mengirimkan tautan proposal interaktif langsung ke WhatsApp prospek melalui OutboundGateway (PR-06, BC-01). */
     public function sendWhatsApp(Request $request, SolutionProposal $proposal, \App\Services\OutboundGateway $gateway): RedirectResponse
     {
+        $this->authorize('view', $proposal);
+
+        if (!$proposal->isApprovedForClient()) {
+            return back()->with('error', 'Proposal hanya dapat dikirim ke WhatsApp prospek setelah disetujui oleh Manajer Pemasaran.');
+        }
+
         $proposal->load(['brand', 'lead']);
         $lead = $proposal->lead;
 

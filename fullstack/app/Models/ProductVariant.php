@@ -17,6 +17,9 @@ class ProductVariant extends Model
     /** Menggunakan guarded id untuk kompatibilitas mass assignment dwibahasa. */
     protected $guarded = ['id'];
 
+    /** Sertakan alias bahasa Inggris saat serialisasi JSON (PR-03). */
+    protected $appends = ['name', 'price'];
+
     /** @return array<string, string> */
     protected function casts(): array
     {

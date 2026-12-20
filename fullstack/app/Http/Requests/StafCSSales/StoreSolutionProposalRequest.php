@@ -30,6 +30,8 @@ class StoreSolutionProposalRequest extends FormRequest
             'valid_until' => ['required', 'date', 'after_or_equal:proposal_date'],
             'assigned_user_id' => ['nullable', 'integer', 'exists:users,id'],
             'discount_amount' => ['nullable', 'numeric', 'min:0'],
+            'tax_percentage' => ['nullable', 'numeric', 'min:0', 'max:100'],
+            'tax_amount' => ['nullable', 'numeric', 'min:0'],
             'executive_summary' => ['nullable', 'string'],
             'terms_and_conditions' => ['nullable', 'string'],
             'items' => ['required', 'array', 'min:1'],

@@ -47,11 +47,11 @@
                 @foreach ($availableProducts as $prod)
                     <option
                         value="{{ $prod->id }}"
-                        data-base-price="{{ (float)$prod->price }}"
+                        data-base-price="{{ (float) ($prod->base_price ?? 0) }}"
                         data-variants='@json($prod->variants)'
                         {{ (string)$selectedProductId === (string)$prod->id ? 'selected' : '' }}
                     >
-                        {{ $prod->name }} ({{ $prod->sku }})
+                        {{ $prod->name }}
                     </option>
                 @endforeach
             </select>

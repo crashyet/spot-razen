@@ -7,10 +7,12 @@ use App\Models\AuditLog;
 use App\Models\Order;
 use App\Models\ProspectInteraction;
 use App\Models\SolutionProposal;
+use App\Notifications\InternalAlertNotification;
 use App\Services\DuitkuService;
 use App\Services\OutboundGateway;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\View\View;
 
 class ProposalPublicController extends Controller
@@ -22,9 +24,10 @@ class ProposalPublicController extends Controller
             ->with(['brand', 'lead.business', 'items.product', 'items.variant', 'assignedUser'])
             ->firstOrFail();
 
-        // Hanya proposal yang sudah diajukan/disetujui/dipresentasikan yang dapat dibuka publik
-        if (in_array($proposal->status, ['draft', 'rejected'])) {
-            abort(404, 'Dokumen penawaran belum tersedia atau telah ditarik.');
+        // Hanya proposal yang telah disetujui manajer (atau sudah ditolak klien setelah disetujui) yang dapat dibuka publik (PR-06)
+        $isClientDeclinedAfterApproval = $proposal->status === 'rejected' && !is_null($proposal->disetujui_pada);
+        if (!$proposal->isApprovedForClient() && !$isClientDeclinedAfterApproval) {
+            abort(404, 'Dokumen penawaran belum tersedia atau belum disetujui.');
         }
 
         // Catat pelacakan waktu buka pertama, terakhir, dan counter dilihat (PR-06)
@@ -40,6 +43,7 @@ class ProposalPublicController extends Controller
         // Catat interaksi sistem jika pertama kali dibuka oleh prospek
         if ($isFirstView && $proposal->lead) {
             ProspectInteraction::create([
+                'merek_id' => $proposal->merek_id,
                 'prospek_id' => $proposal->prospek_id,
                 'proposal_solusi_id' => $proposal->id,
                 'tipe_interaksi' => 'sistem',
@@ -66,7 +70,7 @@ class ProposalPublicController extends Controller
             ->with(['brand', 'lead', 'items.product', 'items.variant'])
             ->firstOrFail();
 
-        if (in_array($proposal->status, ['draft', 'rejected', 'won'])) {
+        if (!$proposal->isApprovedForClient() || in_array($proposal->status, ['accepted', 'won'], true)) {
             return back()->with('error', 'Status proposal saat ini tidak dapat disetujui.');
         }
 
@@ -172,13 +176,228 @@ class ProposalPublicController extends Controller
         return redirect()->away($paymentUrl);
     }
 
-    /** Menampilkan format cetak / PDF dokumen proposal resmi (PR-04). */
+    /** Mencatat respons klien "Tertarik" pada portal proposal (PR-07). */
+    public function markInterested(Request $request, string $token): RedirectResponse
+    {
+        $proposal = SolutionProposal::where('id_publik', $token)
+            ->with(['lead', 'assignedUser', 'author'])
+            ->firstOrFail();
+
+        if (!$proposal->isApprovedForClient()) {
+            abort(404, 'Dokumen penawaran belum tersedia.');
+        }
+
+        $validated = $request->validate([
+            'catatan' => ['nullable', 'string', 'max:500'],
+        ]);
+
+        $sections = is_array($proposal->muatan_seksi) ? $proposal->muatan_seksi : [];
+        $sections['client_response'] = [
+            'action' => 'interested',
+            'note' => $validated['catatan'] ?? null,
+            'responded_at' => now()->toIso8601String(),
+        ];
+
+        $proposal->update([
+            'catatan_klien' => $validated['catatan'] ?? $proposal->catatan_klien,
+            'muatan_seksi' => $sections,
+        ]);
+
+        if ($proposal->lead) {
+            if (in_array($proposal->lead->status, ['new', 'need_followup', 'qualified', 'proposal'], true)) {
+                $proposal->lead->update(['status' => 'negotiation']);
+            }
+
+            ProspectInteraction::create([
+                'merek_id' => $proposal->merek_id,
+                'prospek_id' => $proposal->prospek_id,
+                'proposal_solusi_id' => $proposal->id,
+                'tipe_interaksi' => 'respons_proposal',
+                'nama_kontak' => $proposal->lead->nama,
+                'ringkasan' => "Klien menyatakan TERTARIK pada proposal {$proposal->nomor_proposal}." . (!empty($validated['catatan']) ? " Catatan: {$validated['catatan']}" : ''),
+                'sentimen_prospek' => 'positive',
+                'tindak_lanjut' => 'Hubungi prospek untuk finalisasi penawaran.',
+                'tanggal_tindak_lanjut' => now()->addDay()->toDateString(),
+                'waktu_interaksi' => now(),
+                'apakah_selesai' => false,
+            ]);
+        }
+
+        $this->notifyProposalOwner(
+            $proposal,
+            "Klien Tertarik: {$proposal->nomor_proposal}",
+            "Prospek {$proposal->lead?->nama} menyatakan tertarik pada penawaran {$proposal->judul}."
+        );
+
+        AuditLog::record(
+            action: 'client_interested_proposal',
+            auditable: $proposal,
+            description: "Klien menyatakan tertarik pada proposal {$proposal->nomor_proposal}.",
+            newValues: ['client_action' => 'interested', 'note' => $validated['catatan'] ?? null]
+        );
+
+        return back()->with('status', 'Terima kasih! Minat Anda telah kami catat. Konsultan kami akan segera menghubungi Anda.');
+    }
+
+    /** Mencatat permintaan jadwal diskusi / presentasi klien pada portal proposal (PR-07). */
+    public function requestSchedule(Request $request, string $token): RedirectResponse
+    {
+        $proposal = SolutionProposal::where('id_publik', $token)
+            ->with(['lead', 'assignedUser', 'author'])
+            ->firstOrFail();
+
+        if (!$proposal->isApprovedForClient()) {
+            abort(404, 'Dokumen penawaran belum tersedia.');
+        }
+
+        $validated = $request->validate([
+            'tanggal_jadwal' => ['required', 'date', 'after_or_equal:today'],
+            'waktu_jadwal' => ['required', 'string', 'max:20'],
+            'catatan' => ['nullable', 'string', 'max:500'],
+        ]);
+
+        $scheduleLabel = "{$validated['tanggal_jadwal']} pukul {$validated['waktu_jadwal']} WIB";
+        $sections = is_array($proposal->muatan_seksi) ? $proposal->muatan_seksi : [];
+        $sections['client_response'] = [
+            'action' => 'schedule_requested',
+            'tanggal_jadwal' => $validated['tanggal_jadwal'],
+            'waktu_jadwal' => $validated['waktu_jadwal'],
+            'note' => $validated['catatan'] ?? null,
+            'responded_at' => now()->toIso8601String(),
+        ];
+
+        $proposal->update([
+            'catatan_klien' => trim("Permintaan jadwal diskusi: {$scheduleLabel}. " . ($validated['catatan'] ?? '')),
+            'muatan_seksi' => $sections,
+        ]);
+
+        if ($proposal->lead) {
+            if (in_array($proposal->lead->status, ['new', 'need_followup', 'qualified', 'proposal'], true)) {
+                $proposal->lead->update(['status' => 'negotiation']);
+            }
+
+            ProspectInteraction::create([
+                'merek_id' => $proposal->merek_id,
+                'prospek_id' => $proposal->prospek_id,
+                'proposal_solusi_id' => $proposal->id,
+                'tipe_interaksi' => 'permintaan_jadwal',
+                'nama_kontak' => $proposal->lead->nama,
+                'ringkasan' => "Klien meminta jadwal diskusi/presentasi untuk proposal {$proposal->nomor_proposal} pada {$scheduleLabel}." . (!empty($validated['catatan']) ? " Catatan: {$validated['catatan']}" : ''),
+                'sentimen_prospek' => 'positive',
+                'tindak_lanjut' => "Konfirmasi jadwal diskusi ({$scheduleLabel})",
+                'tanggal_tindak_lanjut' => $validated['tanggal_jadwal'],
+                'waktu_interaksi' => now(),
+                'apakah_selesai' => false,
+            ]);
+        }
+
+        $this->notifyProposalOwner(
+            $proposal,
+            "Permintaan Jadwal Diskusi: {$proposal->nomor_proposal}",
+            "Prospek {$proposal->lead?->nama} meminta jadwal presentasi/diskusi pada {$scheduleLabel}."
+        );
+
+        AuditLog::record(
+            action: 'client_schedule_proposal',
+            auditable: $proposal,
+            description: "Klien meminta jadwal diskusi untuk proposal {$proposal->nomor_proposal} pada {$scheduleLabel}.",
+            newValues: $sections['client_response']
+        );
+
+        return back()->with('status', "Permintaan jadwal diskusi pada {$scheduleLabel} berhasil dikirim. Tim kami akan segera mengonfirmasi.");
+    }
+
+    /** Mencatat penolakan penawaran oleh klien pada portal proposal (PR-07). */
+    public function reject(Request $request, string $token): RedirectResponse
+    {
+        $proposal = SolutionProposal::where('id_publik', $token)
+            ->with(['lead', 'assignedUser', 'author'])
+            ->firstOrFail();
+
+        if (!$proposal->isApprovedForClient() || in_array($proposal->status, ['accepted', 'won'], true)) {
+            return back()->with('error', 'Status proposal saat ini tidak dapat ditolak.');
+        }
+
+        $validated = $request->validate([
+            'alasan_tolak' => ['required', 'string', 'min:5', 'max:500'],
+        ]);
+
+        $sections = is_array($proposal->muatan_seksi) ? $proposal->muatan_seksi : [];
+        $sections['client_response'] = [
+            'action' => 'rejected',
+            'reason' => $validated['alasan_tolak'],
+            'responded_at' => now()->toIso8601String(),
+        ];
+
+        $proposal->update([
+            'status' => 'rejected',
+            'alasan_kalah' => $validated['alasan_tolak'],
+            'catatan_klien' => $validated['alasan_tolak'],
+            'muatan_seksi' => $sections,
+        ]);
+
+        if ($proposal->lead) {
+            ProspectInteraction::create([
+                'merek_id' => $proposal->merek_id,
+                'prospek_id' => $proposal->prospek_id,
+                'proposal_solusi_id' => $proposal->id,
+                'tipe_interaksi' => 'keputusan_proposal',
+                'nama_kontak' => $proposal->lead->nama,
+                'ringkasan' => "Klien menolak proposal {$proposal->nomor_proposal}. Alasan: {$validated['alasan_tolak']}",
+                'sentimen_prospek' => 'negative',
+                'waktu_interaksi' => now(),
+                'apakah_selesai' => true,
+            ]);
+        }
+
+        $this->notifyProposalOwner(
+            $proposal,
+            "Penawaran Ditolak Klien: {$proposal->nomor_proposal}",
+            "Prospek {$proposal->lead?->nama} menolak proposal {$proposal->judul}. Alasan: {$validated['alasan_tolak']}"
+        );
+
+        AuditLog::record(
+            action: 'client_reject_proposal',
+            auditable: $proposal,
+            description: "Klien menolak proposal {$proposal->nomor_proposal} melalui portal klien.",
+            newValues: ['status' => 'rejected', 'alasan_kalah' => $validated['alasan_tolak']]
+        );
+
+        return back()->with('status', 'Keputusan penolakan Anda telah dicatat. Terima kasih atas waktu dan masukan Anda.');
+    }
+
+    /** Menampilkan format cetak / PDF dokumen proposal resmi (PR-04, PR-05). */
     public function print(string $token): View
     {
         $proposal = SolutionProposal::where('id_publik', $token)
             ->with(['brand', 'lead.business', 'items.product', 'items.variant', 'assignedUser', 'author'])
             ->firstOrFail();
 
+        if (!$proposal->isApprovedForClient()) {
+            abort(
+                auth()->check() ? 403 : 404,
+                'Surat penawaran resmi baru dapat dibuka dan dicetak setelah proposal disetujui Manajer Pemasaran.'
+            );
+        }
+
         return view('landing.proposal.pdf', compact('proposal'));
+    }
+
+    /** Mengirimkan notifikasi internal kepada PIC sales & penyusun proposal. */
+    private function notifyProposalOwner(SolutionProposal $proposal, string $judul, string $pesan): void
+    {
+        $recipients = collect([$proposal->assignedUser, $proposal->author])
+            ->filter()
+            ->unique('id');
+
+        if ($recipients->isNotEmpty()) {
+            Notification::send($recipients, new InternalAlertNotification(
+                judul: $judul,
+                pesan: $pesan,
+                tipe: 'respons_proposal',
+                tautan: route('staf_cs_sales.proposal.show', $proposal),
+                extraData: ['proposal_id' => $proposal->id]
+            ));
+        }
     }
 }
